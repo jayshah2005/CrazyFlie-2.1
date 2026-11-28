@@ -516,6 +516,10 @@ namespace rl_tools::rl::environments{
             // the same line; the time objective counts the steps until arrival
             T p_waypoint = env_or("L2F_P_WAYPOINT", 0);
             T waypoint_min = env_or("L2F_WAYPOINT_MIN", 0.3), waypoint_max = env_or("L2F_WAYPOINT_MAX", 1.5);
+            // the second leg goes to s x the jump, s ~ U(s_min, s_max): its length is |1 - s| x the
+            // jump (default [-1, 0.5]: 0.5-2x the first leg; [0, 0.5]: 0.5-1x, so no leg is
+            // longer than the jump, which bounds the episode's cost; time_to_target_study.md 5.3)
+            T waypoint_s_min = env_or("L2F_WAYPOINT_S_MIN", -1), waypoint_s_max = env_or("L2F_WAYPOINT_S_MAX", 0.5);
             // Arrival at a static target (reward part "time"): within arrive_pos m and slower
             // than arrive_speed m/s
             T arrive_pos = env_or("L2F_ARRIVE_POS", 0.05), arrive_speed = env_or("L2F_ARRIVE_SPEED", 0.2);
@@ -523,6 +527,14 @@ namespace rl_tools::rl::environments{
             // linear beyond it (Huber), and the velocity cost applies only within pos_cap of it (far away
             // the time objective and the linear pull drive, near it precision); 0 = off (plain squared)
             T pos_cap = env_or("L2F_POS_CAP", 0);
+            // Progress reward (reward weight `progress` = L2F_PROGRESS_K, set by the Python binding;
+            // 0 = off): beyond progress_cap m of the target the position cost is flat (cap^2) and the
+            // velocity cost 0, and every step pays K (d_t - progress_gamma d_t+1), a crash step -K d_t.
+            // A leg then costs about K x its length however long it takes (a Huber or squared cost
+            // made legs over ~1 m cost more than the crash penalty; time_to_target_study.md, 5.6).
+            // progress_gamma must be the TD3 discount. Not combined with pos_cap (progress wins).
+            T progress_cap = env_or("L2F_PROGRESS_CAP", 0.2);
+            T progress_gamma = env_or("L2F_PROGRESS_GAMMA", 0.99);
             // speed_cap: reward part "speed_limit" = (speed - speed_cap)^2 above it (safety);
             // speed_crash > 0: faster than this ends the episode like a crash
             T speed_cap = env_or("L2F_SPEED_CAP", 1.5);
