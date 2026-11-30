@@ -78,3 +78,11 @@ arm  moo4osnmfpga_split_ch32        --moo parts --parts 4 --total 1 --agg osnmf_
 arm  moo4osnmfpga_split_ch24        --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 24
 arm  moo4osnmfpga_split_ch16        --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16
 arm  moo4osnmfpga_split_ch8         --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 8
+# 2026-11-28: the SAC-D-CAGrad recipe (MacGlashan et al., NeurIPS 2022, Alg. 1) on the shared critic:
+# per-component losses only (no total term), the twin chosen by the smaller summed value with its full
+# vector as target (as everywhere here), CAGrad c = 0.5 over all critic parameters including the heads
+# (TorchJD's CAGrad is mean-scaled, so the paper's division by the number of components is built in).
+# Differences from the paper: TD3 not SAC (no entropy component), each twin trained on its own batch.
+# Actor: sum (the paper's composite-Q actor) or OS-NMF-PGA (our MOO actor).
+arm  moo4sum_sacd                   --moo parts --parts 4 --agg sum --critic-agg cagrad --critic-agg-params all
+arm  moo4osnmfpga_sacd              --moo parts --parts 4 --agg osnmf_pga --critic-agg cagrad --critic-agg-params all

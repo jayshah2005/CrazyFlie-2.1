@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT))  # run_log
 sys.path.insert(0, str(HERE))
 import run_log  # noqa: E402
 from export import save_actor_h5  # noqa: E402
+from networks import CRITIC_ACTIVATIONS, set_critic_activation  # noqa: E402
 from moo import AGGREGATORS, MooTD3, part_factors  # noqa: E402
 from td3 import TD3, ReplayBuffer, TD3Config  # noqa: E402
 
@@ -64,7 +65,8 @@ def make_agent(args, cfg, info, weights=None):
                   agg_start=args.agg_start, head_scale=args.head_scale, split_critic=args.split_critic,
                   critic_agg=args.critic_agg, critic_norm=args.critic_norm, critic_hidden=args.critic_hidden,
                   critic_towers=args.critic_towers, critic_norm_by=args.critic_norm_by,
-                  critic_layer_norm=args.critic_layer_norm, crash_split=crash_split_of(args))
+                  critic_layer_norm=args.critic_layer_norm, crash_split=crash_split_of(args),
+                  critic_agg_params=args.critic_agg_params)
 
 
 def crash_split_of(args):
@@ -85,11 +87,15 @@ def run_tag(args):
     if args.moo == 'parts':
         tag += f'_moo{args.parts}{"r" if args.grouping == "regroup" else ""}_{args.agg}' + (f'_tot{args.total:g}' if args.total is not None else '') + \
             ('_norm' if args.norm else '') + (f'_from{args.agg_start // 1000}k' if args.agg_start else '') + ('_hs' if args.head_scale else '') + \
-            ('_split' if args.split_critic else '') + (f'_cagg-{args.critic_agg.replace("_", "")}' if args.critic_agg else '') + (('_cnt' if args.critic_norm_by == 'target' else '_cn') if args.critic_norm else '') + \
+            ('_split' if args.split_critic else '') + (f'_cagg-{args.critic_agg.replace("_", "")}' if args.critic_agg else '') + ('_all' if args.critic_agg_params == 'all' else '') + (('_cnt' if args.critic_norm_by == 'target' else '_cn') if args.critic_norm else '') + \
             (f'_ch{args.critic_hidden}' if args.critic_hidden else '') + ('_towers' if args.critic_towers else '') + \
             ('_ln' if args.critic_layer_norm else '') + ('_csplit' if args.crash_split else '')
     elif args.moo == 'tasks':
         tag += f'_tasks{args.tasks}_{args.agg}'
+    if args.critic_act != 'fast_tanh':
+        tag += f'_c{args.critic_act}'
+    if args.no_weight_curriculum:
+        tag += '_nowc'
     if args.hard:
         tag += '_hard'
     if args.group_scale:
@@ -126,6 +132,7 @@ def train(args, extra_env):
     factors = part_factors(args.group_scale, info['part_names']).astype(np.float32)
     raw_weights = lambda: np.asarray(sim.weights())[keep]
     weights_now = lambda: raw_weights() * factors
+    set_critic_activation(args.critic_act)
     agent = make_agent(args, cfg, info, weights_now())
     buf = ReplayBuffer(cfg.replay_cap, info['obs_dim'], info['obs_dim_privileged'], info['action_dim'],
                        len(info['part_names']))
@@ -133,7 +140,16 @@ def train(args, extra_env):
     weight_index = {k: names.index(k) for k in cfg.weight_caps}
     # off only in the untuned-reward build (REWARD=uniform); modules built before the key existed are tuned
     weight_curriculum = info.get('weight_curriculum', True)
-    tag = run_tag(args) + ('' if weight_curriculum else '_uniform') + ('_ss' if info.get('sensor_sim') else '')
+    if weight_curriculum and args.no_weight_curriculum:
+        # --no-weight-curriculum (ablation, 2026-11-29): the curriculum's final weights from step 0,
+        # i.e. each weight times its factor once per 100k step it would have been applied, capped
+        n = len([t for t in range(100_000, cfg.steps, 100_000) if t != cfg.steps - 1])
+        w = raw_weights()
+        sim.set_weights({k: min(cap, float(w[weight_index[k]]) * f ** n) for k, (f, cap) in cfg.weight_caps.items()})
+        log.info('weight curriculum off: final weights from the start, %s',
+                 ', '.join(f'{k} {float(raw_weights()[weight_index[k]]):.4g}' for k in cfg.weight_caps))
+        weight_curriculum = False
+    tag = run_tag(args) + ('' if info.get('weight_curriculum', True) else '_uniform') + ('_ss' if info.get('sensor_sim') else '')
     run = L2F / 'checkpoints' / 'multirotor_td3' / (STARTED_AT.strftime('%Y_%m_%d_%H_%M_%S') + f'_{tag}_{os.getpid()}')
     moo_log = run_log.csv_path(f'moo_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) if args.moo else None
     critic_log = run_log.csv_path(f'moo_critic_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) \
@@ -254,6 +270,13 @@ def main():
     parser.add_argument('--critic-norm-by', default='error', choices=['error', 'target'],
                         help='--critic-norm: divide by the running RMS of the TD error (error) or the running std '
                         'of the TD targets (target)')
+    parser.add_argument('--critic-agg-params', default='shared', choices=['shared', 'all'],
+                        help='--critic-agg: aggregate on the shared hidden layers (default) or on all critic '
+                        'parameters, heads included (SAC-D-CAGrad)')
+    parser.add_argument('--critic-act', default='fast_tanh', choices=list(CRITIC_ACTIVATIONS),
+                        help='critic hidden activation (TD3 and MOO; the actor keeps FAST_TANH)')
+    parser.add_argument('--no-weight-curriculum', action='store_true',
+                        help='ablation: the weight curriculum\'s final reward weights from step 0')
     parser.add_argument('--critic-layer-norm', action='store_true',
                         help='--moo parts: LayerNorm before each critic hidden activation (shared or split critic)')
     parser.add_argument('--crash-split', default='',

@@ -3,7 +3,7 @@
 Same as src/config/actor_and_critic.h and rl_tools:
   - actor: obs -> 64 -> 64 -> 4, FAST_TANH on every layer (the output too)
   - critic: (critic obs, action) -> 64 -> 64 -> outputs (1, or one per reward part), FAST_TANH
-    hidden layers, linear output; TD3 uses two
+    hidden layers (or tanh, --critic-act), linear output; TD3 uses two
   - FAST_TANH (rl_tools math::fast_tanh): x clipped to [-3, 3], then x (27 + x^2) / (27 + 9 x^2).
     Its backward pass in rl_tools is the tanh-style 1 - y^2 (nn/activation_functions.h), not the
     derivative of that rational function; FastTanh below uses the same.
@@ -42,18 +42,35 @@ def fast_tanh(x):
     return FastTanhFunction.apply(x)
 
 
+# Critic hidden activation (train.py --critic-act, 2026-11-29): 'fast_tanh' (default, as rl_tools) or
+# 'tanh' (torch.tanh: no clipping, so no unit has exactly zero gradient; the shared critic had 39% of
+# its layer-2 units in FAST_TANH's flat |x| >= 3 region). The critic never runs on the drone, so this
+# changes training only; the actor keeps FAST_TANH (the firmware's). Set before building the agent.
+CRITIC_ACTIVATIONS = {'fast_tanh': fast_tanh, 'tanh': torch.tanh}
+_critic_act = 'fast_tanh'
+
+
+def set_critic_activation(name):
+    """Choose the critics' hidden activation (see CRITIC_ACTIVATIONS)."""
+    global _critic_act
+    if name not in CRITIC_ACTIVATIONS:
+        raise ValueError(f'critic activation {name!r}: choose from {", ".join(CRITIC_ACTIVATIONS)}')
+    _critic_act = name
+
+
 class MLP(nn.Module):
     """Three dense layers, FAST_TANH between them; the output activation is FAST_TANH or none."""
 
-    def __init__(self, n_in, n_out, hidden=64, output_tanh=False):
+    def __init__(self, n_in, n_out, hidden=64, output_tanh=False, act=fast_tanh):
         super().__init__()
         self.layers = nn.ModuleList([nn.Linear(n_in, hidden), nn.Linear(hidden, hidden), nn.Linear(hidden, n_out)])
         self.output_tanh = output_tanh
+        self.act = act  # hidden activation (the output's is always FAST_TANH)
 
     def forward(self, x):
         """Apply the three layers."""
-        x = fast_tanh(self.layers[0](x))
-        x = fast_tanh(self.layers[1](x))
+        x = self.act(self.layers[0](x))
+        x = self.act(self.layers[1](x))
         x = self.layers[2](x)
         return fast_tanh(x) if self.output_tanh else x
 
@@ -69,7 +86,8 @@ class Critic(MLP):
     """(critic obs, action) -> value(s); n_out = 1, or one per reward part (MOO)."""
 
     def __init__(self, obs_dim_privileged, action_dim=4, hidden=64, n_out=1, layer_norm=False):
-        super().__init__(obs_dim_privileged + action_dim, n_out, hidden, output_tanh=False)
+        super().__init__(obs_dim_privileged + action_dim, n_out, hidden, output_tanh=False,
+                         act=CRITIC_ACTIVATIONS[_critic_act])
         self.out_scale = 1.0  # MooTD3 head_scale: the outputs are multiplied by this
         # layer_norm (MooTD3 --critic-layer-norm, 2026-11-27): LayerNorm on each hidden layer's
         # pre-activation, before FAST_TANH, so at most ~1/9 of the units sit in the clipped region
@@ -82,8 +100,8 @@ class Critic(MLP):
         if self.norms is None:
             q = super().forward(x)
         else:
-            x = fast_tanh(self.norms[0](self.layers[0](x)))
-            x = fast_tanh(self.norms[1](self.layers[1](x)))
+            x = self.act(self.norms[0](self.layers[0](x)))
+            x = self.act(self.norms[1](self.layers[1](x)))
             q = self.layers[2](x)
         return q if self.out_scale == 1.0 else q * self.out_scale
 
@@ -114,11 +132,12 @@ class TowerCritic(nn.Module):
         self.shared = nn.Linear(obs_dim_privileged + action_dim, hidden)
         self.towers = nn.ModuleList([nn.Linear(hidden, hidden) for _ in range(n_out)])
         self.heads = nn.ModuleList([nn.Linear(hidden, 1) for _ in range(n_out)])
+        self.act = CRITIC_ACTIVATIONS[_critic_act]
 
     def forward(self, obs_privileged, action):
         """Values of `action`, one column per group."""
-        h = fast_tanh(self.shared(torch.cat([obs_privileged, action], dim=-1)))
-        return torch.cat([head(fast_tanh(tower(h))) for tower, head in zip(self.towers, self.heads)], dim=-1)
+        h = self.act(self.shared(torch.cat([obs_privileged, action], dim=-1)))
+        return torch.cat([head(self.act(tower(h))) for tower, head in zip(self.towers, self.heads)], dim=-1)
 
 
 def make_optimizer(module, lr=1e-3, weight_decay=1e-4, eps=1e-8):

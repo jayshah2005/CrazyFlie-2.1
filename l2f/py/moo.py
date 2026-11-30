@@ -63,7 +63,7 @@ REGROUP_OF = {4: {'survival': 0, 'position': 1, 'linear_velocity': 1, 'time': 1,
                   'action': 2, 'action_rate': 2, 'zigzag': 2, 'angular_acceleration': 2, 'power': 2,
                   'orientation': 3, 'speed_limit': 3, 'landing_speed': 3}}
 REGROUP_OF[5] = {**REGROUP_OF[4], 'energy': 4}
-TASK_NAMES = ['free_flight', 'takeoff', 'landing', 'circle', 'line', 'eight', 'fast_circle', 'p2p', 'gust', 'waypoint']
+TASK_NAMES = ['free_flight', 'takeoff', 'landing', 'circle', 'line', 'eight', 'fast_circle', 'p2p', 'gust', 'waypoint', 'spline']
 AGGREGATORS = ['sum', 'mean', 'upgrad', 'aligned_mtl', 'dualproj', 'pcgrad', 'mgda', 'svd_pga', 'osnmf_pga', 'cagrad',
                'task_share']
 
@@ -146,7 +146,7 @@ class MooTD3(TD3):
     def __init__(self, cfg, obs_dim, obs_dim_p, act_dim, agg='sum', parts=8, tasks=0, total=None, norm=False,
                  log_every=50, objectives=None, grouping='default', agg_start=0, head_scale=False, split_critic=False,
                  critic_agg=None, critic_norm=False, critic_hidden=None, critic_towers=False, critic_norm_by='error',
-                 critic_layer_norm=False, crash_split=None):
+                 critic_layer_norm=False, crash_split=None, critic_agg_params='shared'):
         self.tasks = tasks
         if grouping == 'regroup' and parts not in REGROUP_OF:
             raise ValueError('--grouping regroup needs parts 4 or 5')
@@ -253,6 +253,12 @@ class MooTD3(TD3):
             # one aggregator per twin (some aggregators keep state between steps)
             self.critic_aggregators = [make_aggregator(critic_agg, len(self.critic_names)) for _ in range(2)]
         self.critic_updates, self.critic_rows = 0, []
+        # critic_agg_params: 'shared' aggregates on the shared hidden layers (the output layer gets the
+        # plain sum); 'all' aggregates over every critic parameter, heads included, as SAC-D-CAGrad
+        # does (MacGlashan et al. 2022, Alg. 1 line 9; 2026-11-28)
+        if critic_agg_params not in ('shared', 'all'):
+            raise ValueError('critic_agg_params is shared or all')
+        self.critic_agg_params = critic_agg_params
         if critic_norm and critic_agg is None:
             raise ValueError('--critic-norm needs --critic-agg')
         self.critic_norm = critic_norm
@@ -340,11 +346,14 @@ class MooTD3(TD3):
         y = self.td_target(batch, noise)
         critic = self.critics[i]
         losses = self.critic_objectives(critic(obs_p, act), y, i)
-        shared = [p for layer in critic.layers[:-1] for p in layer.parameters()]
-        head = list(critic.layers[-1].parameters())
+        if self.critic_agg_params == 'all':
+            shared, head = list(critic.parameters()), []
+        else:
+            shared = [p for layer in critic.layers[:-1] for p in layer.parameters()]
+            head = list(critic.layers[-1].parameters())
         self.critic_opts[i].zero_grad(set_to_none=True)
         total_loss = sum(losses)
-        head_grads = torch.autograd.grad(total_loss, head, retain_graph=True)
+        head_grads = torch.autograd.grad(total_loss, head, retain_graph=True) if head else []
         backward(losses, inputs=shared)
         if i == 0:
             self.critic_updates += 1
