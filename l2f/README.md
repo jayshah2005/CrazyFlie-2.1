@@ -142,7 +142,7 @@ none set, training reproduces the earlier recipes bit for bit.
 
 ## Calibrate the sensors
 
-`../noise_survey.py` measures the drone's sensors (`still`, `heights`, `hover`, `slide`, `logs`;
+`../checks/noise_survey.py` measures the drone's sensors (`still`, `heights`, `hover`, `slide`, `logs`;
 see its header). Only sensor-level values go into training: gyro and accelerometer noise and
 correlation, range noise, Lighthouse angle noise, written into `../config/sensors.yaml` with their
 measured ranges. Estimate-level values (position noise, Lighthouse jumps) depend on the room and
@@ -153,7 +153,7 @@ are not used.
 ```
 ACTOR=$PWD/l2f/policies/<folder>/actor.h HISTORY=0 RPM_OBS=1 \
   OFFICIAL_ZIP=<firmware-cf21bl-2026.08.zip> bash l2f/firmware/build_firmware.sh
-python3 flash_cold.py ~/l2f_2026/build/firmware-cf21bl-2026.08-l2f.zip   # cold boot only, then power-cycle
+python3 tools/flash_cold.py ~/l2f_2026/build/firmware-cf21bl-2026.08-l2f.zip   # cold boot only, then power-cycle
 python3 rl_trigger.py --mode mission                                      # from the repository root
 ```
 

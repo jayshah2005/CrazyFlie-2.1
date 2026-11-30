@@ -48,7 +48,8 @@ waypoint test showed it helps: resetting it at each target jump made every polic
 Four numbers $a_i \in [-1, 1]$, one per motor, mapped to commanded speeds
 $\Omega_{\text{cmd},i} = \tfrac{a_i+1}{2} \cdot 24000$ rpm, where $i = 1..4$ numbers the motors (hover
 is $a \approx 0.29$, about 15,460 rpm). The actor's
-output layer is a squashing function, so the action is always in range. The rotors follow with
+output layer is a squashing function (FAST_TANH, which maps any input into $[-1, 1]$), so the
+action is always in range. The rotors follow with
 their lag ([Simulator](04-simulator.md#motors)). On the drone the firmware converts the commanded
 speed to a motor command with the identified ESC map and writes it every 1 kHz tick.
 

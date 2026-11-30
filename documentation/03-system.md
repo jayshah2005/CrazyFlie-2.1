@@ -12,8 +12,8 @@ How to read it: each part of the setup and its job in this project.
 | --- | --- |
 | Crazyflie 2.1 Brushless (`cf21bl`) | The drone: STM32F405, four brushless motors with ESCs, 41.3 g with decks and battery |
 | Lighthouse deck + 2 Lighthouse V2 base stations | Absolute position and attitude from laser sweeps; the base stations' geometry is stored per room (`config/IH222A`, `config/DroneLab`) |
-| Flow deck v2 | Optical flow (velocity) and a time-of-flight range sensor (height); out of specification below about 4-8 cm |
-| IMU (BMI088) | Gyro (clipped at ±2000 °/s = 34.9 rad/s) and accelerometer, 1 kHz |
+| Flow deck v2 | Optical flow (a downward camera that measures how fast the floor moves, hence velocity) and a time-of-flight (ToF) range sensor (a laser that measures height from the light's travel time); out of specification below about 4-8 cm |
+| IMU (BMI088) | Inertial measurement unit: gyro (rotation rate, clipped at ±2000 °/s = 34.9 rad/s) and accelerometer, 1 kHz |
 | Bidirectional DShot | Each ESC reports its motor's speed; the policy reads these as inputs |
 | Crazyradio 2.0 | Radio link to the laptop: target packets out, log data in |
 | Laptops (macOS) | Flight interface (`rl_trigger.py`); Studies 1-10 ran 8-12 trainings at a time on a MacBook Pro (an 8 GB Mac takes about 4) |
@@ -46,14 +46,16 @@ flowchart LR
 - **The simulator** is a modified copy of the *Learning to Fly in Seconds* simulator, header-only
   C++ ([`l2f/learning_to_fly`](../l2f/learning_to_fly/README.md)). Both trainers use the same
   headers, so a reward or physics change applies to both.
-- **Two trainers.** The original C++ TD3 (RLtools, `train_mission.sh`) trained every policy up to
+- **Two trainers.** The original C++ TD3 ([RLtools](https://rl.tools), the paper authors' header-only
+  C++ RL library; `train_mission.sh`) trained every policy up to
   2026-11-21. The **PyTorch trainer** (`l2f/py/train.py`) drives the same simulator through a
-  pybind11 module and was checked to match the C++ statistics; it exists because the
+  pybind11 module (a C++ library compiled so Python can call it) and was checked to match the C++ statistics; it exists because the
   multi-objective work needs [TorchJD](https://github.com/TorchJD/torchjd)'s gradient aggregators.
   All current work uses it ([TD3](07-td3.md#pytorch-against-c)).
 - **Two observation paths.** On the **old path** the actor sees the true state plus noise. On the
-  **sensor path** (`-DL2F_SENSOR_SIM`) it sees the output of the drone's own Kalman filter, fed
-  by simulated sensors ([Sensor path](08-sensor-path.md)). The MOO and reward studies use the old
+  **sensor path** (`-DL2F_SENSOR_SIM`) it sees the output of the drone's own Kalman filter (the
+  onboard estimator that fuses the sensors into one best guess of position, velocity and
+  attitude, [review](https://en.wikipedia.org/wiki/Kalman_filter)), fed by simulated sensors ([Sensor path](08-sensor-path.md)). The MOO and reward studies use the old
   path.
 
 ## From a training run to a flight
@@ -66,7 +68,7 @@ flowchart TB
     end
     subgraph S2["To the drone"]
         direction LR
-        H["h5_to_header<br/>actor.h"] --> B["build_firmware.sh<br/>HISTORY=0 RPM_OBS=1"] --> F["flash_cold.py<br/>(cold boot only)"] --> R["rl_trigger.py<br/>--mode mission"] --> Q["flight log, then<br/>flight_report.py"]
+        H["h5_to_header<br/>actor.h"] --> B["build_firmware.sh<br/>HISTORY=0 RPM_OBS=1"] --> F["tools/flash_cold.py<br/>(cold boot only)"] --> R["rl_trigger.py<br/>--mode mission"] --> Q["flight log, then<br/>flight_report.py"]
     end
     S1 --> S2
 ```
@@ -99,12 +101,9 @@ How to read it: each path (from the repository root) and what it holds.
 | Path | What |
 | --- | --- |
 | `rl_trigger.py` | Starts and supervises learned-controller flights: checks, Enter switch, missions, waypoints, safety landing, logs |
-| `lighthouse_check.py`, `motor_check.py`, `sensor_check.py` | Pre-flight checks: Lighthouse reception and geometry, idle motor speeds, decks and estimator without flying |
-| `noise_survey.py` | Sensor survey for the simulator (still, heights, hover, slide, logs modes) |
-| `sysid_hover.py`, `sysid_analyze.py` | Stock-PID flights and the motor-model fit (lag, command-to-speed map, thrust constant) |
-| `rpm_quality.py` | Checks the measured motor speeds in existing logs |
-| `flash_cold.py` | Flashes a firmware zip with a cold boot |
-| `flip.py`, `tricks.py`, `two_cf_lighthouse.py` | Demos on the stock firmware |
+| `checks/` | Diagnostics and measurement: Lighthouse / motor / sensor checks, `rpm_quality.py`, `noise_survey.py`, `sysid_hover.py`, `sysid_analyze.py` |
+| `demos/` | Stock-firmware demos: `flip.py`, `tricks.py`, `two_cf_lighthouse.py` |
+| `tools/flash_cold.py` | Flashes a firmware zip with a cold boot |
 | `run_log.py` | Shared console and CSV logging; every script uses it |
 | `config/` | Lighthouse geometry per room, `sensors.yaml` (sensor models), `landing.yaml` (landing values shared with training) |
 | `l2f/learning_to_fly/` | The simulator, the C++ trainer, `evaluate_robustness`, `h5_to_header` |
@@ -130,8 +129,10 @@ checkpoints.
   ([git skill](../.agents/skills/git/SKILL.md)). Commit only when asked.
 - **Explanations give the math:** formula, symbols with units, what it does, the real values and
   the file they come from ([AGENTS.md](../AGENTS.md)).
-- **New options are off by default** and leave older recipes bit-identical, checked by training.
+- **New options are off by default** and leave older recipes **bit-identical** (a run with the
+  same seed gives exactly the same numbers, to the last bit, as before the option existed),
+  checked by training.
 
 > [!CAUTION]
-> Flash this drone with a **cold boot only** (`flash_cold.py`), never a warm boot. Power-cycle it
+> Flash this drone with a **cold boot only** (`tools/flash_cold.py`), never a warm boot. Power-cycle it
 > between learned flights: the emergency-stop watchdog stays latched until reboot.

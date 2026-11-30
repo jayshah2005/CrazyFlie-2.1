@@ -22,7 +22,7 @@ episodes); "Verdict" says what became of it: **adopted** (part of the recipe sin
 | E05 | 2026-11-19 | MOO | Objectives per episode type (framing B)? | No conflict (cosines +0.87 to +0.99) | dropped |
 | E06 | 2026-11-21 | reward | Survival bonus or crash penalty; zig-zag; landing cut; gyro clip | No bonus + penalty 200 best (0.8% crashed) | adopted |
 | E07 | 2026-11-22 | reward | Does zig-zag make target steps faster? | No; the no-bonus penalty has the best steps | action rate kept |
-| E08 | 2026-11-22 | trainer | Does the PyTorch TD3 match the C++ one? | Yes for E (p = 0.75); I1 has a tail | adopted (PyTorch) |
+| E08 | 2026-11-22 | trainer | Does the PyTorch TD3 match the C++ one? | Yes for E (p = 0.75); PyTorch I1 has a tail of collapsed checkpoints | adopted (PyTorch) |
 | E09 | 2026-11-22 | sensor path | How strong should the random force be? | Full force; the sensor path trains like the old path | adopted |
 | E10 | 2026-11-22 | MOO | Sum or DualProj on the sensor path (8 seeds)? | No method better than TD3 | – |
 | E11 | 2026-11-22 | MOO | Aggregators on the no-bonus reward (8 parts, 3 groups) | None beats the sum; DualProj on 3 groups ties | DualProj default (revised later) |

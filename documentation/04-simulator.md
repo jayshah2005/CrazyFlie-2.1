@@ -10,7 +10,8 @@ tests. It is a modified copy of the *Learning to Fly in Seconds* simulator (head
 ## Rigid-body dynamics
 
 The drone is a rigid body with four rotors in an X layout. With position $\mathbf{p}$, velocity
-$\mathbf{v}$, attitude quaternion $q$ (rotation matrix $R$), body angular velocity
+$\mathbf{v}$, attitude quaternion $q$ (four numbers $(q_w, q_x, q_y, q_z)$ of unit length that encode
+a rotation: $q_w = \cos(\theta/2)$ for a rotation by $\theta$; its rotation matrix is $R$), body angular velocity
 $\boldsymbol{\omega}$, mass $m$ and inertia $J$
 ([Newton-Euler equations](https://en.wikipedia.org/wiki/Newton%E2%80%93Euler_equations)):
 
@@ -94,12 +95,12 @@ $\varepsilon_t$ a fresh standard normal draw.
 
 | Effect | Model | Option | Why |
 | --- | --- | --- | --- |
-| Per-motor mismatch | motor $i$ settles at $g_i \Omega_{\text{cmd}} + o_i$, $g_i = 1 \pm 5\%$, $o_i = \pm 500$ rpm per episode | `L2F_MOTOR_GAIN`, `L2F_MOTOR_OFFSET` | `rpm_quality.py` measured 300-700 rpm between the model and each motor; used for every variant A-E |
+| Per-motor mismatch | motor $i$ settles at $g_i \Omega_{\text{cmd}} + o_i$, $g_i = 1 \pm 5\%$, $o_i = \pm 500$ rpm per episode | `L2F_MOTOR_GAIN`, `L2F_MOTOR_OFFSET` | `checks/rpm_quality.py` measured 300-700 rpm between the model and each motor; used for every variant A-E |
 | Common gain | one extra gain for all four, $\pm 10\%$ | `L2F_MOTOR_GAIN_ALL` | the firmware's voltage-compensated map was 18-23% off on a fresh battery (2026-11-22) |
 | Gain wander | $g_t = \alpha g_{t-1} + \sigma\sqrt{1-\alpha^2}\,\varepsilon_t$, $\alpha = e^{-\Delta t/0.3\,\text{s}}$, $\sigma = 0.03$ | `L2F_GAIN_WALK` | battery sag during a flight ([AR(1) process](https://en.wikipedia.org/wiki/Autoregressive_model)) |
 | Lag range | $\tau_m \sim U(0.045, 0.09)$ s | `L2F_MOTOR_TAU_MIN/MAX` | identified 0.045 s at 3.66 V and 0.057 s at 3.84 V; slower at low battery |
-| ESC idle | an armed motor never turns slower than 2,500 rpm | `L2F_MOTOR_IDLE_RPM` | the ESC holds idle; the arming check expects 1,000-3,500 rpm |
-| Dead time | the motors get the previous step's command | `L2F_ACT_DELAY_P` | measured 10 ms; **made training collapse** in the time-to-target study, not used since |
+| ESC idle | an armed motor (one the ESC has enabled after its start-up check) never turns slower than 2,500 rpm | `L2F_MOTOR_IDLE_RPM` | the ESC holds idle; the arming check expects 1,000-3,500 rpm |
+| Dead time | a pure delay before a command has any effect: the motors get the previous step's command | `L2F_ACT_DELAY_P` | measured 10 ms; **made training collapse** in the time-to-target study, not used since |
 | Air drag | $-c_d \mathbf{v}$, $c_d \sim U(0, 0.03)$ N·s/m | `L2F_DRAG_MAX` | not identified; in the current recipe |
 
 Study 1 of the reward studies found that drag, the lag range and gain wander cost no measurable
@@ -225,13 +226,15 @@ crash (%).
 
 The test conditions are set with `L2F_EVAL_*` options (delay, randomization, glitches, noise).
 Every study tests every arm under the same conditions, so training with an option is not mixed up
-with testing under it. Results are medians over seeds and over the late checkpoints (1.2M-2.0M).
+with testing under it. Results are medians over seeds and over the late checkpoints (1.2M-2.0M). A **study** compares
+several **arms** (training settings that differ in one thing), each trained with several **seeds**
+(independent runs with different random numbers).
 
 ## Options reference
 
 Runtime options are environment variables read when a simulator is created (`train.py --env
 KEY=VALUE` passes them). Build options are `-D` flags of the CMake build. Every option is off by
-default and leaves earlier recipes bit-identical.
+default and leaves earlier recipes bit-identical (the same seed gives exactly the same run).
 
 How to read it: "Kind" says how the option is set (build: a compile flag, needs a new build;
 runtime: an environment variable; test: read only by the tests); "Default" is the value when the

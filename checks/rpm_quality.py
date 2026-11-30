@@ -16,18 +16,22 @@ motors are spinning:
 sysid_hover logs (10 ms, command and RPM in the same log packet) give the
 cleanest timing; rl_trigger logs (20 ms) show the sensor during policy flights.
 
-Usage: python rpm_quality.py [log.csv ...] [--mass-g 41.3]
+Usage: python checks/rpm_quality.py [log.csv ...] [--mass-g 41.3]
        (default: every sysid_hover and rl_trigger log in logs/)
 """
 import argparse
 import csv
 import glob
 import math
+import sys
 from datetime import datetime
+from pathlib import Path
 
 import numpy as np
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 from sysid_analyze import fit_motor, lowpass
 
 log = run_log.setup(__file__)

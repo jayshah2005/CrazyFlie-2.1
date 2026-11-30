@@ -10,7 +10,7 @@ no crash in any sim test (1,200 mission episodes across plain/simulator options 
 clean/uneven motors/glitches, plus 100 waypoint episodes), hover jitter <= 0.12, then the lowest
 circle error with uneven motors. Folders: `l2f/policies/2026-11-25_*` (actor.h5, actor.h, run.txt,
 sim.json). Firmware: `~/l2f_firmware/firmware-cf21bl-2026.08-l2f-<tag>-mac.zip` (cold boot:
-`flash_cold.py`). Variant E inputs: HISTORY=0, RPM_OBS=1.
+`tools/flash_cold.py`). Variant E inputs: HISTORY=0, RPM_OBS=1.
 
 | Method | Tag | Crash-free checkpoints (of 72) | Sim circle clean / uneven | Sim jitter | Sim waypoints 10 cm, 0.5 m (time) / 0.8 m |
 | --- | --- | --- | --- | --- | --- |

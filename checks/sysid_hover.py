@@ -14,9 +14,11 @@ Needs a charged battery, the Flow deck (or Lighthouse) for position, ~1.5 m x
 1.5 m clear space.
 """
 import argparse
+import sys
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 
 import cflib.crtp
 from cflib.crazyflie import Crazyflie
@@ -25,7 +27,9 @@ from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
 from cflib.utils import uri_helper
 from cflib.utils.reset_estimator import reset_estimator
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 
 URI = uri_helper.uri_from_env(default='radio://0/80/2M/E7E7E7E7EA')
 log = run_log.setup(__file__)
@@ -157,7 +161,7 @@ def estimate_is_sane(scf, seconds=2.0):
                       axis, value, MAX_SPREAD)
             ok = False
     if not ok:
-        log.error('Not flying. Check the Lighthouse geometry / decks with lighthouse_check.py.')
+        log.error('Not flying. Check the Lighthouse geometry / decks with checks/lighthouse_check.py.')
     return ok
 
 

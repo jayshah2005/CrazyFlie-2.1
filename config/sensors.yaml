@@ -1,6 +1,6 @@
 # Sensor models of the simulator's sensor path (L2F_SENSOR_SIM; plan Step 2, E2), SI units.
 # Each value is a prior (a datasheet value or an earlier measurement) until the survey
-# (noise_survey.py, plan Step 4) measures it on the drone; Step 5 replaces the prior with the
+# (checks/noise_survey.py, plan Step 4) measures it on the drone; Step 5 replaces the prior with the
 # measured range, widened ~20% ("measured" below: survey 2026-11-22, still 16:46 and hovers
 # 16:49/16:59 at 0.3-1.0 m, IH222A; heights, slide and logs were not run, so the range below
 # 4 cm, the flow and the drop-outs keep their priors). A value [lo, hi] is drawn uniformly per

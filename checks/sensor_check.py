@@ -32,13 +32,14 @@ the lift the range sensor against the Lighthouse height (two independent sensors
 Writes logs/sensor_check_angles_<time>.csv, logs/sensor_check_telemetry_<time>.csv and the
 drone's geometry to logs/sensor_check_geometry_<time>.json.
 
-Usage: python sensor_check.py [--seconds 15] [--no-raised] [--no-lift]
-       python sensor_check.py --steps raised_0 raised_180   (blocked line of sight: room or drone?)
-       python sensor_check.py --analyze logs/sensor_check_angles_<time>.csv
+Usage: python checks/sensor_check.py [--seconds 15] [--no-raised] [--no-lift]
+       python checks/sensor_check.py --steps raised_0 raised_180   (blocked line of sight: room or drone?)
+       python checks/sensor_check.py --analyze logs/sensor_check_angles_<time>.csv
 """
 import argparse
 import json
 import math
+import sys
 import threading
 import time
 from datetime import datetime
@@ -46,11 +47,12 @@ from pathlib import Path
 
 import numpy as np
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
-ROOT = Path(__file__).resolve().parent
 NOISE_FILE = ROOT / 'l2f' / 'sim' / 'noise_measured.json'
 DEFAULT_URI = 'radio://0/80/2M/E7E7E7E7EA'
 N_SENSORS = 4

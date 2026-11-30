@@ -31,7 +31,13 @@ How to read it: the waypoint settings of the first study and of the current reci
 | Crash penalty | 200 | 400 |
 
 Reward terms added for this task: time, power, speed limit (with a braking-distance curve), energy
-per leg, progress ([Reward](06-reward.md#every-cost-term)).
+per leg, progress ([Reward](06-reward.md#every-cost-term)). The position cost uses the
+[Huber cap](06-reward.md#huber-position-cap): quadratic within 0.2 m of the target, a straight
+line beyond, so a far target costs much less per step than with the plain squared cost.
+
+**Arrival**, in the tests and the time cost, means being within 5 cm (or 10 cm where stated) of the
+target and slower than 0.2 m/s; **settling** is the slow last part of a leg, from first getting
+close to staying close.
 
 ## The first study: everything collapsed
 

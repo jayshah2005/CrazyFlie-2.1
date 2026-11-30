@@ -7,8 +7,9 @@ Here one small network maps what the drone knows about itself straight to the fo
 and it flies the whole mission: it takes off from the floor, hovers, flies a circle, comes back
 and lands. Nothing else runs in the loop.
 
-The network is trained with **TD3**, an off-policy actor-critic algorithm, in a simulator of this
-exact drone, then compiled into the drone's firmware and run onboard at 100 Hz. The approach
+The network is trained with **TD3**, an off-policy actor-critic algorithm (it learns from stored
+past flights, with a critic network that scores actions and an actor network that flies;
+[RL foundations](02-rl-foundations.md)), in a simulator of this exact drone, then compiled into the drone's firmware and run onboard at 100 Hz. The approach
 follows *Learning to Fly in Seconds* (Eschmann, Albani and Loianno, RA-L 2024,
 [arXiv 2311.13081](https://arxiv.org/abs/2311.13081)); most of the work here is about making it
 work on the heavier, brushless Crazyflie 2.1 Brushless with its real sensors, and then about
@@ -31,10 +32,12 @@ flowchart TB
 ```
 
 1. **Measure the drone** (mass, motor lag, thrust per rotor speed, sensor noise) and put the
-   numbers in the simulator ([Simulator](04-simulator.md)).
+   numbers in the simulator ([Simulator](04-simulator.md)). This is **system identification**:
+   fitting a model's parameters to logs of real flights, here flown with the stock PID controller.
 2. **Train in simulation** with randomized physics, delays and noise, so the policy works on a
    drone that is never exactly the simulated one ([TD3](07-td3.md), [Reward](06-reward.md)).
-3. **Test every late checkpoint** in simulated missions and pick one: TD3's quality swings
+3. **Test every late checkpoint** (a copy of the actor saved every 100k training steps) in
+   simulated missions and pick one: TD3's quality swings
    between checkpoints, so the last one is never trusted blindly.
 4. **Compile the chosen network into the firmware** and fly it, supervised by a script on the
    laptop ([Firmware and flights](11-flight.md)).
@@ -51,7 +54,7 @@ matters" what it changes for the learned controller.
 | Platform | Crazyflie 2.1 Brushless (`cf21bl`), firmware 2026.08 | Brushless motors with ESCs (electronic speed controllers); images built for the older `cf2` do not boot |
 | Mass | 41.3 g with battery, Lighthouse deck and Flow deck | Heavier than the paper's Crazyflie 2.1; hovering needs 15,469 of the motors' 24,000 rpm |
 | Positioning | Lighthouse deck and two Lighthouse V2 base stations; Flow deck (optical flow and range) | The onboard Kalman filter fuses them; its estimate is what the policy sees |
-| Motor feedback | Bidirectional DShot reports each motor's speed | The policy can **measure** its rotor speeds, which the paper's drone could not ([why it matters](05-policy-io.md#why-measured-rotor-speeds-replaced-the-action-history)) |
+| Motor feedback | Bidirectional DShot (the digital protocol between the flight controller and the ESCs, here with replies) reports each motor's speed | The policy can **measure** its rotor speeds, which the paper's drone could not ([why it matters](05-policy-io.md#why-measured-rotor-speeds-replaced-the-action-history)) |
 | Link | Crazyradio 2.0 | Flight script sends targets and receives logs |
 | Compute | STM32F405 microcontroller | One pass of the network takes about 0.7 ms, so it runs at 100 Hz, not the paper's 500 Hz |
 
@@ -76,8 +79,10 @@ Each of these was a problem first; the pages linked explain the cause and the fi
    fewer crashes and better tracking ([Reward](06-reward.md#crash-penalty-against-survival-bonus)).
 6. **A reward check before every study.** With every reward a cost, crashing can pay; the check
    finds where in seconds ([Reward](06-reward.md#the-crash-incentive)).
-7. **One critic per objective** for multi-objective training. A shared critic either destabilized
-   the total value or merged the objectives into one, and no fix repaired it; separate critics let
+7. **One critic per objective** for multi-objective training, where each objective (time,
+   precision, efficiency, safety) gets its own value and gradient, and an **aggregator** combines
+   the gradients into one update. A shared critic (one network with an output per objective)
+   either destabilized the total value or merged the objectives into one, and no fix repaired it; separate critics let
    the aggregators work, even at half the shared critic's size
    ([Multi-objective TD3](09-moo.md#critic-designs)).
 
@@ -108,7 +113,7 @@ are. Tracking error is the mean 3D distance between the drone and its moving tar
 | Area | State (2026-11-29) | Read |
 | --- | --- | --- |
 | Hover, circle, landing on the real drone | **Works.** Several policies track a 0.6 m circle within about 6-8 cm | [Flights](11-flight.md#flight-history) |
-| Fast circles (0.63 m/s) | Works; tracking errors 12-21 cm; the multi-objective picks beat TD3 | [Flights](11-flight.md#2026-11-25-seven-methods-28-flights) |
+| Fast circles (0.63 m/s) | Works; tracking errors 12-21 cm; the multi-objective picks (the one checkpoint chosen per method for flight) beat TD3 | [Flights](11-flight.md#2026-11-25-seven-methods-28-flights) |
 | Waypoint jumps (0.4-0.7 m) | Works for short jumps; slow settling (several seconds to get within 5 cm) | [Waypoints](10-waypoints.md) |
 | Sensor path (policy sees the simulated Kalman estimate) | Trains as well as the old path; its policies shook in flight; calibration incomplete | [Sensor path](08-sensor-path.md) |
 | Multi-objective training | Split critics: aggregators beat the sum, SVD-PGA matches TD3 in simulation; a shared critic cannot be repaired; split critics work at half its size; untuned test not run | [MOO](09-moo.md) |

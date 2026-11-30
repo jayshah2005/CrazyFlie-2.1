@@ -40,13 +40,14 @@ per 10 ms step (subscript 0: the state at the start of the step, 1: at its end):
 How to read it: one row per simulated sensor and the formula it produces. $\boldsymbol\omega$ is the
 angular velocity (rad/s), $\mathbf{v}$ the velocity, $R_{\text{mid}}$ the attitude in the middle of
 the step (body to world), $g\hat{\mathbf{z}}$ gravity's 9.81 m/s² along the world's up axis,
-$\mathbf{b}_g$, $\mathbf{b}_a$ the gyro and accelerometer biases, $\mathbf{n}$ random noise (each
+$\mathbf{b}_g$, $\mathbf{b}_a$ the gyro and accelerometer biases (constant offsets of the reading,
+drawn per episode), $\mathbf{n}$ random noise (each
 sensor its own), $z$ the height above the floor, "gap" the sensor's height above the drone's centre,
 "tilt" the drone's tilt and "cone" half the sensor's field of view.
 
 | Sensor | Model |
 | --- | --- |
-| IMU for the filter | one sample per step: gyro $(\boldsymbol\omega_0 + \boldsymbol\omega_1)/2 + \mathbf{b}_g + \mathbf{n}$; specific force $R_{\text{mid}}^\top\big((\mathbf{v}_1 - \mathbf{v}_0)/\Delta t + g\hat{\mathbf{z}}\big) + \mathbf{b}_a + \mathbf{n}$; gyro clipped at 34.9 rad/s |
+| IMU for the filter | one sample per step: gyro $(\boldsymbol\omega_0 + \boldsymbol\omega_1)/2 + \mathbf{b}_g + \mathbf{n}$; specific force (what an accelerometer measures: acceleration minus gravity, so $+g$ upward at rest) $R_{\text{mid}}^\top\big((\mathbf{v}_1 - \mathbf{v}_0)/\Delta t + g\hat{\mathbf{z}}\big) + \mathbf{b}_a + \mathbf{n}$; gyro clipped at 34.9 rad/s |
 | Gyro for the actor | $\boldsymbol\omega_1 + \mathbf{b}_g + \mathbf{n}$, clipped: the filtered sample the controller reads |
 | Range (ToF) | every 25 ms: $(z + \text{gap}) / \cos(\max(0, \text{tilt} - \text{cone}))$ + bias + noise, in mm; different bias and noise below 4 cm |
 | Optical flow | every ~10 ms: the inverse of the firmware's flow model with the true camera height, rounded counts; reduced gain below 8 cm or above 7.4 rad/s |
@@ -67,12 +68,14 @@ run side by side. Review: [Kalman filter](https://en.wikipedia.org/wiki/Kalman_f
 ## Checks
 
 - With ideal sensors and no external force, the estimate stays within 1.6 mm (median position),
-  0.10° (tilt) and 0.05° (yaw) of the truth in closed loop: frames, units and timing are right.
+  0.10° (tilt) and 0.05° (yaw) of the truth in closed loop (the policy flying on the estimate, so
+  estimate errors feed back into the motion): frames, units and timing are right.
 - The random external force (5% of the weight per axis) is read by the filter as tilt, because its
   flight model has thrust along body $z$ only: 2-3° median tilt error even with ideal sensors
   (0.2° without the force). A real drone has much smaller steady sideways forces.
 - Starting the filter exactly at a level truth hits a firmware rounding edge: `kalmanCoreFinalize`
-  can leave $R_{22} = 1 + 1$ ulp, and `acosf` of it in `mm_tof.c` is NaN. Episodes therefore start
+  can leave $R_{22} = 1 + 1$ ulp (one unit in the last place: the smallest step a float can
+  make), and `acosf` of it in `mm_tof.c` is NaN. Episodes therefore start
   with the converged filter's typical errors; a firmware assert or non-finite state ends an
   episode as a crash (about 1 in 10,000). The same code on the drone would halt the estimator on
   the floor.
@@ -82,14 +85,16 @@ run side by side. Review: [Kalman filter](https://en.wikipedia.org/wiki/Kalman_f
 
 ## Calibration
 
-`noise_survey.py` measures the sensors in modes `still`, `heights`, `hover`, `slide` and `logs`.
+`checks/noise_survey.py` measures the sensors in modes `still`, `heights`, `hover`, `slide` and `logs`.
 Only **sensor-level** values (gyro and accelerometer noise and correlation, range noise,
 Lighthouse angle noise) go into `sensors.yaml`, with ranges widened about 20%; estimate-level
 values (position noise, Lighthouse jumps) depend on the room and are left out.
 
 - **Calibration 1** (2026-11-22, `still` and `hover`): per-axis gyro noise with AR(1) correlation
-  (lag-1 correlation 0.54-0.66 on x, 0.24-0.35 on y, 0.23-0.39 on z), filter IMU noise in hover,
-  range noise 1.3-1.8 mm, Lighthouse angle noise 4-12 times below the prior.
+  (each sample keeps part of the previous one; the lag-1 correlation, between consecutive samples,
+  is 0.54-0.66 on x, 0.24-0.35 on y, 0.23-0.39 on z), filter IMU noise in hover,
+  range noise 1.3-1.8 mm, Lighthouse angle noise 4-12 times below the prior (the value assumed
+  before measuring).
 - **Calibration 2:** room-independent. A new random base-station layout every episode (1.5-3.5 m
   from the centre, 1.4-2.6 m high, 60-180° apart), so a policy is not tied to one room's geometry.
   A policy trained in the IH222A layout ended 45% of test episodes early in random layouts against

@@ -14,7 +14,7 @@
 #   L2F=../learning_to_fly  FW=~/crazyflie-firmware-2026.08  DST=~/l2f_2026
 #   OFFICIAL_ZIP=<firmware-cf21bl-2026.08.zip>  also write build/firmware-cf21bl-2026.08-l2f.zip:
 #                          the official release zip with this build's cf21bl.bin in place of
-#                          its cf21bl-2026.08.bin (flash it with a cold boot: flash_cold.py)
+#                          its cf21bl-2026.08.bin (flash it with a cold boot: tools/flash_cold.py)
 set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 L2F=${L2F:-$HERE/../learning_to_fly}

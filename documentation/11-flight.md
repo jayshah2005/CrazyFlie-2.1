@@ -14,7 +14,7 @@ flowchart TB
     end
     subgraph Y["Build and flash"]
         direction LR
-        D["build_firmware.sh<br/>ACTOR=... HISTORY=0<br/>RPM_OBS=1"] --> E["cf21bl.bin in the<br/>official 2026.08<br/>release zip"] --> F["flash_cold.py<br/>(cold boot)"]
+        D["build_firmware.sh<br/>ACTOR=... HISTORY=0<br/>RPM_OBS=1"] --> E["cf21bl.bin in the<br/>official 2026.08<br/>release zip"] --> F["tools/flash_cold.py<br/>(cold boot)"]
     end
     X --> Y
 ```
@@ -32,8 +32,8 @@ flowchart TB
   `actor.h5`, `actor.h`, `run.txt` (the recipe), test results.
 
 > [!CAUTION]
-> Flash with a **cold boot only** (`python3 flash_cold.py <zip>`), never a warm boot, then
-> power-cycle. `flip.py` and `tricks.py` need the official firmware again afterwards.
+> Flash with a **cold boot only** (`python3 tools/flash_cold.py <zip>`), never a warm boot, then
+> power-cycle. `demos/flip.py` and `demos/tricks.py` need the official firmware again afterwards.
 
 ## Firmware changes
 
@@ -46,7 +46,7 @@ How to read it: each change to the firmware and the problem it solved.
 | Build for `cf21bl`, not `cf2` | `cf2` images do not boot on the Brushless |
 | Boot on PID; the learned controller runs only when selected | running it from boot crashed the radio task |
 | Policy at 100 Hz (the simulator's step) | one pass takes about 0.7 ms; 500 Hz starved the radio task |
-| Motor commands written every 1 kHz tick | the DShot driver re-arms its DMA in `motorsSetRatio()` and M1/M2 share a DMA request; writing only on policy ticks killed M1/M2 in flight |
+| Motor commands written every 1 kHz tick | the DShot driver re-arms its DMA (direct memory access: the hardware channel that streams the motor packets) in `motorsSetRatio()` and M1/M2 share a DMA request; writing only on policy ticks killed M1/M2 in flight |
 | Handover from the measured motor speeds | the controller's state starts from the real rotor speeds, as training episodes start |
 | A zero-thrust setpoint with every learned-controller packet | otherwise the commander's 2 s watchdog cuts the motors |
 | Target-offset packets (12 bytes, later 24 with the target velocity) | the laptop moves the target; the policy only follows it |
@@ -92,15 +92,15 @@ flowchart TB
 - Automatic landing also starts on low battery under load (`--land-vbat`) or lost telemetry.
 - Pre-flight checks: learned-controller firmware present, battery, estimator converged, yaw near 0
   (**the policy turns to yaw 0 of the Lighthouse frame: face the drone along +X**), and the
-  supervisor's "can fly" bit (motor 3 intermittently fails the idle arming check and is named).
+  "can fly" bit of the firmware's supervisor, the module that decides whether the drone may arm (motor 3 intermittently fails the idle arming check and is named).
 - On macOS the terminal needs the Input Monitoring permission; `--key-test 20` tests the keys
   without flying.
 - `--slow-telemetry` sends about 40% fewer log packets; the log block is restarted automatically
   before any blind landing (both added after the 2026-11-25 telemetry drops). A blind landing
   descends straight down from the current target.
 
-Before flying: `lighthouse_check.py` (deck, calibration, geometry, reception), `motor_check.py`
-(idle speeds), `sensor_check.py` (decks and estimator, no flying).
+Before flying: `checks/lighthouse_check.py` (deck, calibration, geometry, reception),
+`checks/motor_check.py` (idle speeds), `checks/sensor_check.py` (decks and estimator, no flying).
 
 ## Measuring a flight
 

@@ -8,7 +8,7 @@ heavier drone hovers at higher motor RPM and vibrates differently). Any firmware
 works; the hover mode flies the stock PID. Close cfclient first: only one program
 can use the radio.
 
-Modes (python noise_survey.py <mode> --help for the options):
+Modes (python checks/noise_survey.py <mode> --help for the options):
   still    drone untouched on the floor, motors off, at several spots (you move it
            when asked). Per spot: noise of every quantity, and the height offset
            from the first spot (put the first spot where the drone takes off).
@@ -36,11 +36,11 @@ five blocks. The radio may not keep up with all five on every setup: the summary
 reports how many samples arrived, so check it. The Lighthouse angles are those of
 deck sensor 0 only (all the firmware logs), each updated once per rotation (~50 Hz).
 
-Usage: python noise_survey.py still --spots takeoff,centre,landing
-       python noise_survey.py heights --heights 0,1,2,3,5,10
-       python noise_survey.py hover --hover-heights 0.3,0.6,1.0,1.5
-       python noise_survey.py slide --heights 1,3,10 --track 1.0 --flow both
-       python noise_survey.py logs [logs/rl_trigger_flight_*.csv ...]
+Usage: python checks/noise_survey.py still --spots takeoff,centre,landing
+       python checks/noise_survey.py heights --heights 0,1,2,3,5,10
+       python checks/noise_survey.py hover --hover-heights 0.3,0.6,1.0,1.5
+       python checks/noise_survey.py slide --heights 1,3,10 --track 1.0 --flow both
+       python checks/noise_survey.py logs [logs/rl_trigger_flight_*.csv ...]
 """
 import argparse
 import csv
@@ -49,16 +49,18 @@ import hashlib
 import json
 import math
 import statistics
+import sys
 import threading
 import time
 from datetime import datetime
 from pathlib import Path
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
-ROOT = Path(__file__).resolve().parent
 NOISE_FILE = ROOT / 'l2f' / 'sim' / 'noise_measured.json'
 LIGHTHOUSE_FILE = ROOT / 'config' / 'current' / 'config.yaml'  # the active room's base stations
 DEFAULT_URI = 'radio://0/80/2M/E7E7E7E7EA'

@@ -11,7 +11,7 @@ Every flight writes a CSV under logs/ (script name + timestamp in the
 file and header) and prints entry speed, apex, peak rotation and the
 lowest altitude reached.
 
-Run `python flip.py --no-flip` FIRST.
+Run `python demos/flip.py --no-flip` FIRST.
 UNTESTED: fully charged battery, clear area, hand on the emergency stop.
 Expect the drone to drift ~0.5 m sideways during a flip: keep clear space.
 """
@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 
 import cflib.crtp
 from cflib.crazyflie import Crazyflie
@@ -28,7 +29,9 @@ from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
 from cflib.utils import uri_helper
 from cflib.utils.reset_estimator import reset_estimator
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 
 URI = uri_helper.uri_from_env(default='radio://0/80/2M/E7E7E7E7EA')
 log = run_log.setup(__file__)

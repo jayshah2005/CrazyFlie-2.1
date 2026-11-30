@@ -6,13 +6,15 @@ lift off), measures each motor's eRPM for a few seconds, disarms, and repeats.
 A motor far below the others (or at 0) means a motor/ESC/wiring problem; the
 firmware's arming check will also disarm the drone in that case.
 
-Usage: python motor_check.py [--rounds 3] [--seconds 3]
+Usage: python checks/motor_check.py [--rounds 3] [--seconds 3]
 """
 import argparse
 import statistics
+import sys
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 
 import cflib.crtp
 from cflib.crazyflie import Crazyflie
@@ -20,7 +22,9 @@ from cflib.crazyflie.log import LogConfig
 from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
 from cflib.utils import uri_helper
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 
 URI = uri_helper.uri_from_env(default='radio://0/80/2M/E7E7E7E7EA')
 log = run_log.setup(__file__)
