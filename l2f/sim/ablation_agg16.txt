@@ -1,0 +1,36 @@
+# 16-wide aggregator study (2026-11-30): every aggregator on 16-wide split critics (--critic-hidden 16,
+# FAST_TANH: torch tanh destabilised 2 of 8 16-wide OS-NMF-PGA seeds, ablation_osnmf_tanh.txt), spline
+# mix, same recipe and seeds as the 64-wide step 2 in ablation_generalize.txt. Fixed before running:
+# baseline moo4sum_split16_spl; primary metrics (pattern test, held-out patterns, study settings) crash
+# rate at 1x and 1.5x and tracking error at 1x; the rest secondary. Variant E both with FAST_TANH
+# (td3_spl) and with critic tanh (td3_spl_ctanh, the stronger baseline).
+# Copied (same recipe and seeds): td3_spl, td3_spl_ctanh, moo4sum_split16_spl from ablation_recipe_20261129;
+# moo4osnmfpga_split16_spl from ablation_osnmf_tanh_20261130. Note: FAST_TANH was chosen partly from
+# OS-NMF-PGA's own results.
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_agg16.txt \
+#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 8 \
+#        --out l2f/learning_to_fly/ablation_agg16_20261130
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+
+# copied
+arm  td3_spl
+arm  td3_spl_ctanh                  --critic-act tanh
+arm  moo4sum_split16_spl            --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16
+arm  moo4osnmfpga_split16_spl       --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16
+# trained here
+arm  moo4svdpga_split16_spl         --moo parts --parts 4 --total 1 --agg svd_pga --split-critic --critic-hidden 16
+arm  moo4upgrad_split16_spl         --moo parts --parts 4 --total 1 --agg upgrad --split-critic --critic-hidden 16
+arm  moo4alignedmtl_split16_spl     --moo parts --parts 4 --total 1 --agg aligned_mtl --split-critic --critic-hidden 16
+arm  moo4dualproj_split16_spl       --moo parts --parts 4 --total 1 --agg dualproj --split-critic --critic-hidden 16
+arm  moo4pcgrad_split16_spl         --moo parts --parts 4 --total 1 --agg pcgrad --split-critic --critic-hidden 16
+arm  moo4cagrad_split16_spl         --moo parts --parts 4 --total 1 --agg cagrad --split-critic --critic-hidden 16
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

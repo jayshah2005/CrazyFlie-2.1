@@ -1,0 +1,35 @@
+# Recipe checks from 4P83/future_direction.md (2026-11-29), to settle the recipe before the 16-wide
+# aggregator study. One change per arm, on variant E (td3) and on sum with 16-wide split critics
+# (the neutral aggregator, so the recipe is not tuned for PGA), both on the spline mix:
+#   _ctanh  (#2) torch tanh in the critic instead of FAST_TANH (no zero-gradient region); actor unchanged
+#   _nowc   (#16) no weight curriculum: its final weights (action 1, position 40, velocity 1) from step 0
+#   _dr1    (#9) domain randomization at the paper's full ranges (L2F_DR_SCALE 1 instead of 0.3)
+# #3 (battery sag) needs no arm: through the firmware's voltage-compensated map the flown motors ran at
+# 1.00-1.10x the asked speed (median 1.02; 26 hover flights of 2026-11-25), inside the +-10% randomization.
+# td3_spl is copied from ablation_generalize_20261129 (same recipe and seeds).
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_recipe.txt \
+#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 8 \
+#        --out l2f/learning_to_fly/ablation_recipe_20261129
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+
+# variant E
+arm  td3_spl
+arm  td3_spl_ctanh                  --critic-act tanh
+arm  td3_spl_nowc                   --no-weight-curriculum
+arm  td3_spl_dr1                    L2F_DR_SCALE=1
+# sum, 16-wide split critics
+arm  moo4sum_split16_spl            --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16
+arm  moo4sum_split16_spl_ctanh      --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16 --critic-act tanh
+arm  moo4sum_split16_spl_nowc       --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16 --no-weight-curriculum
+arm  moo4sum_split16_spl_dr1        --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16 L2F_DR_SCALE=1
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
