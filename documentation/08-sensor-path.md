@@ -1,4 +1,4 @@
-<!-- group: The system | reviewed: 2026-11-26 -->
+<!-- group: The system | reviewed: 2026-11-29 -->
 # Sensor path
 
 On the real drone the policy never sees the true state. It sees the onboard **Kalman filter's
@@ -22,6 +22,9 @@ flowchart LR
     T2 --> C2["critic (truth)"]
 ```
 
+How to read it: the two ways the actor's inputs are made, compared point by point; "per step" is
+the simulator's computing time for one 10 ms step on one core.
+
 | | Old path | Sensor path |
 | --- | --- | --- |
 | Actor's position, attitude, velocity | truth + per-step Gaussian noise | the filter's estimate |
@@ -32,7 +35,14 @@ flowchart LR
 ## What is simulated
 
 From the header of [`sensor_sim.h`](../l2f/learning_to_fly/include/learning_to_fly/simulator/sensor_sim.h),
-per 10 ms step (state 0 at the start, 1 at the end):
+per 10 ms step (subscript 0: the state at the start of the step, 1: at its end):
+
+How to read it: one row per simulated sensor and the formula it produces. $\boldsymbol\omega$ is the
+angular velocity (rad/s), $\mathbf{v}$ the velocity, $R_{\text{mid}}$ the attitude in the middle of
+the step (body to world), $g\hat{\mathbf{z}}$ gravity's 9.81 m/s² along the world's up axis,
+$\mathbf{b}_g$, $\mathbf{b}_a$ the gyro and accelerometer biases, $\mathbf{n}$ random noise (each
+sensor its own), $z$ the height above the floor, "gap" the sensor's height above the drone's centre,
+"tilt" the drone's tilt and "cone" half the sensor's field of view.
 
 | Sensor | Model |
 | --- | --- |
@@ -94,6 +104,10 @@ values (position noise, Lighthouse jumps) depend on the room and are left out.
 </div>
 
 ## Findings
+
+How to read it: each study of the sensor path and its result. Circle and uneven-motor numbers are
+median tracking errors on the test circle; jitter is the motor-command spread in hover (lower is
+smoother); crashes are shares of test episodes.
 
 | Study | Result |
 | --- | --- |

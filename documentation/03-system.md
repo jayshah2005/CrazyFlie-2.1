@@ -1,10 +1,12 @@
-<!-- group: The system | reviewed: 2026-11-26 -->
+<!-- group: The system | reviewed: 2026-11-29 -->
 # System architecture
 
 How the pieces fit together: the hardware, the software, the path from a training run to a real
 flight, and where everything lives in the repository.
 
 ## Hardware
+
+How to read it: each part of the setup and its job in this project.
 
 | Part | What it does here |
 | --- | --- |
@@ -20,35 +22,25 @@ flight, and where everything lives in the repository.
 ## Software components
 
 ```mermaid
-flowchart TB
-    subgraph SIM["Simulator (C++ headers, learning_to_fly)"]
-        DYN["Dynamics, motors, randomization<br/>operations_generic.h"]
-        RW["Reward<br/>squared.h, brushless.h"]
-        SS["Sensor path (optional)<br/>sensor_sim.h + flown Kalman filter"]
+flowchart LR
+    subgraph SIM["Simulator (C++ headers)"]
+        direction TB
+        DYN["Dynamics, motors,<br/>randomization"] ~~~ RW["Reward<br/>squared.h, brushless.h"] ~~~ SS["Sensor path (optional):<br/>simulated sensors +<br/>flown Kalman filter"]
     end
     subgraph TRAIN["Training"]
-        PY["PyTorch TD3 / MOO TD3<br/>l2f/py/train.py, td3.py, moo.py"]
-        CPP["C++ TD3 (original)<br/>l2f/sim/train_mission.sh"]
-        MOD["l2f_sim Python module<br/>l2f/py/sim_binding.cpp"]
+        direction TB
+        MOD["l2f_sim Python module<br/>sim_binding.cpp"] ~~~ PY["PyTorch TD3 and MOO TD3<br/>train.py, td3.py, moo.py"] ~~~ CPP["C++ TD3 (original)<br/>train_mission.sh"]
     end
     subgraph TEST["Testing and studies"]
-        EV["evaluate_robustness<br/>mission, waypoint, landing tests"]
-        AB["ablation.py, study_stats.py,<br/>reward_check.py, critic_snapshot.py"]
+        direction TB
+        EV["evaluate_robustness<br/>mission, waypoint, landing"] ~~~ AB["ablation.py, study_stats.py,<br/>reward_check.py,<br/>critic_snapshot.py"]
     end
-    subgraph FW["Firmware"]
-        H5["actor_*.h5 to actor.h<br/>h5_to_header"]
-        BF["build_firmware.sh + patch_firmware.py<br/>crazyflie-firmware 2026.08"]
+    subgraph FLY["Firmware and flying"]
+        direction TB
+        BF["h5_to_header,<br/>build_firmware.sh"] ~~~ RT["rl_trigger.py: checks,<br/>targets, safety, logs"] ~~~ FR["flight_report.py: the<br/>simulator's metrics"]
     end
-    subgraph FLY["Flying"]
-        RT["rl_trigger.py<br/>checks, targets, safety, logs"]
-        FR["flight_report.py<br/>same metrics as the simulator"]
-    end
-    SIM --> MOD --> PY
-    SIM --> CPP
-    PY --> EV
-    CPP --> EV
-    EV --> AB
-    PY --> H5 --> BF --> RT --> FR
+    SIM --> TRAIN --> TEST
+    TRAIN --> FLY
 ```
 
 - **The simulator** is a modified copy of the *Learning to Fly in Seconds* simulator, header-only
@@ -67,17 +59,16 @@ flowchart TB
 ## From a training run to a flight
 
 ```mermaid
-flowchart LR
-    T["train.py<br/>2M steps, seed s"] --> C["checkpoints<br/>actor_*.h5 every 100k"]
-    C --> E["evaluate_robustness<br/>every late checkpoint"]
-    E --> P["pick one<br/>(no crash, low jitter,<br/>best uneven-motor circle)"]
-    P --> H["h5_to_header<br/>actor.h"]
-    H --> B["build_firmware.sh<br/>HISTORY=0 RPM_OBS=1"]
-    B --> Z["firmware zip"]
-    Z --> F["flash_cold.py<br/>(cold boot only)"]
-    F --> R["rl_trigger.py --mode mission"]
-    R --> L["logs/rl_trigger_flight_*.csv"]
-    L --> Q["flight_report.py"]
+flowchart TB
+    subgraph S1["In simulation"]
+        direction LR
+        T["train.py<br/>2M steps, one seed"] --> C["checkpoints<br/>actor_*.h5 every 100k"] --> E["evaluate_robustness<br/>on every late checkpoint"] --> P["pick one: no crash,<br/>low jitter, best circle<br/>with uneven motors"]
+    end
+    subgraph S2["To the drone"]
+        direction LR
+        H["h5_to_header<br/>actor.h"] --> B["build_firmware.sh<br/>HISTORY=0 RPM_OBS=1"] --> F["flash_cold.py<br/>(cold boot only)"] --> R["rl_trigger.py<br/>--mode mission"] --> Q["flight log, then<br/>flight_report.py"]
+    end
+    S1 --> S2
 ```
 
 Chosen policies are kept in [`l2f/policies/`](../l2f/policies/README.md), one folder per flight
@@ -87,14 +78,12 @@ candidate with the checkpoint, the firmware header and the recipe. The steps and
 ## What runs on the drone
 
 ```mermaid
-flowchart LR
-    S["Sensors<br/>IMU 1 kHz, Lighthouse,<br/>flow, range"] --> K["Kalman filter<br/>(stock firmware)"]
-    RT["rl_trigger.py on the laptop"] -- "target offset and velocity<br/>(24-byte packets)" --> CT
-    K --> CT["Learned controller<br/>100 Hz: builds the 25 inputs"]
+flowchart TB
+    S["Sensors: IMU 1 kHz,<br/>Lighthouse, flow, range"] --> K["Kalman filter<br/>(stock firmware)"]
+    RT["rl_trigger.py on the laptop:<br/>target offset and velocity<br/>(24-byte radio packets)"] --> CT
+    K --> CT["Learned controller, 100 Hz:<br/>builds the 25 inputs and runs<br/>the 25 → 64 → 64 → 4 network"]
     M["Motor speeds<br/>(DShot telemetry)"] --> CT
-    CT --> N["Policy network<br/>25 → 64 → 64 → 4"]
-    N --> MO["4 motor commands<br/>written every 1 kHz tick"]
-    MO --> ESC["ESCs and rotors"]
+    CT --> MO["4 motor commands,<br/>written every 1 kHz tick"] --> ESC["ESCs and rotors"]
 ```
 
 The controller replaces the stock PID stack only while `rl_trigger.py` has selected it; the drone
@@ -104,6 +93,8 @@ speeds, evaluates the network and writes the motor commands. The full list of fi
 on [Firmware and flights](11-flight.md#firmware-changes).
 
 ## Repository map
+
+How to read it: each path (from the repository root) and what it holds.
 
 | Path | What |
 | --- | --- |
@@ -123,7 +114,7 @@ on [Firmware and flights](11-flight.md#firmware-changes).
 | `l2f/firmware/` | `build_firmware.sh`, `patch_firmware.py` |
 | `l2f/policies/` | Flight candidates |
 | `l2f/docs/` | The lab records (results, studies, flight days, CSV exports) |
-| `reports/`, `research_notes/` | Literature review of the MOO contribution |
+| `reports/`, `research_notes/` | Literature reviews: the MOO contribution, the shared-critic collapse and reward design |
 | `poster/` | Research poster source and figures |
 | `documentation/` | These pages |
 

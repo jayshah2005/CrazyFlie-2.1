@@ -1,4 +1,4 @@
-<!-- group: Results | reviewed: 2026-11-26 -->
+<!-- group: Results | reviewed: 2026-11-29 -->
 # Experiment log
 
 Every study of the project, in order: the question, what was run, what came out, and what it
@@ -7,6 +7,11 @@ have every table and setting. In the viewer the table is sortable (click a colum
 filterable.
 
 ## All experiments at a glance
+
+How to read it: one row per study, in order. "Outcome" gives the headline result (tracking errors in
+cm are mean 3D distances to the target on the test circle; percentages of crashes are shares of test
+episodes); "Verdict" says what became of it: **adopted** (part of the recipe since), **failed**,
+**superseded** (replaced by a later result), **finding** (a measurement, nothing to adopt), or a dash.
 
 | ID | Date | Area | Question | Outcome | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -44,6 +49,8 @@ filterable.
 | E32 | 2026-11-25 | statistics | Which differences survive a correction? | Only smoother commands | finding |
 | E33 | 2026-11-25 | MOO | Faster circles in simulation | MOO picks beat TD3 at speed; SVD-PGA crashes at 1.26 m/s | finding |
 | E34 | 2026-11-25 | flight | Seven methods, 28 real flights | Aggregators (but Aligned-MTL) beat TD3 on the circle | finding |
+| E35 | 2026-11-25..27 | MOO | Can a shared critic be repaired (40+ arms)? | No: every fix still collapses the groups or crashes 6.6-95% (split critic: 2.4%) | failed |
+| E36 | 2026-11-27 | MOO | How small can split critics be (8 seeds)? | 16-16 per group (3,460 parameters, half the shared critic) matches 64-64 | finding |
 
 ## Early November: making it fly
 
@@ -203,22 +210,45 @@ against 14.7 cm); at 1.26 m/s SVD-PGA crashed 28 times in 100.
 **E34 Flight day.** 28 flights of seven methods; see
 [Flights](11-flight.md#2026-11-25-seven-methods-28-flights).
 
+## 2026-11-25 to 27: the shared critic
+
+**E35 Repairing a shared critic.** Can one shared 64-64 critic with 4 group heads work, so separate
+networks are not needed? Over 40 arms (2 seeds each, OS-NMF-PGA or SVD-PGA in the actor): aggregation
+inside the critic with 7 aggregators, 3 normalizations, no total term, a wider critic (142 units, the
+split critic's size), towers, LayerNorm and a split crash penalty. The group values collapse (+0.89
+to +0.99 correlation against −0.19 to +0.19 for the true returns, 39% dead units). Every rebalancing
+that stops the collapse weakens the crash value and crashes more (normalization 18-56%, aggregation
+inside the critic 8-95%, LayerNorm 16%); the wider critic still collapses (6.6%), the towers crash
+8.9%, against 2.4% for the split critic. The total-value term is essential (without it about 40%
+crashes). New options: `--critic-agg`, `--critic-norm`,
+`--critic-towers`, `--critic-layer-norm`, `--crash-split`; new snapshot measures (Monte Carlo
+returns, dead units, srank). → [MOO](09-moo.md#repairing-a-shared-critic-no-fix-works),
+[record](../l2f/docs/moo_findings.md#14-finding-10-no-fix-makes-a-shared-critic-work-2026-11-2527)
+
+**E36 Critic width.** Split critics of 32-32, 24-24, 16-16 and 8-8 per group (`--critic-hidden`),
+OS-NMF-PGA, 8 seeds: 16-16 (3,460 parameters, 0.51 times the shared critic) does not differ
+significantly from 64-64 (circle 5.0 against 4.5 cm, 3.3 against 2.3% crashes); 8-8 is too small. It
+is the sharing, not the size, that breaks the shared critic.
+→ [MOO](09-moo.md#how-small-can-split-critics-be),
+[record](../l2f/docs/moo_findings.md#15-finding-11-separate-critics-work-at-half-the-shared-critics-size)
+
 ## How the studies led to each other
 
 ```mermaid
 flowchart TB
-    A["E14-16 waypoint study collapses"] --> B["reward check (E19):<br/>crashing pays"]
-    B --> C["E20 crash 400"]
-    C --> D["E21-22 short waypoints,<br/>time 0.5 recipe"]
-    D --> E["E24 conflict measured"]
-    E --> F["E25-26 aggregators fail"]
-    F --> G["MOO sum trails TD3:<br/>2.3x critic step"]
-    G --> H["E27 head scaling"]
-    H --> I["E28 untuned: still no help"]
-    I --> J["E29 snapshots:<br/>groups collapsed"]
-    J --> K["E30 split critics"]
-    K --> L["E31 aggregators beat sum"]
-    L --> M["E34 real flights"]
+    subgraph R1["1. The reward"]
+        direction LR
+        A["E14-16 waypoint<br/>study collapses"] --> B["E19 reward check:<br/>crashing pays"] --> C["E20 crash 400"] --> D["E21-22 short waypoints,<br/>time 0.5 recipe"]
+    end
+    subgraph R2["2. The shared critic"]
+        direction LR
+        E["E24-26 conflict<br/>measured, aggregators fail"] --> G["MOO sum trails TD3:<br/>2.3× critic step"] --> H["E27 head scaling,<br/>E28 untuned: no help"] --> J["E29 snapshots:<br/>groups collapsed"]
+    end
+    subgraph R3["3. Separate critics"]
+        direction LR
+        K["E30 split critics"] --> L["E31 aggregators<br/>beat the sum"] --> M["E34 real flights"] --> N["E35-36 shared critic<br/>cannot be repaired;<br/>split works at 16-16"]
+    end
+    R1 --> R2 --> R3
 ```
 
 ## Adding an experiment

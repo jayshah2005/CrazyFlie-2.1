@@ -1,4 +1,4 @@
-<!-- group: The system | reviewed: 2026-11-26 -->
+<!-- group: The system | reviewed: 2026-11-29 -->
 # Policy inputs and outputs
 
 What the actor sees, what it outputs, what the critic sees, and how the network is built. The
@@ -9,6 +9,11 @@ current policy is **variant E**: 25 inputs, no action history, measured rotor sp
 All positions and velocities are relative to the **target**: the policy never knows where it is
 in the room, only how far it is from where it should be. Frames are the Lighthouse (world) frame;
 the policy turns to yaw 0 of that frame.
+
+How to read it: "Index" is the position in the input vector (0-based), "Units / scaling" what one
+unit of the input means, "On the drone" where the firmware gets the value. $\mathbf{p}$, $\mathbf{v}$
+are the drone's position and velocity, $\mathbf{p}_{\text{target}}$, $\mathbf{v}_{\text{target}}$ the
+target's, all in the world frame; $\Omega$ a rotor speed in rpm.
 
 | Index | Input | Units / scaling | On the drone |
 | --- | --- | --- | --- |
@@ -25,8 +30,15 @@ Why a rotation matrix rather than a quaternion or angles: it is continuous (no w
 ### The position-error integral
 
 The three extra inputs are a leaky running sum of the position error,
-$I_{t+1} = \lambda I_t + \Delta t\,(\mathbf{p}_t - \mathbf{p}_{\text{target}})$, clipped to a
-maximum. It gives the policy a memory of persistent offsets (an uneven motor, a steady push) so it
+
+$$
+\mathbf{I}_{t+1} = \operatorname{clip}\big(\lambda\, \mathbf{I}_t + \Delta t\,(\mathbf{p}_t - \mathbf{p}_{\text{target}}),\ -1,\ 1\big), \qquad \lambda = 1 - \frac{\Delta t}{5\ \text{s}} = 0.998
+$$
+
+per axis, in m·s, where $\Delta t = 0.01$ s is the step, $\lambda$ the share kept from one step to
+the next (an old error fades with a time constant of 5 s) and the clip at ±1 m·s stops it growing
+without bound (`L2F_POS_INTEGRAL_TAU`, `L2F_POS_INTEGRAL_MAX` in
+[`multirotor.h`](../l2f/learning_to_fly/include/learning_to_fly/simulator/multirotor.h)). It gives the policy a memory of persistent offsets (an uneven motor, a steady push) so it
 can remove them itself, the job an integral term does in a PID controller. Diagnostics in the
 waypoint test showed it helps: resetting it at each target jump made every policy worse
 ([reward_studies.md section 8](../l2f/docs/reward_studies.md#8-why-the-policies-settle-9-cm-off-after-a-jump)).
@@ -34,7 +46,8 @@ waypoint test showed it helps: resetting it at each target jump made every polic
 ## The action
 
 Four numbers $a_i \in [-1, 1]$, one per motor, mapped to commanded speeds
-$\Omega_{\text{cmd},i} = \tfrac{a_i+1}{2} \cdot 24000$ rpm (hover is $a \approx 0.29$). The actor's
+$\Omega_{\text{cmd},i} = \tfrac{a_i+1}{2} \cdot 24000$ rpm, where $i = 1..4$ numbers the motors (hover
+is $a \approx 0.29$, about 15,460 rpm). The actor's
 output layer is a squashing function, so the action is always in range. The rotors follow with
 their lag ([Simulator](04-simulator.md#motors)). On the drone the firmware converts the commanded
 speed to a motor command with the identified ESC map and writes it every 1 kHz tick.
@@ -42,21 +55,27 @@ speed to a motor command with the identified ESC map and writes it every 1 kHz t
 ## What the critic sees
 
 The critic is trained only in simulation, so it gets the **true, noise-free** state and quantities
-the drone cannot measure ([asymmetric actor-critic](02-rl-foundations.md#asymmetric-actor-critic)):
+the drone cannot measure ([asymmetric actor-critic](02-rl-foundations.md#asymmetric-actor-critic)).
+
+How to read it: "Count" is how many numbers each part adds to the critic's input. The simulator
+module reports 31 observations (`obs_dim_privileged`); the action is appended to them.
 
 | Inputs | Count |
 | --- | --- |
 | Position error, rotation matrix, velocity error, angular velocity (all noise-free) | 3 + 9 + 3 + 3 |
-| Random external force acting this episode | 3 |
+| Random external force and torque acting this episode | 3 + 3 |
 | True rotor speeds | 4 |
 | Position-error integral | 3 |
-| **Total**, plus the 4 actions | **28 + 4** |
+| **Total**, plus the 4 actions | **31 + 4 = 35** |
 
 ## Variants: action history or measured speeds
 
 The paper's actor sees its last 32 actions, because its drone cannot measure rotor speeds: the
 history lets it estimate what the lagging motors are doing. This drone can measure them, which
-led to the variant study of 2026-11-06 (variant names from `train_mission.sh`):
+led to the variant study of 2026-11-06 (variant names from `train_mission.sh`).
+
+How to read it: "Inputs" lists what the actor sees, "Count" the length of its input vector. The
+rotation, velocity and angular-velocity inputs are always there; "+" adds to them.
 
 | Variant | Inputs | Count | Notes |
 | --- | --- | --- | --- |
@@ -73,6 +92,11 @@ With per-motor mismatch in training (each motor ±5% gain, ±500 rpm offset), th
 say how fast the motors actually turn; the measured speeds do. Simulation (3 seeds, medians over
 checkpoints 1.2M-2.0M):
 
+How to read it: "Circle" is the mean 3D tracking error on the 0.6 m test circle (lower is better);
+"with uneven motors" the same with per-motor mismatch; "Jitter" the motor-command spread in hover
+(the mean over the 4 motors of the standard deviation of the command, on a 0-1 scale; lower is
+smoother); "Crashed episodes" the share of test episodes that ended in a crash.
+
 | Variant | Circle clean | Circle with uneven motors | Jitter | Crashed episodes |
 | --- | --- | --- | --- | --- |
 | A (32 history) | 7.1 cm | 12.0 cm | 0.063 | 5.1% |
@@ -80,6 +104,10 @@ checkpoints 1.2M-2.0M):
 | D (4 history, no speeds) | 9.0 cm | 10.2 cm | 0.086 | 1.7% |
 
 Real flights on 2026-11-06 (four missions each, means of per-flight values):
+
+How to read it: "Hover" and "Circle" are the mean 3D tracking errors in those phases, "Landing
+spot" the distance between the take-off and the landing point, "Jitter" as above, in hover and on
+the circle. Lower is better everywhere.
 
 | Policy | Inputs | Hover | Circle | Landing spot | Jitter hover / circle |
 | --- | --- | --- | --- | --- | --- |
@@ -98,31 +126,40 @@ Source: [results.md, "Measured motor speeds as input"](../l2f/docs/results.md#me
 
 ## The networks
 
-```mermaid
-flowchart LR
-    subgraph IN["Actor inputs (25)"]
-        P["position error 3"]
-        R["rotation matrix 9"]
-        V["velocity error 3"]
-        W["angular velocity 3"]
-        M["rotor speeds 4"]
-        I["error integral 3"]
-    end
-    IN --> L1["Dense 64<br/>FAST_TANH"] --> L2["Dense 64<br/>FAST_TANH"] --> O["Dense 4<br/>FAST_TANH"] --> A["motor commands<br/>in [-1, 1]"]
-```
+The actor, the network that flies:
+
+<div data-widget="network" data-net="actor">
+
+> **Network (actor):** 25 inputs (position error 3, rotation matrix 9, velocity error 3, angular velocity 3, measured rotor speeds 4, error integral 3) → dense 64, FAST_TANH → dense 64, FAST_TANH → dense 4, FAST_TANH → motor commands in [−1, 1]. Open the viewer for the drawing.
+
+</div>
+
+The critic, used only in training (TD3 trains two, the twins, plus a target copy of each):
+
+<div data-widget="network" data-net="critic">
+
+> **Network (critic):** 31 privileged observations + 4 actions → dense 64, FAST_TANH → dense 64, FAST_TANH → 1 linear output $Q(s, a)$. Open the viewer for the drawing.
+
+</div>
+
+How to read it: "Layers" gives the width of each layer from input to output; "Activation" the
+function each unit applies to its weighted sum; "Output" what the last layer produces. $k$ is the
+number of critic outputs.
 
 | Network | Layers | Activation | Output |
 | --- | --- | --- | --- |
 | Actor | 25 → 64 → 64 → 4 | FAST_TANH on every layer, the output too | 4 actions in $[-1, 1]$ |
-| Critic (one per twin) | (28 + 4) → 64 → 64 → $k$ | FAST_TANH hidden, linear output | $k = 1$ value (TD3), or one per reward group (MOO) |
-| Split critic (MOO) | $k$ separate critics of (28 + 4) → 64 → 64 → 1 | same | one value per group, no shared layers ([MOO](09-moo.md#critic-designs)) |
+| Critic (one per twin) | (31 + 4) → 64 → 64 → $k$ | FAST_TANH hidden, linear output | $k = 1$ value (TD3), or one per reward group (MOO) |
+| Split critic (MOO) | $k$ separate critics of (31 + 4) → 64 → 64 → 1 (or narrower, `--critic-hidden`) | same | one value per group, no shared layers ([MOO](09-moo.md#critic-designs)) |
 
 FAST_TANH is RLtools' cheap rational approximation of $\tanh$, clipped at ±3; it is explained with
 a widget on [TD3 as implemented](07-td3.md#networks-activation-and-optimizer). The actor has
 $25 \cdot 64 + 64 + 64 \cdot 64 + 64 + 64 \cdot 4 + 4 = 6{,}084$ weights and biases; one pass takes
-about 0.7 ms on the drone.
+about 0.7 ms on the drone. TD3's critic has $35 \cdot 64 + 64 + 64 \cdot 64 + 64 + 64 + 1 = 6{,}529$.
 
 ## Where this is in the code
+
+How to read it: each part of this page and the file that defines it.
 
 | What | File |
 | --- | --- |

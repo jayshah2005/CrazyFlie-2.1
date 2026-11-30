@@ -1,4 +1,4 @@
-<!-- group: Flying | reviewed: 2026-11-26 -->
+<!-- group: Flying | reviewed: 2026-11-29 -->
 # Firmware and flights
 
 How a trained checkpoint becomes firmware, how a learned flight is run and kept safe, how real
@@ -7,12 +7,16 @@ flights are measured, and what every flight day showed.
 ## From checkpoint to firmware
 
 ```mermaid
-flowchart LR
-    A["actor_*.h5<br/>(PyTorch or C++)"] --> B["h5_to_header<br/>(built with the variant's flags)"]
-    B --> C["actor.h"]
-    C --> D["build_firmware.sh<br/>ACTOR=... HISTORY=0 RPM_OBS=1"]
-    D --> E["cf21bl.bin in the official<br/>2026.08 release zip"]
-    E --> F["flash_cold.py<br/>(cold boot)"]
+flowchart TB
+    subgraph X["Export"]
+        direction LR
+        A["actor_*.h5<br/>(PyTorch or C++)"] --> B["h5_to_header<br/>(built with the<br/>variant's flags)"] --> C["actor.h"]
+    end
+    subgraph Y["Build and flash"]
+        direction LR
+        D["build_firmware.sh<br/>ACTOR=... HISTORY=0<br/>RPM_OBS=1"] --> E["cf21bl.bin in the<br/>official 2026.08<br/>release zip"] --> F["flash_cold.py<br/>(cold boot)"]
+    end
+    X --> Y
 ```
 
 - [`l2f/py/export.py`](../l2f/py/export.py) writes PyTorch actors in RLtools' `.h5` layout, so
@@ -33,7 +37,9 @@ flowchart LR
 
 ## Firmware changes
 
-What the paper's controller needed to fly this drone ([results.md](../l2f/docs/results.md#firmware-fixes-needed-on-top-of-the-papers-controller)):
+What the paper's controller needed to fly this drone ([results.md](../l2f/docs/results.md#firmware-fixes-needed-on-top-of-the-papers-controller)).
+
+How to read it: each change to the firmware and the problem it solved.
 
 | Change | Why |
 | --- | --- |
@@ -54,6 +60,8 @@ What the paper's controller needed to fly this drone ([results.md](../l2f/docs/r
 selects the learned controller, sends the moving target, logs everything to
 `logs/rl_trigger_flight_*.csv` and lands or cuts the motors when something goes wrong.
 
+How to read it: each `--mode` of `rl_trigger.py` and what flies in it.
+
 | Mode | What flies |
 | --- | --- |
 | `takeoff_and_switch` | stock PID takes off, the policy takes over after `--switch-after` s (**fly this first**) |
@@ -62,21 +70,16 @@ selects the learned controller, sends the moving target, logs everything to
 | `hover_learned`, `figure_eight`, `hover_original` | older modes (policy take-off, PID baseline) |
 
 ```mermaid
-stateDiagram-v2
-    [*] --> OnFloor
-    OnFloor --> Climb: Enter
-    Climb --> Hover
-    Hover --> Circle: circle mission
-    Hover --> Legs: waypoint mission
-    Circle --> Back
-    Legs --> Back
-    Back --> Descend
-    Descend --> MotorCut: below the cut height
-    MotorCut --> [*]
-    Climb --> AutoLand: Enter, low battery or lost telemetry
-    Hover --> AutoLand: Enter, low battery or lost telemetry
-    Circle --> AutoLand: Enter, low battery or lost telemetry
-    AutoLand --> MotorCut
+flowchart TB
+    subgraph N["A mission"]
+        direction LR
+        A(["on the floor"]) -- Enter --> B["climb"] --> C["hover"] --> D["circle laps or<br/>waypoint legs"] --> E["back"] --> F["descend"] -- "below the<br/>cut height" --> G(["motors cut"])
+    end
+    subgraph S["At any time in the air"]
+        direction LR
+        X["Enter, low battery<br/>or lost telemetry"] --> Y["automatic landing:<br/>straight down from<br/>the current target"] --> Z(["motors cut"])
+    end
+    N ~~~ S
 ```
 
 **Controls and safety.**
@@ -102,7 +105,10 @@ Before flying: `lighthouse_check.py` (deck, calibration, geometry, reception), `
 ## Measuring a flight
 
 [`l2f/sim/flight_report.py`](../l2f/sim/flight_report.py) prints the simulator test's metrics from
-a flight log, so real and simulated numbers compare directly:
+a flight log, so real and simulated numbers compare directly.
+
+How to read it: each metric and how it is computed from the flight log; every one is lower-is-better
+except the arrival shares.
 
 | Metric | Definition |
 | --- | --- |
@@ -122,7 +128,11 @@ rocking far harder than any other. Report smoothness next to error.
 - **First learned hover** (paper noise and reward): the motors chattered between almost 0% and
   100% (gyro about 75 °/s against 3 °/s under PID). Fixed in training with the measured noise and
   an angular-acceleration cost.
-- **First full mission with no PID** (policy I1, 2026-11-04, checkpoint 1.4M, `--ki 0`):
+- **First full mission with no PID** (policy I1, 2026-11-04, checkpoint 1.4M, `--ki 0`).
+
+  How to read it: "Mission" gives the flight height and the circle's diameter; "Hover", "Circle" and
+  "Landing" the mean 3D tracking error in those phases; "Jitter" the motor-command spread in hover
+  (lower is smoother).
 
 | Mission | Hover | Circle | Landing | Jitter |
 | --- | --- | --- | --- | --- |
@@ -151,6 +161,14 @@ in any of 1,300 simulated test episodes, hover jitter ≤ 0.12, then the best un
 Missions matched the simulator's: 0.75 m height, 0.6 m circle in 10 s (0.38 m/s) and 6 s
 (0.63 m/s), and waypoint jumps of 0.4 and 0.7 m. Record:
 [flight_day_2026-11-25.md](../l2f/docs/flight_day_2026-11-25.md).
+
+How to read it: one flight per mission and method unless the number of flights is given in
+brackets. "Circle P10" and "Fast circle P6" are the mean 3D tracking errors on the 0.6 m circle
+flown in 10 s and in 6 s; "0.7 m waypoint" the error once settled after the 0.7 m jump, and the size
+of any oscillation around the target; "Hover" the hover tracking error over the missions; "Tilt RMS"
+the root-mean-square tilt angle and "Wobble" the RMS distance from the 0.5 s moving average of the
+position (both measure rocking); "Real jitter" the hover jitter in flight, with the simulator's value
+for the same checkpoint in brackets. Lower is better everywhere; bold: best of the column.
 
 | Method | Circle P10 | Fast circle P6 | 0.7 m waypoint: settled error / oscillation | Hover | Tilt RMS | Wobble | Real jitter (sim) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -181,6 +199,9 @@ What the day showed:
   automatic log restart, no more drops.
 
 ## Flight candidates
+
+How to read it: each folder in `l2f/policies/` (named date, recipe, seed, checkpoint step), how it
+was trained, and what happened to it.
 
 | Folder | Training | Notes |
 | --- | --- | --- |

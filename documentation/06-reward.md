@@ -1,4 +1,4 @@
-<!-- group: The system | reviewed: 2026-11-26 -->
+<!-- group: The system | reviewed: 2026-11-29 -->
 # Reward
 
 The reward is the only description of the task the policy ever gets, and in this project it has
@@ -17,6 +17,8 @@ $$
 On the step that ends it: $r_t = -P$ for a crash, or the landing payout for a motor cut near the
 floor.
 
+- $r_t$: the reward of step $t$; $s_t$, $a_t$, $s_{t+1}$: the state, the action and the next state.
+- $k$: numbers the cost terms; the sum runs over all of them.
 - $c_k$: the cost terms below, all $\ge 0$.
 - $w_k$: their weights (some change during training).
 - $s = 0.5$: overall scale.
@@ -31,6 +33,13 @@ Sources: [`squared.h`](../l2f/learning_to_fly/include/learning_to_fly/simulator/
 
 ## Every cost term
 
+How to read it: "Cost $c_k$" is the formula of one term, "Units" the units of that formula (so the
+weight converts them), "Weight: start → final" the weight $w_k$ at the start of training and after
+the curriculum (one number: constant). Here $\mathbf{p}$, $\mathbf{v}$ are the drone's position and
+velocity and $\mathbf{p}_{\text{target}}$, $\mathbf{v}_{\text{target}}$ the target's; $q_w$ is the
+scalar part of the attitude quaternion; $\boldsymbol\omega_t$ the angular velocity at step $t$;
+$\Delta t = 0.01$ s; $\mathbf{a}_t$ the 4 motor commands at step $t$; $v_z$ the vertical speed.
+
 | Term | Cost $c_k$ | Units | Weight: start → final | Purpose |
 | --- | --- | --- | --- | --- |
 | position | $\lVert \mathbf{p} - \mathbf{p}_{\text{target}} \rVert^2$ | m² | 5 → 40 | be at the target |
@@ -44,6 +53,8 @@ Sources: [`squared.h`](../l2f/learning_to_fly/include/learning_to_fly/simulator/
 | time (option) | 1 while a static target is not reached (5 cm, 0.2 m/s) | – | 0 (0.5 in current runs) | arrive sooner |
 | power, speed limit, energy (options) | rotor power above hover; speed above a braking curve; power until arrival | – | 0 | waypoint studies only |
 | progress (option) | a reward $K(d_t - \gamma d_{t+1})$, see below | – | 0 | shaping for far targets |
+
+Every term is multiplied by its weight and by $s = 0.5$, then subtracted.
 
 **Worked example.** Hovering 5 cm from the target at the final weight costs
 $0.5 \cdot 40 \cdot 0.05^2 = 0.05$ per step; 30 cm off costs $0.5 \cdot 40 \cdot 0.3^2 = 1.8$ per
@@ -81,6 +92,11 @@ $b/(1-\gamma) = 200$. A crash penalty of $P = 200$ with no bonus gives the same 
 theory. In training they differ (Step 1 of the plan, 2026-11-21, variant E, 3 seeds, medians over
 checkpoints 1.2M-2.0M):
 
+How to read it: "Circle" is the mean 3D tracking error on the test circle, "Uneven motors" the same
+with per-motor mismatch (both lower is better); "Crashed" the share of test episodes that crashed;
+"Checkpoints without a crash" how many of the 27 tested checkpoints (3 seeds × 9 checkpoints,
+1.2M-2.0M) crashed in no test episode (higher is better).
+
 | Option set | Circle | Uneven motors | Crashed | Checkpoints without a crash |
 | --- | --- | --- | --- | --- |
 | bonus 2, no penalty (the paper) | 6.3 cm | 12.6 cm | 3.1% | 3/27 |
@@ -107,7 +123,9 @@ $$
 \underbrace{G_t = \sum_{k \ge 0} \gamma^k r_{t+k}}_{\text{fly on}} \quad\text{with}\quad \underbrace{-P}_{\text{crash now}}
 $$
 
-and **wherever the costs still ahead add up to more than $P$, crashing is the better choice.**
+where $G_t$ is the discounted return of flying on from step $t$ ($r_{t+k}$ the reward $k$ steps
+later, $\gamma = 0.99$ the discount) and $P$ the crash penalty. **Wherever the costs still ahead add
+up to more than $P$, crashing is the better choice.**
 Training then drifts toward crashing in those states. This is not a bug in TD3; it is what the
 reward asks for.
 
@@ -125,7 +143,11 @@ Where it bites:
 
 </div>
 
-What was measured:
+What was measured with the [reward check](#the-reward-check):
+
+How to read it: each cell is the share of states, among those still flying in the first 2 s of
+that episode type, where crashing at once would have paid more than flying on (lower is better;
+above 5% the check fails).
 
 | Policy and settings | Free flight | Take-off | Landing | Circle | Waypoint |
 | --- | --- | --- | --- | --- | --- |
@@ -133,8 +155,7 @@ What was measured:
 | a healthy TD3 seed | 22.4% | 2.4% | 0.6% | 4.1% | – |
 | old3 with the first waypoint study's settings | 18.2% | 2.9% | 1.2% | 5.2% | **83.6%** |
 
-(Share of surviving states, first 2 s, where crashing would have paid more: the output of
-`reward_check.py`.) In the first waypoint study, surviving policies paid a discounted return of
+In the first waypoint study, surviving policies paid a discounted return of
 about −430 after each jump, more than twice the crash penalty, and every method learned to crash
 ([Waypoints](10-waypoints.md)). In the reward studies, one TD3 seed in eight (base seed 71) gave in
 to the free-flight incentive: its training return **improved** from −757 to −347 while its episodes
@@ -142,8 +163,12 @@ shrank to 0.2-0.3 s.
 
 ## Fixes that were tried
 
-Scored first with the reward check on the same flights (free-flight crash-better share, old3 /
-a TD3 seed), then trained ([reward_studies.md](../l2f/docs/reward_studies.md)):
+Scored first with the reward check on the same flights, then trained
+([reward_studies.md](../l2f/docs/reward_studies.md)):
+
+How to read it: "Reward check" is the share of free-flight states where crashing pays, for old3 and
+for a TD3 seed (lower is better); "Training result" what the trained policies did (crash-free
+checkpoints out of 36: 4 seeds × 9 checkpoints; circle: change of the circle tracking error).
 
 | Change | Reward check | Training result | Verdict |
 | --- | --- | --- | --- |
@@ -161,8 +186,9 @@ $$
 c_{\text{pos}}(d) = \begin{cases} d^2 & d \le c \\ c^2 + 2c\,(d - c) & d > c \end{cases}
 $$
 
-with $c = 0.2$ m ([Huber loss](https://en.wikipedia.org/wiki/Huber_loss)), and no velocity cost
-beyond the cap. Quadratic near the target (precision unchanged), linear far away (a 1.5 m jump
+with $d = \lVert \mathbf{p} - \mathbf{p}_{\text{target}} \rVert$ the distance to the target (m) and
+$c = 0.2$ m the cap ([Huber loss](https://en.wikipedia.org/wiki/Huber_loss)), and no velocity cost
+beyond the cap. The two pieces meet with the same value and slope at $d = c$. Quadratic near the target (precision unchanged), linear far away (a 1.5 m jump
 costs $0.5 \cdot 40 \cdot 0.56 = 11.2$ per step instead of 45). A **flat** cap ($\min(d^2, c^2)$)
 was tried first and left the drones about 30 cm off: beyond the cap nothing pulled them in. The
 Huber cap pulls, but a long leg is still expensive, because the same slope sets both the pull and
@@ -174,7 +200,9 @@ $$
 r_{\text{prog}} = K\,(d_t - \gamma\, d_{t+1}), \qquad \text{and } -K d_t \text{ on a crash step}
 $$
 
-with the position cost flat beyond 0.2 m (`L2F_PROGRESS_K`, `L2F_PROGRESS_CAP`). It is
+where $K$ is the gain (reward per metre closed, 20 in the studies), $d_t$ the distance to the target
+at step $t$ and $\gamma = 0.99$ the discount, with the position cost flat beyond 0.2 m
+(`L2F_PROGRESS_K`, `L2F_PROGRESS_CAP`). It is
 [potential-based shaping](02-rl-foundations.md#reward-shaping) with $\Phi = -Kd$: over a leg it
 telescopes to about $K d_0$, **however long the flight takes**, so the pull is $K$ per metre while
 a whole leg costs only about −40 (table in the widget above). The crash term stops a crash from
@@ -197,7 +225,10 @@ consistently **worse than no time cost** (not explained). Larger weights failed 
 
 [`l2f/py/reward_check.py`](../l2f/py/reward_check.py) flies a trained policy through the training
 episode mix at full curriculum and the **final** weights and, for every surviving state in the
-first 2 s, compares the discounted return of flying on with crashing at once ($G_t < -P - K d_t$).
+first 2 s, compares the discounted return of flying on with crashing at once: a state is
+"crash-better" when $G_t < -P - K d_t$, where $G_t$ is the discounted return actually collected from
+that state on, $P$ the crash penalty and $K d_t$ the progress refund a crash gives up ($K = 0$
+without the progress reward).
 It reports per episode type the share of crash-better states, the median return and the main cost
 parts, and a sign check (every part but survival and progress must be a cost). Verdict: **FAIL**
 above 5% of states, **WARN** above 0%, and a warning when more than 20% of a type's episodes crash
@@ -212,6 +243,9 @@ survival (the terminal reward), position, orientation, linear velocity, angular 
 acceleration, angular acceleration, action, action rate, zig-zag, landing speed, time, power,
 speed limit, energy, progress. Multi-objective training groups them:
 
+How to read it: each group is one objective of multi-objective training; its reward is the sum of
+the listed parts, each with its usual weight.
+
 | Group | Parts |
 | --- | --- |
 | time | time |
@@ -222,8 +256,9 @@ speed limit, energy, progress. Multi-objective training groups them:
 The critic learns one value per group, and the actor gets one gradient per group
 ([Multi-objective TD3](09-moo.md)). **Equal shares** (`train.py --group-scale`) rescale each
 group so all four have the same mean cost per step, with the same total: the "untuned" reward of
-Study 8 (factors time 2.3, precision 0.53, efficiency 0.68, safety 7.3; it needed a crash penalty
-of 600 to pass the reward check).
+Study 8. Each group's reward is multiplied by a factor (time 2.3, precision 0.53, efficiency 0.68,
+safety 7.3; the crash penalty is not scaled), chosen so the four mean costs per step become equal;
+that reward needed a crash penalty of 600 to pass the reward check.
 
 ## Lessons
 

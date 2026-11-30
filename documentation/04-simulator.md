@@ -1,4 +1,4 @@
-<!-- group: The system | reviewed: 2026-11-26 -->
+<!-- group: The system | reviewed: 2026-11-29 -->
 # Simulator
 
 The simulator is where the policy learns everything it knows, so every way it differs from the
@@ -15,32 +15,45 @@ $\boldsymbol{\omega}$, mass $m$ and inertia $J$
 ([Newton-Euler equations](https://en.wikipedia.org/wiki/Newton%E2%80%93Euler_equations)):
 
 $$
-m\,\dot{\mathbf{v}} = R \sum_{i=1}^{4} f_i\,\hat{\mathbf{z}} + m\,\mathbf{g} + \mathbf{F}_{\text{ext}} - c_d\,\mathbf{v},
-\qquad
-J\,\dot{\boldsymbol{\omega}} = \sum_{i=1}^{4} \big(\mathbf{r}_i \times f_i \hat{\mathbf{z}} + \tau_i \hat{\mathbf{z}}\big) - \boldsymbol{\omega} \times J \boldsymbol{\omega}
+\begin{aligned}
+m\,\dot{\mathbf{v}} &= R \sum_{i=1}^{4} f_i\,\hat{\mathbf{z}} + m\,\mathbf{g} + \mathbf{F}_{\text{ext}} - c_d\,\mathbf{v} \\
+J\,\dot{\boldsymbol{\omega}} &= \sum_{i=1}^{4} \big(\mathbf{r}_i \times f_i \hat{\mathbf{z}} + \tau_i \hat{\mathbf{z}}\big) + \boldsymbol{\tau}_{\text{ext}} - \boldsymbol{\omega} \times J \boldsymbol{\omega}
+\end{aligned}
 $$
 
-- $f_i = c_f\, \Omega_i^2$: thrust of rotor $i$ (N), $\Omega_i$ its speed (rpm).
-- $\tau_i = \pm k_\tau f_i$: its drag torque about the body $z$ axis (sign alternates by spin direction).
-- $\mathbf{r}_i$: rotor position, $(\pm 35.35, \pm 35.35, 0)$ mm.
-- $\mathbf{F}_{\text{ext}}$: random external force; $c_d$: optional linear drag.
+- $\dot{\mathbf{v}}$, $\dot{\boldsymbol\omega}$: the time derivatives (linear and angular acceleration); $\mathbf{v}$ and
+  $\mathbf{p}$ are in the world frame (m/s, m), $\boldsymbol\omega$ in the body frame (rad/s).
+- $R$: the rotation from the body frame to the world frame (from $q$); $\hat{\mathbf{z}} = (0, 0, 1)$:
+  the body's up axis, along which every rotor pushes.
+- $f_i = c_f\, \Omega_i^2$: thrust of rotor $i$ (N), $\Omega_i$ its speed (rpm), $c_f$ the thrust constant.
+- $\mathbf{g} = (0, 0, -9.81)$ m/s²: gravity.
+- $\tau_i = \pm k_\tau f_i$: rotor $i$'s drag torque about the body $z$ axis (N·m; sign alternates by
+  spin direction), $k_\tau$ the torque-to-thrust ratio.
+- $\mathbf{r}_i$: rotor position in the body frame, $(\pm 35.35, \pm 35.35, 0)$ mm (50 mm from the centre).
+- $\mathbf{F}_{\text{ext}}$, $\boldsymbol{\tau}_{\text{ext}}$: random external force (N) and torque (N·m), drawn
+  once per episode ([below](#delays-and-disturbances)); $c_d$: optional linear drag coefficient (N·s/m).
 - $\boldsymbol{\omega} \times J\boldsymbol{\omega}$: gyroscopic term ([Euler's equations](https://en.wikipedia.org/wiki/Euler%27s_equations_(rigid_body_dynamics))).
 
-The attitude evolves as $\dot q = \tfrac12\, q \otimes (0, \boldsymbol{\omega})$
-([quaternion kinematics](https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation)). Each
-10 ms step is integrated with fourth-order [Runge-Kutta](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
+The attitude evolves as $\dot q = \tfrac12\, q \otimes (0, \boldsymbol{\omega})$, where $\otimes$ is the
+quaternion product and $(0, \boldsymbol\omega)$ the angular velocity written as a quaternion
+([quaternion kinematics](https://en.wikipedia.org/wiki/Quaternions_and_spatial_rotation)); the
+position follows $\dot{\mathbf{p}} = \mathbf{v}$. Each 10 ms step is integrated with fourth-order
+[Runge-Kutta](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods).
+
+How to read it: the nominal value of each physical parameter (before randomization) and where it
+was measured or taken from.
 
 | Parameter | Value | Source |
 | --- | --- | --- |
 | Mass $m$ | 0.0413 kg | scale |
 | Inertia $J$ | diag(2.198e-5, 2.198e-5, 2.969e-5) kg m² | Busetto et al. ([arXiv 2512.14450](https://arxiv.org/abs/2512.14450)), scaled by mass |
-| Arm | 35.35 mm | same |
+| Rotor offset along x and y | 35.35 mm (arm length 50 mm) | same |
 | Thrust constant $c_f$ | 4.233e-10 N/rpm² (3.86e-8 N/(rad/s)²) | stock-PID system identification |
 | Torque/thrust $k_\tau$ | 0.0021 m | Busetto et al. |
 | Motor time constant $\tau_m$ | 0.06 s | system identification (0.055-0.065 s) |
 | Command range | 0-24,000 rpm | model |
 
-**Hover speed, worked out.** Four rotors must carry the weight: $4 c_f \Omega_h^2 = m g$, so
+**Hover speed, worked out.** Four rotors must carry the weight ($g = 9.81$ m/s²): $4 c_f \Omega_h^2 = m g$, so
 $\Omega_h = \sqrt{0.0413 \cdot 9.81 / (4 \cdot 4.233\times10^{-10})} = 15{,}469$ rpm, 64% of the
 24,000 rpm range. Thrust grows with the square of speed, so full speed gives
 $(24000/15469)^2 = 2.4$ times the weight: the drone can tilt about $\arccos(1/2.4) \approx 65°$
@@ -60,7 +73,10 @@ $$
 \Omega_i(t) = \Omega_{\text{cmd}} + (\Omega_0 - \Omega_{\text{cmd}})\, e^{-t/\tau_m}
 $$
 
-In one 10 ms step a motor covers only $1 - e^{-0.01/0.06} \approx 15\%$ of a commanded change.
+Here $\Omega_{\text{cmd},i}$ is the commanded speed (rpm), $\Omega_i$ the actual one, $\tau_m$ the motor
+time constant (s), $\Omega_0$ the speed when the command changed and $t$ the time since then (the
+solution holds while the command stays constant). In one 10 ms step a motor covers only
+$1 - e^{-0.01/0.06} \approx 15\%$ of a commanded change.
 
 <div data-widget="motor-lag">
 
@@ -68,7 +84,13 @@ In one 10 ms step a motor covers only $1 - e^{-0.01/0.06} \approx 15\%$ of a com
 
 </div>
 
-Measured motor effects that were added as options, each off by default:
+Measured motor effects that were added as options, each off by default.
+
+How to read it: "Model" is what the option simulates; $U(a, b)$ is a uniform random draw between $a$
+and $b$, "± x%" a uniform draw in that range, both drawn per episode. In the gain wander, $g_t$ is the
+common motor gain at step $t$, $\Delta t = 0.01$ s the step, $\alpha$ how much of the last gain
+remains after one step (a time constant of 0.3 s), $\sigma$ the wander's standard deviation and
+$\varepsilon_t$ a fresh standard normal draw.
 
 | Effect | Model | Option | Why |
 | --- | --- | --- | --- |
@@ -86,13 +108,17 @@ precision and make the policies slightly more robust, so they are part of the cu
 
 ## Delays and disturbances
 
+How to read it: what is disturbed, how it is drawn, the value used in training ("Default"), and the
+reason. $\sigma$ is a standard deviation; $mg$ = 0.405 N is the drone's weight.
+
 | What | Model | Default | Why |
 | --- | --- | --- | --- |
 | Estimate delay | the actor's observation is 0 to $N$ steps old, $N \sim U(0, \text{max})$ per episode | 0-12 ms; 0-20 ms in current runs (`L2F_DELAY_MAX_MS`) | the first flown policies collapsed above about 5 ms of delay, which explained most of their real jitter |
-| Random external force | constant per episode, $\sigma = mg/20$ per axis | on (`L2F_FORCE_SCALE` = 1) | unmodelled pushes; on the sensor path the flown filter reads a steady sideways force as tilt |
+| Random external force | constant per episode, Gaussian with $\sigma = mg/20 = 0.020$ N per axis | on (`L2F_FORCE_SCALE` = 1) | unmodelled pushes; on the sensor path the flown filter reads a steady sideways force as tilt |
+| Random external torque | constant per episode, Gaussian with $\sigma = mg/10000 \approx 4 \times 10^{-5}$ N·m per axis | on (not scaled by `L2F_FORCE_SCALE`) | unmodelled imbalance (paper's model) |
 | Position glitches | with probability $p$ per step the actor's position jumps 5-40 cm for up to 0.4 s, with a velocity spike | $p$ = 0.003 in training (`L2F_GLITCH_P`) | Lighthouse drop-outs caused 10-37 cm estimate jumps in flight; one flipped a policy trained without them |
 | Gusts | episode type: a constant push of 1-4 m/s² for a while | off (`L2F_P_GUST`) | harder episode mix |
-| Ground effect | thrust × $1/(1 - k (R/4h)^2)$, $R$ = 27.5 mm, $h$ = rotor height, $k \sim U(0, 2)$, cap 1.4 | on | not identified on this drone, so randomized |
+| Ground effect | thrust × $1/(1 - k (R/4h)^2)$, $R$ = 27.5 mm the rotor radius, $h$ = the rotor's height above the floor, $k \sim U(0, 2)$ a strength drawn per episode, factor capped at 1.4 | on | not identified on this drone, so randomized |
 
 <div data-widget="ground-effect">
 
@@ -115,6 +141,9 @@ does. On the sensor path the noise comes from the simulated sensors and the filt
 With `L2F_DR=1` every episode draws its own physics. The paper's ranges are multiplied by
 `L2F_DR_SCALE` (0.3 in training, 0.5 in the tests): full ranges prevent learning, 0.3 works.
 
+How to read it: each quantity is drawn uniformly within ± the given share of its nominal value
+(the centre of gravity: within ± the given distance), once per episode.
+
 | Quantity | Paper range | × 0.3 in training |
 | --- | --- | --- |
 | Mass | ±10% | ±3% |
@@ -124,14 +153,19 @@ With `L2F_DR=1` every episode draws its own physics. The paper's ranges are mult
 | Motor time constant | ±20% (or the absolute range above) | ±6% |
 | Centre of gravity | ±1 cm | ±3 mm |
 
-All randomization ranges grow with the curriculum progress $k$ (0 to 1), so early training sees
-the nominal drone.
+All randomization ranges are multiplied by the curriculum progress $k$, which grows from 0 to 1 over
+the first 800k steps, so early training sees the nominal drone.
 
 ## Episodes
 
-Each episode lasts at most 5 s. Its type is drawn at the start; with progress $k < 1$ the draw is
-$r = U(0,1)/k$, so the mission types grow from nothing to their full share as $k$ ramps from 0 to
-1 over the first 800k steps, and free flight fills the rest.
+Each episode lasts at most 5 s. Its type is drawn at the start from a number $r = U(0, 1)/k$, where
+$U(0, 1)$ is uniform between 0 and 1 and $k$ the curriculum progress: the types take consecutive
+slices of $[0, 1)$ of their full share's width, and an $r$ beyond all slices (always the case with
+$k$ near 0) is free flight. So the mission types grow from nothing to their full share as $k$
+ramps from 0 to 1 over the first 800k steps, and free flight fills the rest.
+
+How to read it: "Task id" is the number the simulator and the logs use; "Share at $k = 1$" the
+probability of that type once the curriculum is complete.
 
 | Task id | Type | Share at $k = 1$ | What happens |
 | --- | --- | --- | --- |
@@ -175,7 +209,12 @@ bootstraps from the last state.
 
 ## Tests
 
-`evaluate_robustness <actor.h5> N <mode>` runs a checkpoint with deterministic actions:
+`evaluate_robustness <actor.h5> N <mode>` runs a checkpoint with deterministic actions ($N$
+episodes per condition):
+
+How to read it: each test mode, what it flies, and the numbers it reports. Tracking error is the
+mean 3D distance to the target in a phase (cm); crashed is the share of episodes that ended in a
+crash (%).
 
 | Mode | What it flies | Reports |
 | --- | --- | --- |
@@ -193,6 +232,11 @@ with testing under it. Results are medians over seeds and over the late checkpoi
 Runtime options are environment variables read when a simulator is created (`train.py --env
 KEY=VALUE` passes them). Build options are `-D` flags of the CMake build. Every option is off by
 default and leaves earlier recipes bit-identical.
+
+How to read it: "Kind" says how the option is set (build: a compile flag, needs a new build;
+runtime: an environment variable; test: read only by the tests); "Default" is the value when the
+option is not given, with the value of the current recipe in brackets where it differs; "–" means
+the build flag is simply absent.
 
 | Option | Kind | Default | Effect |
 | --- | --- | --- | --- |
@@ -227,6 +271,9 @@ The complete list with comments is in the `Mission` struct of
 header of [`l2f/sim/train_mission.sh`](../l2f/sim/train_mission.sh).
 
 ## Known gaps to the real drone
+
+How to read it: each known difference between the simulator and the real drone, and what has been
+done about it.
 
 | Gap | Status |
 | --- | --- |

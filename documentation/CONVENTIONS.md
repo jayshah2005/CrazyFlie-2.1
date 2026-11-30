@@ -1,4 +1,4 @@
-<!-- group: Reference | reviewed: 2026-11-26 -->
+<!-- group: Reference | reviewed: 2026-11-29 -->
 # Conventions
 
 How these pages are written, checked and extended, for people and for agents. Keep to these rules
@@ -19,6 +19,8 @@ and the pages stay consistent, searchable and readable both on GitHub and in the
    twice (a headline number), keep it identical.
 
 ## Files
+
+How to read it: each file of this folder and its role.
 
 | File | Role |
 | --- | --- |
@@ -76,12 +78,31 @@ Formulas use the GitHub syntax, which the viewer renders with KaTeX:
 - Inside a table row, write `\lvert x \rvert` and `\lVert x \rVert`, never `|` (GitHub splits
   the cell there; the build tool flags it).
 - A literal dollar sign is `\$`.
+- **Define every symbol.** Right after a formula, a short list (or a "where …" sentence) says what
+  each symbol is, with units; symbols shared by a whole section get a notation block once (as on
+  [Multi-objective TD3](09-moo.md#notation)). Nothing in a formula may be left for the reader to look
+  up elsewhere.
+- Wide display formulas are shrunk by the viewer (to at most 70%), never scrolled; split a formula
+  that would need more over several lines with `aligned`.
 
 ## Diagrams
 
 Use Mermaid code blocks (```` ```mermaid ````); GitHub renders them too. Put labels with spaces or
-symbols in quotes, use `<br/>` for line breaks, keep diagrams small (they must fit a laptop screen
-and a phone). Flowcharts for structure, sequence diagrams for loops, state diagrams for procedures.
+symbols in quotes, use `<br/>` for line breaks. Flowcharts for structure, sequence diagrams for
+loops, state diagrams for procedures.
+
+**Every diagram fits the screen.** The viewer scales each diagram down to the page's width and to
+75% of the window's height, so nothing scrolls. For the text to stay readable at that size, keep a
+diagram's natural size under about 1,000 × 650 px:
+
+- a chain of more than 4-5 boxes goes in rows: subgraphs with `direction LR`, linked subgraph to
+  subgraph (`R1 --> R2`; a link from a node inside a subgraph to the outside makes Mermaid ignore
+  the subgraph's direction), with `~~~` (an invisible link) to stack unlinked boxes;
+- timelines are tables, not Mermaid `timeline` charts (those only grow sideways);
+- neural networks are drawn with the `network` widget (columns of neurons, as papers draw them),
+  not with flowcharts.
+
+Check new diagrams in the viewer at a laptop size (about 1440 × 900).
 
 ## Callouts
 
@@ -108,9 +129,14 @@ GitHub alert syntax, styled by the viewer:
 
 ## Tables
 
+Every table is preceded by a paragraph that starts with **"How to read it:"** and says what each
+column and each number means: units, how it was measured (medians over what, which test), and
+whether higher or lower is better. A reader must understand the numbers without opening another
+page. The viewer styles that paragraph as the table's key.
+
 The viewer makes every table sortable and adds a filter box from 8 rows. Put the number first in
 a cell (`4.9 cm`, not `about 4.9 cm`) so numeric sorting works; mark the best value in **bold**
-only when the comparison is the point of the table.
+only when the comparison is the point of the table, and say so in the key.
 
 ## Widgets
 
@@ -125,11 +151,15 @@ A widget is an interactive figure, written once in JavaScript and embedded in an
 ```
 
 The blank lines matter: they let the fallback text render as Markdown. `data-*` attributes reach
-the widget as options. Available widgets:
+the widget as options. Available widgets.
+
+How to read it: "Name" goes in `data-widget`, "File" is in `assets/widgets/`, "Shows" says what the
+widget draws.
 
 | Name | File | Shows |
 | --- | --- | --- |
-| `aggregator-playground` | `aggregators.js` | draggable objective gradients and every aggregator's update |
+| `aggregator-playground` | `aggregators.js` | draggable objective gradients and the update of every TorchJD aggregator (23) |
+| `network` | `network.js` | the actor, the critic (`data-heads="4"` for one output per group) or the critic designs (`data-net="actor"`, `"critic"`, `"critic-designs"`), drawn as papers draw networks |
 | `crash-incentive` | `crash_incentive.js` | the return of a perfect waypoint leg against the crash penalty |
 | `discount-horizon` | `discount.js` | discount weights and the effective horizon |
 | `curriculum` | `curriculum.js` | reward weights, noise and mission progress over training |

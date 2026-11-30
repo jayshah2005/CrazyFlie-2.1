@@ -186,7 +186,7 @@ details[open] > summary { margin-bottom: 0.5em; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { padding: 7px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 td { font-variant-numeric: tabular-nums; }
-th { background: var(--bg-soft); font-weight: 600; white-space: nowrap; }
+th { background: var(--bg-soft); font-weight: 600; }
 th.sortable { cursor: pointer; user-select: none; }
 th.sortable::after { content: " ↕"; color: var(--text-2); font-size: 0.8em; opacity: 0; }
 th.sortable:hover::after { opacity: 1; }
@@ -196,10 +196,11 @@ tr:last-child td { border-bottom: none; }
 tbody tr:hover td { background: var(--bg-soft); }
 
 /* math and diagrams */
-.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+.katex-display { overflow: hidden; padding: 4px 0; }
 .math-fallback { font-family: var(--mono); background: var(--code-bg); padding: 0.1em 0.3em; border-radius: 4px; }
 .math-block-fallback { display: block; white-space: pre-wrap; padding: 8px 12px; margin: 1em 0; }
-.mermaid { margin: 1.2em 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--chart-surface); overflow-x: auto; text-align: center; }
+.mermaid { margin: 1.2em 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--chart-surface); overflow: hidden; text-align: center; }
+.mermaid svg { display: inline-block; }
 .diagram-error { color: var(--caution); font-size: 13px; }
 
 /* page chrome */
@@ -213,7 +214,7 @@ tbody tr:hover td { background: var(--bg-soft); }
 pre.raw { white-space: pre-wrap; }
 
 /* ---------- widgets (assets/widgets/*.js) */
-.widget { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 12px; margin: 1.4em 0; background: var(--chart-surface); color: var(--ink); }
+.widget { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 12px; margin: 1.4em 0; background: var(--chart-surface); color: var(--ink); container-type: inline-size; }
 .widget .w-title { font-weight: 650; margin: 0 0 2px; color: var(--ink); }
 .widget .w-sub { font-size: 13.5px; color: var(--ink-2); margin: 0 0 10px; }
 .widget .controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px 18px; margin: 8px 0 10px; }
@@ -221,12 +222,13 @@ pre.raw { white-space: pre-wrap; }
 .widget label.ctl .val { float: right; color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; }
 .widget input[type=range] { width: 100%; accent-color: var(--accent); }
 .widget select, .widget button.w-btn { font: inherit; font-size: 13px; height: 30px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg-soft); color: var(--ink); padding: 0 8px; cursor: pointer; }
-.widget .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+.widget .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+.widget .row label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .widget .checks { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--ink); }
 .widget .checks label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .widget .swatch { display: inline-block; width: 12px; height: 3px; border-radius: 2px; vertical-align: middle; }
 .widget .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; vertical-align: middle; }
-.widget svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: none; }
+.widget svg { display: block; width: 100%; height: auto; max-height: 75vh; overflow: visible; touch-action: none; }
 .widget svg text { font-family: var(--font); fill: var(--ink-2); font-size: 11px; }
 .widget svg .lbl-ink { fill: var(--ink); }
 .widget .readout { font-size: 14px; line-height: 1.5; margin-top: 8px; color: var(--ink); }
@@ -240,6 +242,25 @@ pre.raw { white-space: pre-wrap; }
 .widget .plot-box { position: relative; }
 .widget-error { color: var(--caution); font-size: 14px; }
 .widget-fallback { font-size: 14px; color: var(--text-2); }
+/* table captions: what the numbers in a table mean (a paragraph starting "Reading the table") */
+.content p.table-key { font-size: 14.5px; color: var(--text-2); margin: 0.8em 0 -0.4em; }
+/* aggregator playground */
+.widget .agg-pick { display: grid; gap: 6px; margin: 6px 0 8px; }
+.widget .agg-pick .checks { gap: 3px 12px; }
+.widget .agg-group { flex-basis: 100%; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+.widget .agg-settings { margin: 4px 0 8px; padding: 4px 12px; font-size: 13px; }
+.widget .agg-settings summary { font-weight: 600; color: var(--ink-2); }
+.widget .agg-stage { display: grid; grid-template-columns: minmax(220px, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.widget .agg-plot { max-height: min(380px, 62vh); border-radius: 8px; overflow: hidden; }
+.widget .agg-readout { margin-top: 0; font-size: 13px; }
+.widget .agg-readout td, .widget .agg-readout th { padding: 4px 7px; }
+@container (max-width: 680px) { .widget .agg-stage { grid-template-columns: minmax(0, 1fr); } .widget .agg-plot { max-width: 380px; margin: 0 auto; } }
+/* network diagrams */
+.widget svg.nn { max-height: 70vh; touch-action: auto; }
+.widget svg.nn text { font-size: 12px; }
+.widget svg.nn .nn-cap { font-weight: 600; font-size: 12.5px; }
+.widget svg.nn .nn-dots { font-size: 16px; fill: var(--ink-2); }
+.widget .nn-note { margin: 6px 0 0; }
 
 @media print {
   .topbar, .sidebar, .toc, .pager, .copy-btn { display: none !important; }

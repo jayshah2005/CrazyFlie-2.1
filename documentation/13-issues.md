@@ -1,20 +1,24 @@
-<!-- group: Results | reviewed: 2026-11-26 -->
+<!-- group: Results | reviewed: 2026-11-29 -->
 # Issues and open questions
 
-What is broken, unexplained, untested or easy to get wrong, as of 2026-11-26. Each item says why
+What is broken, unexplained, untested or easy to get wrong, as of 2026-11-29. Each item says why
 it matters, the evidence, and a suggested next step. Status words: **open** (no fix yet),
-**partly fixed**, **untested** (a hypothesis), **watch** (fixed, but easy to break again).
+**partly fixed**, **untested** (a hypothesis), **watch** (fixed, but easy to break again),
+**answered** (tested; the item says how it came out).
 
 ## At a glance
+
+How to read it: one row per issue; the ID links the table to the sections below, "Status" uses the
+words above.
 
 | ID | Area | Issue | Status |
 | --- | --- | --- | --- |
 | I01 | evidence | Only the jitter gain survives a multiple-comparison correction | open |
 | I02 | MOO | Aggregation replacing reward tuning is not shown | untested |
 | I03 | MOO | SVD-PGA's gain may be just a reweighting | untested |
-| I04 | MOO | Split critics have 4× the critic parameters | untested |
+| I04 | MOO | Split critics have 4× the critic parameters | partly answered |
 | I05 | MOO | The sum crashes more on split critics than TD3 | open |
-| I06 | MOO | A shared critic with per-head normalization was never tried | untested |
+| I06 | MOO | Can a shared critic be repaired? | answered: no |
 | I07 | reward | Free-flight crash incentive is reduced, not gone (3-7%) | partly fixed |
 | I08 | reward | The progress reward failed; not diagnosed | open |
 | I09 | reward | Time cost 0.2 is worse than none | open |
@@ -30,7 +34,9 @@ it matters, the evidence, and a suggested next step. Status words: **open** (no 
 | I19 | training | PyTorch I1 has more collapsed late checkpoints than C++ | open |
 | I20 | training | Runs differ between machines | watch |
 | I21 | tools | Some first-study diagnostics exist only on the lab computer | open |
-| I22 | repository | `main` is 30 commits behind `feat/moo` | open |
+| I22 | repository | `main` is 40 commits behind `feat/moo` | open |
+| I23 | MOO | Reviewer controls: variant E with a critic of matched size; SAC-D on the shared critic | untested |
+| I24 | MOO | The aggregator comparison was not repeated on the 16-wide split critic | untested |
 
 ## Evidence and statistics
 
@@ -57,17 +63,31 @@ A tuned scalar reward with a smaller smoothing weight might reproduce its result
 arm with weights matched to SVD-PGA's effective shares; better, a grid of TD3 weights (a Pareto
 front) against preference vectors.
 
-**I04: critic size.** Split critics have 8 networks against TD3's 2. *Next:* TD3 with a wider
-critic, or split critics of matched total size.
+**I04: critic size.** Split critics have 8 networks against TD3's 2. Partly answered on
+2026-11-27: split critics of 16-16 units per group (3,460 parameters, about half TD3's 6,529) work as
+well as 64-64 over 8 seeds ([MOO](09-moo.md#how-small-can-split-critics-be)), and a shared critic
+the size of the split one still collapses, so the gain is not from size. *Next:* TD3 (variant E)
+with a critic of matched size (I23).
 
 **I05: sum crashes more on split critics** (4.5% against TD3's 1.4%). A likely cause is the summed
 value moving faster per update, as with the unscaled shared critic, since the `--total 1` term
 corrects all four networks at once. *Next:* measure the total's step size on split critics.
 
-**I06: shared critic alternatives untested.** The collapse came from the head scaling; per-head
-target normalization (PopArt style) or small private layers per head might keep a shared body
-usable at lower cost. The literature review recommends this control for any paper
-([`reports/`](../reports/MOO%20quadrotor%20RL%20novelty%20review.md)).
+**I06: repairing a shared critic: answered, no.** Over 40 arms on 2026-11-25 to 27: aggregation
+inside the critic, three per-group normalizations (PopArt-like included), no total term, a wider
+critic, towers (a private second layer per group), LayerNorm and a split crash penalty. Every one
+either kept the collapse or crashed far more than the split critic
+([MOO](09-moo.md#repairing-a-shared-critic-no-fix-works)). The plain unscaled shared critic also
+collapses by 2M steps, not only the head-scaled one.
+
+**I23: reviewer controls.** A paper must show that the split critic's gain is not the critic's size
+or a known recipe: variant E with a critic of matched size (8 seeds), and the SAC-D recipe (trunk
+gradients divided by 4, CAGrad in the critic, twin minimum on the total) on the shared critic
+([next_steps.md](../l2f/docs/next_steps.md)).
+
+**I24: aggregators on the small split critic.** The 8-seed aggregator comparison ran on 64-64 split
+critics. *Next:* sum, SVD-PGA, OS-NMF-PGA, UPGrad, Aligned-MTL, DualProj, PCGrad and CAGrad on the
+16-wide split critic, 8 seeds; then real flights of a 16-wide policy against variant E.
 
 Measure the critic, not only its gradients: `l2f/sim/critic_snapshot.py` (group-value correlation,
 top share, fit) before trusting any conflict number.
@@ -150,7 +170,8 @@ repository; `reward_check.py`, `moo_report.py` and `critic_snapshot.py` cover mo
 
 ## Repository
 
-**I22: branches.** `main` stops at 2026-11-22; `feat/moo` holds all later work. *Next:* merge or
+**I22: branches.** `main` stops at 2026-11-22; `feat/moo` holds all later work (40 commits on
+2026-11-29). *Next:* merge or
 fast-forward when the MOO work is ready.
 
 ## Process lessons
@@ -174,7 +195,8 @@ From [next_steps.md](../l2f/docs/next_steps.md) and the items above, roughly in 
 1. Score every final policy on the four group returns and plot the seeds in objective space: does
    PGA dominate variant E? (evaluation only)
 2. The untuned comparison on split critics (I02).
-3. The reweighting and critic-size controls (I03, I04).
+3. The reweighting and critic-size controls (I03, I23), and the aggregators on the 16-wide split
+   critic (I24).
 4. A tuned linear-scalarization sweep (a Pareto front) against preference vectors.
 5. Agility: fast circles and the paper's figure-eight at three speeds; robustness sweeps (noise,
    0-40 ms delay, force, motor mismatch, glitches); training-speed comparison from saved
