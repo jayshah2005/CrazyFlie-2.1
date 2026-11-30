@@ -22,6 +22,18 @@ All scripts must use [`run_log.py`](run_log.py) for console and CSV logs — do 
 
 Pattern: `log = run_log.setup(__file__)`; CSVs via `run_log.csv_path` + `run_log.write_csv`.
 
+## l2f artifacts (`l2f/out`)
+
+Generated cmake builds, checkpoints, and study runs live under [`l2f/out/`](l2f/out/)
+(tracked). Keep [`l2f/learning_to_fly/`](l2f/learning_to_fly/) as source only.
+
+- Canonical: [`.agents/skills/l2f-out/SKILL.md`](.agents/skills/l2f-out/SKILL.md)
+- Cursor: `.cursor/skills/l2f-out` → same skill; always-on rule in `.cursor/rules/l2f-out.mdc`
+- Claude Code: `.claude/skills/l2f-out` → same skill
+- Shared paths: [`l2f/paths.py`](l2f/paths.py)
+
+Layout: `out/builds/py/`, `out/builds/mission/`, `out/checkpoints/multirotor_td3/`, `out/runs/`.
+
 ## Explanations: give the math
 
 Whenever something can be written as a formula (a reward, a cost, dynamics, an update rule, a

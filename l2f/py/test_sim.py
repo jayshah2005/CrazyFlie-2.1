@@ -6,7 +6,7 @@
 2. The reward parts add up: sum_k w_k u_k equals the reward on every step.
 3. A batch of environments steps with the right shapes.
 
-Usage: python l2f/py/test_sim.py --build l2f/learning_to_fly/build_py_E/src [--steps 3000]
+Usage: python l2f/py/test_sim.py --build l2f/out/builds/py/E/src [--steps 3000]
 """
 import argparse
 import math

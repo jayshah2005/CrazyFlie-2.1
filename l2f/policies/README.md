@@ -7,7 +7,7 @@ header, `src/h5_to_header`), `run.txt` (the training run's recipe line) and `tes
 ## 2026-11-22: sensor path, new baseline (plan Steps 3 and 6)
 
 Common recipe: variant E (measured rotor speeds, no action history), PyTorch training
-(`l2f/py/train.py`, build `build_py_E_nb200_ss`: `-DL2F_SENSOR_SIM`, no survival bonus, crash
+(`l2f/py/train.py`, build `l2f/out/builds/py/E_nb200_ss`: `-DL2F_SENSOR_SIM`, no survival bonus, crash
 penalty 200, action-rate penalty), rotation crash at 34.9 rad/s, the recipe's full random force,
 2M steps, trained on the lab computer at commit 9384031. The actor observed the flown Kalman
 estimator fed by simulated sensors with the **priors** of `config/sensors.yaml` (not yet
@@ -50,7 +50,7 @@ weight 2, 4, 8) is training.
 ```
 ACTOR=$PWD/l2f/policies/<folder>/actor.h HISTORY=0 RPM_OBS=1 \
   OFFICIAL_ZIP=<firmware-cf21bl-2026.08.zip> bash l2f/firmware/build_firmware.sh
-python3 flash_cold.py ~/l2f_2026/build/firmware-cf21bl-2026.08-l2f.zip
+python3 tools/flash_cold.py ~/l2f_2026/build/firmware-cf21bl-2026.08-l2f.zip
 ```
 
 `HISTORY=0 RPM_OBS=1` must match variant E. The official zip is the 2026.08 release asset

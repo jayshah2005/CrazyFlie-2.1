@@ -23,6 +23,7 @@
 #include <pybind11/stl.h>
 
 #include <cstdint>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -39,10 +40,11 @@ using RNG = decltype(rlt::random::default_engine(typename DEVICE::SPEC::RANDOM()
 constexpr TI OBS_DIM = ENVIRONMENT::OBSERVATION_DIM;
 constexpr TI OBS_DIM_PRIVILEGED = ENVIRONMENT::OBSERVATION_DIM_PRIVILEGED;
 constexpr TI ACTION_DIM = ENVIRONMENT::ACTION_DIM;
-constexpr TI N_PARTS = 11;
+constexpr TI N_PARTS = 16;
 const std::vector<std::string> PART_NAMES = {
     "survival", "position", "orientation", "linear_velocity", "angular_velocity", "linear_acceleration",
-    "angular_acceleration", "action", "action_rate", "zigzag", "landing_speed"};
+    "angular_acceleration", "action", "action_rate", "zigzag", "landing_speed",
+    "time", "power", "speed_limit", "energy", "progress"};
 
 // Unweighted reward parts of one transition (the reward is sum_k w_k u_k with w from weights_of).
 template <typename P, typename C>
@@ -63,23 +65,46 @@ void parts_of(const P& p, const C& c, T* u){
     u[8] = -p.scale * c.action_rate_cost;
     u[9] = -p.scale * c.zigzag_cost;
     u[10] = -p.scale * c.landing_cost;
+    u[11] = -p.scale * c.time_cost;
+    u[12] = -p.scale * c.power_cost;
+    u[13] = -p.scale * c.speed_cost;
+    u[14] = -p.scale * c.energy_cost;
+    u[15] = c.progress_gain;  // a reward (progress per metre), not a cost; weight K
 }
 template <typename P>
 void weights_of(const P& p, T* w){
     T v[N_PARTS] = {1, p.position, p.orientation, p.linear_velocity, p.angular_velocity, p.linear_acceleration,
-                    p.angular_acceleration, p.action, p.action_rate, p.zigzag, p.landing_speed};
+                    p.angular_acceleration, p.action, p.action_rate, p.zigzag, p.landing_speed,
+                    p.time, p.power, p.speed_limit, p.energy, p.progress};
     for(TI k = 0; k < N_PARTS; k++) w[k] = v[k];
 }
 
 template <TI COLS>
 using Row = rlt::MatrixDynamic<rlt::matrix::Specification<T, TI, 1, COLS>>;
 
+// The recipe's parameters plus the runtime reward weights (0 = off), runtime options like the
+// L2F_* ones: the time-to-target terms and the progress reward (Mission::progress_cap).
+void set_parameters(ENVIRONMENT& env){
+    auto env_or = [](const char* name){ const char* v = std::getenv(name); return v ? (T)std::atof(v) : (T)0; };
+    env.parameters = PENV::parameters;
+    env.parameters.mdp.reward.time = env_or("L2F_W_TIME");
+    env.parameters.mdp.reward.power = env_or("L2F_W_POWER");
+    env.parameters.mdp.reward.speed_limit = env_or("L2F_W_SPEED");
+    env.parameters.mdp.reward.energy = env_or("L2F_W_ENERGY");
+    env.parameters.mdp.reward.progress = env_or("L2F_PROGRESS_K");
+    // L2F_CRASH_PENALTY_OVERRIDE=P: crash penalty P instead of the build's -DL2F_CRASH_PENALTY
+    // (unset = the build's), so penalty studies can share one build
+    if(const char* v = std::getenv("L2F_CRASH_PENALTY_OVERRIDE")){
+        env.parameters.mdp.reward.termination_penalty = -(T)std::atof(v);
+    }
+}
+
 class Sim{
 public:
     Sim(TI n_envs, std::uint64_t seed): n(n_envs), envs(n_envs), states(n_envs),
         rng(rlt::random::default_engine(typename DEVICE::SPEC::RANDOM(), (TI)seed)){
         for(auto& env: envs){
-            env.parameters = PENV::parameters;
+            set_parameters(env);
             rlt::malloc(dev, env);
         }
         rlt::malloc(dev, obs);
@@ -146,6 +171,10 @@ public:
     void set_progress(T p){
         for(auto& env: envs) env.mission.progress = p;
     }
+    // Waypoint jump curriculum (L2F_WAYPOINT_RAMP in train.py); -1 = follow set_progress.
+    void set_waypoint_progress(T p){
+        for(auto& env: envs) env.mission.waypoint_progress = p;
+    }
     // Current part weights w_k (the same in every environment).
     py::array_t<T> weights() const{
         py::array_t<T> w({(py::ssize_t)N_PARTS});
@@ -162,6 +191,10 @@ public:
                 if(key == "position") r.position = v;
                 else if(key == "linear_velocity") r.linear_velocity = v;
                 else if(key == "action") r.action = v;
+                else if(key == "time") r.time = v;
+                else if(key == "power") r.power = v;
+                else if(key == "speed_limit") r.speed_limit = v;
+                else if(key == "energy") r.energy = v;
                 else throw std::runtime_error("set_weights: unknown key " + key);
             }
         }
@@ -241,7 +274,7 @@ private:
 py::dict reference_rollout(std::uint64_t seed, TI steps){
     DEVICE dev;
     ENVIRONMENT env;
-    env.parameters = PENV::parameters;
+    set_parameters(env);  // the same runtime weights as Sim, so the test covers them too
     rlt::malloc(dev, env);
     auto rng = rlt::random::default_engine(typename DEVICE::SPEC::RANDOM(), (TI)seed);
     Row<OBS_DIM> obs;
@@ -478,6 +511,7 @@ PYBIND11_MODULE(l2f_sim, m){
         .def("observe", &Sim::observe)
         .def("step", &Sim::step, py::arg("actions"))
         .def("set_progress", &Sim::set_progress, py::arg("progress"))
+        .def("set_waypoint_progress", &Sim::set_waypoint_progress, py::arg("progress"))
         .def("weights", &Sim::weights)
         .def("set_weights", &Sim::set_weights, py::arg("weights"))
         .def("states", &Sim::states_now)

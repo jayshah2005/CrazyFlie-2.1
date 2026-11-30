@@ -4,13 +4,13 @@ The simulator is the l2f_sim module of a build (same -D flags as l2f/sim/train_m
 built with -DL2F_BUILD_PYTHON=ON); this script sets the same runtime settings as
 train_mission.sh (curriculum ramp, Lighthouse jumps, randomization, per-motor mismatch for
 variants A-E) before creating it. Checkpoints go to
-l2f/learning_to_fly/checkpoints/multirotor_td3/<time>_py_<tag>/actor_<step>.h5, in rl_tools'
+l2f/out/checkpoints/multirotor_td3/<time>_py_<tag>/actor_<step>.h5, in rl_tools'
 format. With --evaluate, the late checkpoints are scored by evaluate_robustness exactly as
 train_mission.sh scores them, in the same table format (l2f/sim/summarize_checkpoints.py reads it).
 --moo parts|tasks trains the multi-objective version (moo.py, TorchJD aggregator --agg); its
 per-objective gradient log goes to logs/train_moo_<tag>_<pid>_<time>.csv.
 
-Usage: python l2f/py/train.py --build l2f/learning_to_fly/build_py_E/src --variant E --seed 0 --evaluate
+Usage: python l2f/py/train.py --build l2f/out/builds/py/E/src --variant E --seed 0 --evaluate
        python l2f/py/train.py ... --moo parts --agg upgrad [--parts 1] [--total 1] [--norm]
        python l2f/py/train.py ... --moo tasks --tasks 9 --agg task_share
        extra runtime options as KEY=VALUE, e.g. --env L2F_LANDING_CUT=1
@@ -29,16 +29,20 @@ import torch
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))  # run_log
+sys.path.insert(0, str(ROOT / 'l2f'))
 sys.path.insert(0, str(HERE))
 import run_log  # noqa: E402
+import paths as l2f_paths  # noqa: E402
 from export import save_actor_h5  # noqa: E402
-from moo import AGGREGATORS, MooTD3  # noqa: E402
+from networks import CRITIC_ACTIVATIONS, set_critic_activation  # noqa: E402
+from moo import AGGREGATORS, MooTD3, part_factors  # noqa: E402
 from td3 import TD3, ReplayBuffer, TD3Config  # noqa: E402
 
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
 BASE_ENV = dict(os.environ)  # evaluation starts from this, without the training settings (as train_mission.sh)
-L2F = ROOT / 'l2f' / 'learning_to_fly'
+L2F = l2f_paths.L2F / 'learning_to_fly'
+CHECKPOINTS = l2f_paths.CHECKPOINTS
 MOTOR_GAIN, MOTOR_OFFSET = 0.05, 500  # per-motor mismatch of variants A-E (train_mission.sh)
 # train_mission.sh's runtime settings for training
 TRAIN_ENV = {'L2F_MISSION_RAMP': '800000', 'L2F_GLITCH_P': '0.003', 'L2F_DR': '1', 'L2F_DR_SCALE': '0.3'}
@@ -50,25 +54,55 @@ EVAL_ENV = {'L2F_MISSION_H': '0.75', 'L2F_MISSION_R': '0.6', 'L2F_MISSION_P': '1
 HARD_ENV = {f'L2F_P_{k}': '0.1' for k in ('TAKEOFF', 'LAND', 'CIRCLE', 'LINE', 'EIGHT', 'FAST_CIRCLE', 'P2P', 'GUST')}
 
 
-def make_agent(args, cfg, info):
+def make_agent(args, cfg, info, weights=None):
     """TD3, or the multi-objective version for --moo."""
     dims = (info['obs_dim'], info['obs_dim_privileged'], info['action_dim'])
     if not args.moo:
         return TD3(cfg, *dims)
+    objectives = None
+    if args.parts == 0 and weights is not None:
+        # ungrouped: every reward part that is weighted now or by the weight curriculum later
+        objectives = [n for n, w in zip(info['part_names'], weights) if w != 0 or n in cfg.weight_caps]
     return MooTD3(cfg, *dims, agg=args.agg, parts=args.parts, tasks=args.tasks if args.moo == 'tasks' else 0,
-                  total=args.total, norm=args.norm)
+                  total=args.total, norm=args.norm, objectives=objectives, grouping=args.grouping,
+                  agg_start=args.agg_start, head_scale=args.head_scale, split_critic=args.split_critic,
+                  critic_agg=args.critic_agg, critic_norm=args.critic_norm, critic_hidden=args.critic_hidden,
+                  critic_towers=args.critic_towers, critic_norm_by=args.critic_norm_by,
+                  critic_layer_norm=args.critic_layer_norm, crash_split=crash_split_of(args),
+                  critic_agg_params=args.critic_agg_params)
+
+
+def crash_split_of(args):
+    """--crash-split shares in GROUPS4 order, normalised to sum 1 (None if unset)."""
+    if not args.crash_split:
+        return None
+    from moo import GROUPS4
+    given = dict(kv.split('=') for kv in args.crash_split.split(','))
+    if set(given) != set(GROUPS4):
+        raise ValueError(f'--crash-split needs all of {GROUPS4}')
+    v = [float(given[g]) for g in GROUPS4]
+    return [x / sum(v) for x in v]
 
 
 def run_tag(args):
     """Run-folder tag: variant, MOO options, seed."""
     tag = f'py_{args.variant}'
     if args.moo == 'parts':
-        tag += f'_moo{args.parts}_{args.agg}' + (f'_tot{args.total:g}' if args.total is not None else '') + \
-            ('_norm' if args.norm else '')
+        tag += f'_moo{args.parts}{"r" if args.grouping == "regroup" else ""}_{args.agg}' + (f'_tot{args.total:g}' if args.total is not None else '') + \
+            ('_norm' if args.norm else '') + (f'_from{args.agg_start // 1000}k' if args.agg_start else '') + ('_hs' if args.head_scale else '') + \
+            ('_split' if args.split_critic else '') + (f'_cagg-{args.critic_agg.replace("_", "")}' if args.critic_agg else '') + ('_all' if args.critic_agg_params == 'all' else '') + (('_cnt' if args.critic_norm_by == 'target' else '_cn') if args.critic_norm else '') + \
+            (f'_ch{args.critic_hidden}' if args.critic_hidden else '') + ('_towers' if args.critic_towers else '') + \
+            ('_ln' if args.critic_layer_norm else '') + ('_csplit' if args.crash_split else '')
     elif args.moo == 'tasks':
         tag += f'_tasks{args.tasks}_{args.agg}'
+    if args.critic_act != 'fast_tanh':
+        tag += f'_c{args.critic_act}'
+    if args.no_weight_curriculum:
+        tag += '_nowc'
     if args.hard:
         tag += '_hard'
+    if args.group_scale:
+        tag += '_gs'
     return tag + f'_s{args.seed}'
 
 
@@ -86,20 +120,43 @@ def train(args, extra_env):
     import l2f_sim
     info = l2f_sim.info()
     cfg = TD3Config(steps=args.steps, mission_ramp=int(env['L2F_MISSION_RAMP']))
+    waypoint_ramp = int(float(env.get('L2F_WAYPOINT_RAMP', 0)))
     torch.manual_seed(args.seed)
     torch.set_num_threads(1)  # 64-unit networks: threads cost more than they save
     rng = np.random.default_rng(args.seed)
     sim = l2f_sim.Sim(1, args.seed)
-    agent = make_agent(args, cfg, info)
+    # The progress reward's part (L2F_PROGRESS_K) stays out of the buffer while it is off: an
+    # extra all-zero column changes the float32 summation order of parts @ weights, and older
+    # recipes would no longer reproduce bit for bit.
+    keep = [i for i, (n, w) in enumerate(zip(info['part_names'], sim.weights())) if n != 'progress' or w != 0]
+    info = {**info, 'part_names': [info['part_names'][i] for i in keep]}
+    # --group-scale: per-part factors on the weights the agent learns from (the weight curriculum
+    # still reads and writes the simulator's own weights)
+    factors = part_factors(args.group_scale, info['part_names']).astype(np.float32)
+    raw_weights = lambda: np.asarray(sim.weights())[keep]
+    weights_now = lambda: raw_weights() * factors
+    set_critic_activation(args.critic_act)
+    agent = make_agent(args, cfg, info, weights_now())
     buf = ReplayBuffer(cfg.replay_cap, info['obs_dim'], info['obs_dim_privileged'], info['action_dim'],
                        len(info['part_names']))
     names = info['part_names']
     weight_index = {k: names.index(k) for k in cfg.weight_caps}
     # off only in the untuned-reward build (REWARD=uniform); modules built before the key existed are tuned
     weight_curriculum = info.get('weight_curriculum', True)
-    tag = run_tag(args) + ('' if weight_curriculum else '_uniform') + ('_ss' if info.get('sensor_sim') else '')
-    run = L2F / 'checkpoints' / 'multirotor_td3' / (STARTED_AT.strftime('%Y_%m_%d_%H_%M_%S') + f'_{tag}_{os.getpid()}')
+    if weight_curriculum and args.no_weight_curriculum:
+        # --no-weight-curriculum (ablation, 2026-11-29): the curriculum's final weights from step 0,
+        # i.e. each weight times its factor once per 100k step it would have been applied, capped
+        n = len([t for t in range(100_000, cfg.steps, 100_000) if t != cfg.steps - 1])
+        w = raw_weights()
+        sim.set_weights({k: min(cap, float(w[weight_index[k]]) * f ** n) for k, (f, cap) in cfg.weight_caps.items()})
+        log.info('weight curriculum off: final weights from the start, %s',
+                 ', '.join(f'{k} {float(raw_weights()[weight_index[k]]):.4g}' for k in cfg.weight_caps))
+        weight_curriculum = False
+    tag = run_tag(args) + ('' if info.get('weight_curriculum', True) else '_uniform') + ('_ss' if info.get('sensor_sim') else '')
+    run = CHECKPOINTS / (STARTED_AT.strftime('%Y_%m_%d_%H_%M_%S') + f'_{tag}_{os.getpid()}')
     moo_log = run_log.csv_path(f'moo_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) if args.moo else None
+    critic_log = run_log.csv_path(f'moo_critic_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) \
+        if args.moo and args.critic_agg else None
     run.mkdir(parents=True, exist_ok=True)
     log.info('run %s: variant %s, seed %d, %d steps, obs %d / critic %d, %s, env %s', run.name, args.variant,
              args.seed, cfg.steps, info['obs_dim'], info['obs_dim_privileged'],
@@ -112,8 +169,10 @@ def train(args, extra_env):
         # curriculum and checkpoint before the step, as in training.h
         if t % 10_000 == 0:
             sim.set_progress(min(1.0, t / cfg.mission_ramp) if cfg.mission_ramp > 0 else 1.0)
+            if waypoint_ramp > 0:  # B: the waypoint jumps grow on their own (slower) schedule
+                sim.set_waypoint_progress(min(1.0, t / waypoint_ramp))
         if weight_curriculum and t != 0 and t % 100_000 == 0 and t != cfg.steps - 1:
-            w = sim.weights()
+            w = raw_weights()  # indexed like names (weight_index); the curriculum works on the raw weights
             sim.set_weights({k: min(cap, float(w[weight_index[k]]) * f) for k, (f, cap) in cfg.weight_caps.items()})
         if t % 100_000 == 0 and t >= 500_000:
             agent.decay_noise()
@@ -121,6 +180,9 @@ def train(args, extra_env):
             save_actor_h5(agent.actor, run / f'actor_{t:015d}.h5')
             if moo_log and agent.rows:
                 run_log.write_csv(moo_log, agent.log_fields(), agent.rows, script=__file__,
+                                  generated_at=datetime.now().astimezone())
+            if critic_log and agent.critic_rows:
+                run_log.write_csv(critic_log, agent.critic_log_fields(), agent.critic_rows, script=__file__,
                                   generated_at=datetime.now().astimezone())
         if t % 100_000 == 0 and t:
             log.info('step %d: mean training return %.1f over %d episodes (%.0f s)', t,
@@ -133,17 +195,21 @@ def train(args, extra_env):
         obs, obs_p = sim.observe()
         act = agent.act(obs, rng)
         out = sim.step(act)
-        buf.add(obs, obs_p, act, out['parts'], out['next_obs'], out['next_obs_privileged'], out['terminated'],
+        buf.add(obs, obs_p, act, out['parts'][:, keep], out['next_obs'], out['next_obs_privileged'], out['terminated'],
                 out['task'])
         episode_step += 1
         episode_return += float(out['reward'][0])
         done = out['terminated'] | (episode_step == cfg.step_limit)
-        agent.update(t, buf, rng, names, sim.weights())
+        agent.update(t, buf, rng, names, weights_now())
     log.info('Training took: %.1f s', time.time() - t0)
     if moo_log and agent.rows:
         run_log.write_csv(moo_log, agent.log_fields(), agent.rows, script=__file__,
                           generated_at=datetime.now().astimezone())
         log.info('MOO gradient log: %s', moo_log)
+    if critic_log and agent.critic_rows:
+        run_log.write_csv(critic_log, agent.critic_log_fields(), agent.critic_rows, script=__file__,
+                          generated_at=datetime.now().astimezone())
+        log.info('MOO critic gradient log: %s', critic_log)
     return run, env
 
 
@@ -191,15 +257,56 @@ def main():
     parser.add_argument('--evaluate-run', type=Path, help='only score the checkpoints of this run folder')
     parser.add_argument('--moo', choices=['parts', 'tasks'], help='multi-objective TD3 (moo.py): framing A or B')
     parser.add_argument('--agg', default='sum', choices=AGGREGATORS, help='TorchJD aggregator (--moo)')
-    parser.add_argument('--parts', type=int, default=8, choices=[1, 3, 8], help='--moo parts: 8 objectives, 3 groups '
-                        '(tracking, smoothness, safety), or 1 (all merged: the MOO code path on the scalar reward, '
-                        'must match TD3)')
+    parser.add_argument('--group-scale', default='',
+                        help='factors on the reward groups, "time=a,precision=b,efficiency=c,safety=d" (the crash '
+                        'penalty is not scaled); reward_check.py prints the factors that equalise the groups')
+    parser.add_argument('--head-scale', action='store_true',
+                        help='--moo parts: critic outputs x 1/k and initial output layer x sqrt(k), so the summed '
+                        'value has TD3\'s step size and starting spread')
+    parser.add_argument('--split-critic', action='store_true',
+                        help='--moo parts: one separate critic network per group (no shared hidden layers)')
+    parser.add_argument('--critic-agg', choices=[a for a in AGGREGATORS if a not in ('task_share', 'mean')],
+                        help='--moo parts, shared critic: aggregate the per-group critic-loss gradients on the '
+                        'shared hidden layers with this TorchJD aggregator (sum = the plain critic loss)')
+    parser.add_argument('--critic-norm', action='store_true',
+                        help='--critic-agg: divide each group\'s TD error by its running RMS (losses about 1)')
+    parser.add_argument('--critic-norm-by', default='error', choices=['error', 'target'],
+                        help='--critic-norm: divide by the running RMS of the TD error (error) or the running std '
+                        'of the TD targets (target)')
+    parser.add_argument('--critic-agg-params', default='shared', choices=['shared', 'all'],
+                        help='--critic-agg: aggregate on the shared hidden layers (default) or on all critic '
+                        'parameters, heads included (SAC-D-CAGrad)')
+    parser.add_argument('--critic-act', default='fast_tanh', choices=list(CRITIC_ACTIVATIONS),
+                        help='critic hidden activation (TD3 and MOO; the actor keeps FAST_TANH)')
+    parser.add_argument('--no-weight-curriculum', action='store_true',
+                        help='ablation: the weight curriculum\'s final reward weights from step 0')
+    parser.add_argument('--critic-layer-norm', action='store_true',
+                        help='--moo parts: LayerNorm before each critic hidden activation (shared or split critic)')
+    parser.add_argument('--crash-split', default='',
+                        help='--moo parts --parts 4: split the terminal reward (crash penalty) across the groups, '
+                        '"time=a,precision=b,efficiency=c,safety=d" (normalised to sum 1); default: all to safety')
+    parser.add_argument('--critic-hidden', type=int,
+                        help='--moo parts: width of the shared critic\'s hidden layers (default: --hidden, 64)')
+    parser.add_argument('--critic-towers', action='store_true',
+                        help='--moo parts: critic with a shared first layer and a separate second layer and '
+                        'output per group')
+    parser.add_argument('--agg-start', type=int, default=0,
+                        help='--moo: the plain sum until this step, then --agg (0: --agg from the start)')
+    parser.add_argument('--parts', type=int, default=8, choices=[0, 1, 3, 4, 5, 8], help='--moo parts: 8 objectives, 3 groups '
+                        '(tracking, smoothness, safety), 4 groups (time, precision, efficiency, safety), 0 (ungrouped: one '
+                        'objective per weighted reward part) or 1 (all merged: the MOO code path on the scalar '
+                        'reward, must match TD3)')
+    parser.add_argument('--grouping', default='default', choices=['default', 'regroup'],
+                        help='--moo parts: regroup = crash, progress, effort, limits (--parts 4) + energy (--parts 5)')
     parser.add_argument('--tasks', type=int, default=5, choices=[5, 9], help='--moo tasks: episode types')
     parser.add_argument('--total', type=float, help='--moo parts: critic loss on the total error too')
     parser.add_argument('--norm', action='store_true', help='--moo parts: outputs scaled to O(1)')
     parser.add_argument('--hard', action='store_true', help='the harder episode mix of --tasks 9 (HARD=1)')
     parser.add_argument('--episodes', type=int, default=15, help='evaluation episodes per condition')
     args = parser.parse_args()
+    if (args.critic_agg or args.critic_norm or args.critic_hidden or args.critic_towers or args.critic_layer_norm
+            or args.crash_split) and args.moo != 'parts':
+        parser.error('the --critic-* options and --crash-split need --moo parts')
     extra = dict(kv.split('=', 1) for kv in args.env)
     if args.evaluate_run:
         evaluate(args.evaluate_run, Path(args.build) / 'evaluate_robustness', args.episodes, extra)

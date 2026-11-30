@@ -21,7 +21,7 @@
 #   D   no rotor speeds, 4-step action history (37)
 #   E   + measured rotor speeds, no action history (25)
 # A-E train with per-motor mismatch (each motor: gain 1 +- 5%, offset +-500 rpm,
-# from rpm_quality.py), so the measured speeds carry information the action
+# from checks/rpm_quality.py), so the measured speeds carry information the action
 # history does not. The "randomized" evaluation column includes the same
 # mismatch for every variant, I1 too.
 #
@@ -79,6 +79,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 source "$HERE/platform.sh"
 L2F=${L2F:-$HERE/../learning_to_fly}
+OUT=${OUT:-$HERE/../out}
 VARIANT=${VARIANT:-I1}
 SEED=${SEED:-0}
 STEPS=${STEPS:-2000001}
@@ -98,9 +99,8 @@ case "$VARIANT" in
   *)  echo "unknown VARIANT=$VARIANT (I1, A, B, C, D, E)" >&2; exit 1 ;;
 esac
 
-cd "$L2F"
-
-if [ "$VARIANT" = I1 ]; then BUILD=build_mission_${STEPS}; else BUILD=build_mission_${VARIANT}_${STEPS}; fi
+# Build name (no build_ prefix): lives under l2f/out/builds/mission/<name>
+if [ "$VARIANT" = I1 ]; then BUILD=mission_${STEPS}; else BUILD=mission_${VARIANT}_${STEPS}; fi
 TASK_ENV=()
 if [ "${HARD:-0}" = 1 ]; then
   TASK_ENV=(L2F_P_TAKEOFF=0.1 L2F_P_LAND=0.1 L2F_P_CIRCLE=0.1 L2F_P_LINE=0.1
@@ -129,6 +129,7 @@ if [ "${SENSOR_SIM:-0}" = 1 ]; then FLAGS="$FLAGS -DL2F_SENSOR_SIM"; BUILD=${BUI
 if [ -n "${CRITIC_HIDDEN:-}" ]; then FLAGS="$FLAGS -DL2F_CRITIC_HIDDEN=$CRITIC_HIDDEN"; BUILD=${BUILD}_ch$CRITIC_HIDDEN; fi
 # EVAL_EPISODES=<n>: episodes of rl_tools' in-training test (default 1000, upstream)
 if [ -n "${EVAL_EPISODES:-}" ]; then FLAGS="$FLAGS -DL2F_EVAL_EPISODES=$EVAL_EPISODES"; BUILD=${BUILD}_ev$EVAL_EPISODES; fi
+BUILD_DIR="$OUT/builds/mission/$BUILD"
 # runtime options, passed to training and to the checkpoint evaluation
 RUN_ENV=()
 if [ -n "${GYRO_CLIP:-}" ]; then RUN_ENV+=(L2F_GYRO_CLIP=$GYRO_CLIP); fi
@@ -150,7 +151,7 @@ fi
 if [ "${POS_NOISE:-0}" = 1 ]; then
   NOISE_FILE="$HERE/noise_measured.json"
   if [ -f "$NOISE_FILE" ]; then
-    # position std range per axis from the sensor survey (noise_survey.py)
+    # position std range per axis from the sensor survey (checks/noise_survey.py)
     for axis in x y z; do
       read -r lo hi < <(python3 -c "import json, sys; p = json.load(open(sys.argv[1]))['position']['$axis']; print(p['sigma_min'], p['sigma_max'])" "$NOISE_FILE")
       AX=$(echo "$axis" | tr xyz XYZ)
@@ -160,29 +161,34 @@ if [ "${POS_NOISE:-0}" = 1 ]; then
     RUN_ENV+=(L2F_POS_NOISE_MIN_X=0.003 L2F_POS_NOISE_MAX_X=0.010 L2F_POS_NOISE_MIN_Y=0.003 L2F_POS_NOISE_MAX_Y=0.010)
   fi
 fi
-cmake -S . -B "$BUILD" -DCMAKE_BUILD_TYPE=Release "${CMAKE_PLATFORM[@]}" ${FW:+-DFW="$FW"} \
+mkdir -p "$OUT/builds/mission" "$OUT/checkpoints/multirotor_td3"
+cmake -S "$L2F" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release "${CMAKE_PLATFORM[@]}" ${FW:+-DFW="$FW"} \
   -DCMAKE_CXX_FLAGS="$FLAGS" > /dev/null
-cmake --build "$BUILD" -j"$NPROC" --target training_headless evaluate_robustness
+cmake --build "$BUILD_DIR" -j"$NPROC" --target training_headless evaluate_robustness
 
 export OPENBLAS_NUM_THREADS=1
-mkdir -p checkpoints/multirotor_td3
 # unique run folder: build, seed, runtime options and this script's process id
-TAG="${BUILD#build_}_s${SEED}"
+TAG="${BUILD}_s${SEED}"
 for opt in GYRO_CLIP:gc OMEGA_CRASH:oc LANDING_CUT:cut POS_NOISE:pn; do
   var=${opt%%:*}; short=${opt#*:}
   if [ -n "${!var:-}" ] && [ "${!var}" != 0 ]; then TAG="${TAG}_${short}"; fi
 done
 if [ -n "${FORCE_SCALE:-}" ]; then TAG="${TAG}_fs${FORCE_SCALE}"; fi  # 0 is a setting too
 TAG="${TAG}_$$"
-L2F_MISSION_RAMP=800000 L2F_GLITCH_P=0.003 L2F_DR=1 L2F_DR_SCALE=0.3 \
-L2F_MOTOR_GAIN=$TRAIN_GAIN L2F_MOTOR_OFFSET=$TRAIN_OFFSET L2F_SEED=$SEED L2F_RUN_TAG=$TAG \
-  env ${TASK_ENV[@]+"${TASK_ENV[@]}"} ${RUN_ENV[@]+"${RUN_ENV[@]}"} "./$BUILD/src/training_headless" > >(grep --line-buffered -E "Step: .*00000 |Training took") &
+# C++ trainer writes checkpoints/multirotor_td3 relative to cwd → run from $OUT
+(
+  cd "$OUT"
+  L2F_MISSION_RAMP=800000 L2F_GLITCH_P=0.003 L2F_DR=1 L2F_DR_SCALE=0.3 \
+  L2F_MOTOR_GAIN=$TRAIN_GAIN L2F_MOTOR_OFFSET=$TRAIN_OFFSET L2F_SEED=$SEED L2F_RUN_TAG=$TAG \
+    env ${TASK_ENV[@]+"${TASK_ENV[@]}"} ${RUN_ENV[@]+"${RUN_ENV[@]}"} \
+    "$BUILD_DIR/src/training_headless"
+) > >(grep --line-buffered -E "Step: .*00000 |Training took") &
 TRAIN_PID=$!
-# this run's checkpoint folder: the one ending in its tag
+# this run's checkpoint folder: the one ending in its tag (absolute path)
 RUN=
 for _ in $(seq 120); do
   # || true: before the folder exists, ls fails, which set -e / pipefail would end the script on
-  RUN=$(ls -d checkpoints/multirotor_td3/*_"$TAG"/ 2>/dev/null | head -1 || true)
+  RUN=$(ls -d "$OUT/checkpoints/multirotor_td3/"*_"$TAG"/ 2>/dev/null | head -1 || true)
   [ -n "$RUN" ] && break
   sleep 1
 done
@@ -198,7 +204,7 @@ ev(){
   out=$(L2F_GLITCH_P=$3 L2F_MISSION_H=0.75 L2F_MISSION_R=0.6 L2F_MISSION_P=10 L2F_MISSION_V_DOWN=0.25 \
         L2F_EVAL_GE=1 L2F_EVAL_NOISE=1 L2F_DR_SCALE=0.5 L2F_EVAL_DR=$2 L2F_EVAL_DELAY_MS=6 L2F_EVAL_KI=0 \
         L2F_MOTOR_GAIN=$MOTOR_GAIN L2F_MOTOR_OFFSET=$MOTOR_OFFSET \
-        env ${RUN_ENV[@]+"${RUN_ENV[@]}"} "./$BUILD/src/evaluate_robustness" "$1" "$EPISODES" mission 2>/dev/null)
+        env ${RUN_ENV[@]+"${RUN_ENV[@]}"} "$BUILD_DIR/src/evaluate_robustness" "$1" "$EPISODES" mission 2>/dev/null)
   printf "crash %2s circle %5s cm jitter %s" "$(first_number "$out" 'crashed ')" \
     "$(first_number "$out" 'circle +tracking error mean +')" "$(first_number "$out" 'metric\) ')"
 }

@@ -31,6 +31,7 @@ namespace rl_tools::rl::environments::multirotor{
             T J_inv[3][3];
             T rpm_time_constant;
             ActionLimit action_limit;
+            T drag = 0;  // linear air drag (N s/m): F = -drag * v; Mission::drag_max randomizes it
         };
         struct Integration{
             T dt;
@@ -321,13 +322,16 @@ namespace rl_tools::rl::environments::multirotor{
         T floor_z;             // floor height (drone resting height) in the target-relative frame
         T traj_t;              // time since episode start (s)
         TI traj_type;          // 0 static, 1 ramp (constant velocity for traj[3] s), 2 horizontal circle,
-                               // 3 figure-eight, 4 static target with a gust, 5 target step
+                               // 3 figure-eight, 4 static target with a gust, 5 target step,
+                               // 6 waypoints, 7 random spline
         TI task;               // episode type (label only, no effect on dynamics or reward):
                                // 0 free flight, 1 take-off, 2 landing, 3 circle, 4 line,
-                               // 5 figure-eight, 6 fast circle, 7 point-to-point, 8 gust
+                               // 5 figure-eight, 6 fast circle, 7 point-to-point, 8 gust,
+                               // 9 waypoints, 10 random spline
         T traj[6];             // ramp: vx, vy, vz, duration | circle: radius, omega, phase |
                                // eight: size, omega, phase, cos/sin heading | gust: accel xyz,
-                               // start, duration | step: offset xyz, time
+                               // start, duration | step: offset xyz, time | spline: seed,
+                               // v_max, a_max, knot spacing
         T delay_steps;         // state-estimate delay in simulation steps (0..2, fractional)
         T ground_effect;       // ground-effect strength k (0 = none), see Mission
         T glitch_offset[3];    // position-estimate glitch added to the actor's observation (m)
@@ -355,6 +359,13 @@ namespace rl_tools::rl::environments::multirotor{
         T cut_height;
         TI landed;
         T touchdown_speed;
+        // Actuator dead time (Mission::act_delay_p): with act_delay = 1 the motors get the
+        // previous step's command (10 ms, measured 2026-11-22); action_pending holds it (rpm).
+        T action_pending[4];
+        TI act_delay;
+        // Slowly wandering common motor gain (Mission::gain_walk_sigma): the motors settle
+        // at (1 + gain_walk) x the command, an AR(1) process (battery sag, 2026-11-22).
+        T gain_walk;
 #ifdef L2F_SENSOR_SIM
         // Sensor path (sensor_sim.h): the actor observes the estimator's output, not the
         // truth. world_offset turns the target-relative frame into the Lighthouse (room)
@@ -503,6 +514,63 @@ namespace rl_tools::rl::environments{
             T p_fast_circle = env_or("L2F_P_FAST_CIRCLE", 0);
             T p_p2p = env_or("L2F_P_P2P", 0);
             T p_gust = env_or("L2F_P_GUST", 0);
+            // Waypoint episodes (time-to-target study), off by default: the target jumps
+            // waypoint_min..max m (scaled by the curriculum), then moves to a second point on
+            // the same line; the time objective counts the steps until arrival
+            T p_waypoint = env_or("L2F_P_WAYPOINT", 0);
+            // Random-spline episodes (generalisation study, 2026-11-29), off by default: the target
+            // follows a random horizontal cubic B-spline with speed <= v_max and acceleration
+            // <= a_max (both drawn per episode, up to spline_v_max / spline_a_max) and knots about
+            // v_max / a_max s apart (within spline_dt_min..max); for zero-shot tests on held-out
+            // patterns (l2f/sim/pattern_test.py)
+            T p_spline = env_or("L2F_P_SPLINE", 0);
+            T spline_v_min = env_or("L2F_SPLINE_V_MIN", 0.2), spline_v_max = env_or("L2F_SPLINE_V_MAX", 1.0);
+            T spline_a_min = env_or("L2F_SPLINE_A_MIN", 0.5), spline_a_max = env_or("L2F_SPLINE_A_MAX", 4.0);
+            T spline_dt_min = env_or("L2F_SPLINE_DT_MIN", 0.25), spline_dt_max = env_or("L2F_SPLINE_DT_MAX", 1.0);
+            T waypoint_min = env_or("L2F_WAYPOINT_MIN", 0.3), waypoint_max = env_or("L2F_WAYPOINT_MAX", 1.5);
+            // the second leg goes to s x the jump, s ~ U(s_min, s_max): its length is |1 - s| x the
+            // jump (default [-1, 0.5]: 0.5-2x the first leg; [0, 0.5]: 0.5-1x, so no leg is
+            // longer than the jump, which bounds the episode's cost; time_to_target_study.md 5.3)
+            T waypoint_s_min = env_or("L2F_WAYPOINT_S_MIN", -1), waypoint_s_max = env_or("L2F_WAYPOINT_S_MAX", 0.5);
+            // Arrival at a static target (reward part "time"): within arrive_pos m and slower
+            // than arrive_speed m/s
+            T arrive_pos = env_or("L2F_ARRIVE_POS", 0.05), arrive_speed = env_or("L2F_ARRIVE_SPEED", 0.2);
+            // L2F_POS_CAP > 0: for a static target, the position cost is quadratic within pos_cap and
+            // linear beyond it (Huber), and the velocity cost applies only within pos_cap of it (far away
+            // the time objective and the linear pull drive, near it precision); 0 = off (plain squared)
+            T pos_cap = env_or("L2F_POS_CAP", 0);
+            // Progress reward (reward weight `progress` = L2F_PROGRESS_K, set by the Python binding;
+            // 0 = off): beyond progress_cap m of the target the position cost is flat (cap^2) and the
+            // velocity cost 0, and every step pays K (d_t - progress_gamma d_t+1), a crash step -K d_t.
+            // A leg then costs about K x its length however long it takes (a Huber or squared cost
+            // made legs over ~1 m cost more than the crash penalty; time_to_target_study.md, 5.6).
+            // progress_gamma must be the TD3 discount. Not combined with pos_cap (progress wins).
+            T progress_cap = env_or("L2F_PROGRESS_CAP", 0.2);
+            T progress_gamma = env_or("L2F_PROGRESS_GAMMA", 0.99);
+            // speed_cap: reward part "speed_limit" = (speed - speed_cap)^2 above it (safety);
+            // speed_crash > 0: faster than this ends the episode like a crash
+            T speed_cap = env_or("L2F_SPEED_CAP", 1.5);
+            T speed_crash = env_or("L2F_SPEED_CRASH", 0);
+            // brake_acc > 0: for a static target the allowed speed is the one that can still stop
+            // at the target, max(brake_min_speed, sqrt(2 brake_acc distance)), at most speed_cap
+            // (a fixed cap let the policies dash into the speed crash; 2026-11-23)
+            T brake_acc = env_or("L2F_BRAKE_ACC", 0), brake_min_speed = env_or("L2F_BRAKE_MIN_SPEED", 0.3);
+            // the firmware's input clips (rl_tools_controller.c: rlt.pdlp 0.5 m, rlt.vdlp 2 m/s per
+            // axis; its integral adds up the clipped error); 0 = off
+            T obs_pos_clip = env_or("L2F_OBS_POS_CLIP", 0), obs_vel_clip = env_or("L2F_OBS_VEL_CLIP", 0);
+            // waypoint jump curriculum: >= 0 replaces progress for the jump size (set per step by
+            // train.py from L2F_WAYPOINT_RAMP); -1 = use progress
+            T waypoint_progress = -1;
+            // Sim-to-real options (2026-11-22 flights), all off by default:
+            // linear air drag U(0, drag_max) N s/m per episode
+            T drag_max = env_or("L2F_DRAG_MAX", 0);
+            // probability that an episode has the 1-step (10 ms) actuator dead time
+            T act_delay_p = env_or("L2F_ACT_DELAY_P", 0);
+            // absolute motor time-constant range (s); when tau_max > 0 it replaces the
+            // relative +-dr_motor_tau (low battery: the rotors followed at 0.09-0.19 s)
+            T tau_min = env_or("L2F_MOTOR_TAU_MIN", 0), tau_max = env_or("L2F_MOTOR_TAU_MAX", 0);
+            // common motor gain wander: std gain_walk_sigma, correlation time gain_walk_tau s
+            T gain_walk_sigma = env_or("L2F_GAIN_WALK", 0), gain_walk_tau = env_or("L2F_GAIN_WALK_TAU", 0.3);
             T delay_max_steps = env_or("L2F_DELAY_MAX_MS", 12) / 10;  // uniform 0..max (dt = 10 ms)
             bool domain_randomization = env_or("L2F_DR", 1) != 0;
             T dr_scale = env_or("L2F_DR_SCALE", 1);  // 1 = the paper's ranges
@@ -547,6 +615,16 @@ namespace rl_tools::rl::environments{
             // the firmware's voltage-compensated command-to-speed map was 18-23% off with a fresh
             // battery on 2026-11-22 (2% at 3.4-3.6 V). 0 = off (no random draws, as before).
             T motor_gain_all_dr = env_or("L2F_MOTOR_GAIN_ALL", 0.0);
+            // Centre of that common gain (L2F_MOTOR_GAIN_MEAN, also without domain randomization; 1 = off, no
+            // random draws), for tests of a known motor error (e.g. a low battery). Measured in the 26
+            // hover flights of 2026-11-25: rotor speed / the speed the policy asked for (through the
+            // firmware's voltage-compensated map, build_firmware.sh) 1.00-1.10, median 1.02, 1.09 below
+            // 3.7 V: inside the +-10% randomization. Faded in by the curriculum like the rest.
+            T motor_gain_mean = env_or("L2F_MOTOR_GAIN_MEAN", 1.0);
+            // Common offset added to every motor's speed (L2F_MOTOR_OFFSET_MEAN, rpm, 0 = off), for
+            // tests of a known motor error. The firmware already inverts the identified map
+            // rpm = 5400 (ratio Vbat) + 3750 (2026-11-01), so the flown motors need no offset here.
+            T motor_offset_mean = env_or("L2F_MOTOR_OFFSET_MEAN", 0.0);
             // ESC idle (L2F_MOTOR_IDLE_RPM): an armed motor never turns slower than this, whatever the
             // command (the firmware clips the command at 0 and the ESC holds idle; its arming check
             // expects 1000-3500 rpm). 0 = off: the simulated motor can spin down to 0.

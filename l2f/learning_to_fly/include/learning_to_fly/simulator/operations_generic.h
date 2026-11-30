@@ -158,6 +158,11 @@ namespace rl_tools::rl::environments::multirotor {
         // flops: 4
         utils::vector_operations::scalar_multiply<DEVICE, T, 3>(state_change.linear_velocity, 1 / params.dynamics.mass);
         utils::vector_operations::add_accumulate<DEVICE, T, 3>(params.dynamics.gravity, state_change.linear_velocity);
+        if(params.dynamics.drag > 0){  // linear air drag (Dynamics::drag)
+            for(TI i = 0; i < 3; i++){
+                state_change.linear_velocity[i] -= params.dynamics.drag / params.dynamics.mass * state.linear_velocity[i];
+            }
+        }
 
         T vector[3];
         T vector2[3];
@@ -222,6 +227,11 @@ namespace rl_tools{
             }
             state.floor_z = -100;  // no floor
             state.traj_t = 0;
+            for(TI i = 0; i < 4; i++){
+                state.action_pending[i] = 0;
+            }
+            state.act_delay = 0;
+            state.gain_walk = 0;
             state.traj_type = 0;
             state.task = 0;
             for(TI i = 0; i < 6; i++){
@@ -267,6 +277,53 @@ namespace rl_tools{
                 }
             }
         }
+        // Random spline (traj_type 7): a uniform horizontal cubic B-spline with knots every
+        // traj[3] s whose control points are a random walk P_i+1 = P_i + d_i, regenerated from the
+        // seed traj[0] at every call. |d_i| <= v_max dt and |d_i+1 - d_i| <= a_max dt^2 (each step
+        // adds a vector of length a_max dt^2 in a random direction, then shortens d to the v_max dt disk, which
+        // cannot lengthen the difference), and the spline's velocity and acceleration are convex
+        // combinations of d_i / dt and (d_i+1 - d_i) / dt^2, so |v| <= v_max and |a| <= a_max.
+        RL_TOOLS_FUNCTION_PLACEMENT inline double spline_uniform(unsigned int seed, unsigned int i){
+            unsigned int h = seed * 0x9E3779B9u ^ (i + 0x7F4A7C15u) * 0x85EBCA6Bu;
+            h ^= h >> 16; h *= 0x7FEB352Du; h ^= h >> 15; h *= 0x846CA68Bu; h ^= h >> 16;
+            return h / 4294967296.0;
+        }
+        template<typename DEVICE, typename T, typename TI>
+        RL_TOOLS_FUNCTION_PLACEMENT void spline_at(DEVICE& device, const StateBase<T, TI>& state, T t, T* p, T* v){
+            const unsigned int seed = (unsigned int)state.traj[0];
+            const T v_max = state.traj[1], a_max = state.traj[2], dt = state.traj[3];
+            const T tt = t > 0 ? t : 0;
+            const TI j = (TI)(tt / dt);
+            const T u = tt / dt - j;
+            const T two_pi = 2 * math::PI<T>;
+            // control points P_0..P_j+3 (P_0 = 0) and the differences d_j..d_j+2
+            T P[2] = {0, 0}, d[2], Pj[4][2], dj[3][2];
+            {
+                const T a0 = two_pi * (T)spline_uniform(seed, 0), r0 = v_max * dt * math::sqrt(device.math, (T)spline_uniform(seed, 1));
+                d[0] = r0 * math::cos(device.math, a0); d[1] = r0 * math::sin(device.math, a0);
+            }
+            T B0[2];  // B(0) = (P0 + 4 P1 + P2) / 6 = (5 d0 + d1) / 6 (P0 = 0), subtracted so p(0) = 0
+            for(TI i = 0; i <= j + 3; i++){
+                if(i == 0){ B0[0] = 5 * d[0] / 6; B0[1] = 5 * d[1] / 6; }
+                if(i == 1){ B0[0] += d[0] / 6; B0[1] += d[1] / 6; }
+                if(i >= j && i <= j + 3){ Pj[i - j][0] = P[0]; Pj[i - j][1] = P[1]; }
+                if(i >= j && i < j + 3){ dj[i - j][0] = d[0]; dj[i - j][1] = d[1]; }
+                P[0] += d[0]; P[1] += d[1];
+                const T a = two_pi * (T)spline_uniform(seed, i + 2);
+                const T r = a_max * dt * dt;  // full length: the acceleration reaches a_max at the knots
+                d[0] += r * math::cos(device.math, a); d[1] += r * math::sin(device.math, a);
+                const T n = math::sqrt(device.math, d[0] * d[0] + d[1] * d[1]), cap = v_max * dt;
+                if(n > cap){ d[0] *= cap / n; d[1] *= cap / n; }
+            }
+            const T b0 = (1 - u) * (1 - u) * (1 - u) / 6, b1 = (3 * u * u * u - 6 * u * u + 4) / 6;
+            const T b2 = (-3 * u * u * u + 3 * u * u + 3 * u + 1) / 6, b3 = u * u * u / 6;
+            const T q0 = (1 - u) * (1 - u) / 2, q1 = (-2 * u * u + 2 * u + 1) / 2, q2 = u * u / 2;
+            for(TI k = 0; k < 2; k++){
+                p[k] = b0 * Pj[0][k] + b1 * Pj[1][k] + b2 * Pj[2][k] + b3 * Pj[3][k] - B0[k];
+                v[k] = (q0 * dj[0][k] + q1 * dj[1][k] + q2 * dj[2][k]) / dt;
+            }
+            p[2] = 0; v[2] = 0;
+        }
         // Target position (relative to its start) and velocity at time t.
         template<typename DEVICE, typename T, typename TI>
         RL_TOOLS_FUNCTION_PLACEMENT void target_at(DEVICE& device, const StateBase<T, TI>& state, T t, T* p, T* v){
@@ -307,6 +364,15 @@ namespace rl_tools{
                 if(t >= state.traj[3]){
                     for(TI i = 0; i < 3; i++){ p[i] = state.traj[i]; }
                 }
+            }
+            else if(state.traj_type == 6){
+                // waypoints: jumps by traj[0..2] at time traj[3], then to traj[5] x traj[0..2]
+                // at time traj[4] (on the same line), static otherwise
+                T s = t >= state.traj[4] ? state.traj[5] : (t >= state.traj[3] ? (T)1 : (T)0);
+                for(TI i = 0; i < 3; i++){ p[i] = s * state.traj[i]; }
+            }
+            else if(state.traj_type == 7){
+                spline_at(device, state, t, p, v);
             }
             // traj_type 4 (gust): static target, the gust acts in post_integration
         }
@@ -462,6 +528,13 @@ namespace rl_tools{
                     d.J_inv[i][i] /= f;
                 }
                 d.rpm_time_constant *= U(1 - k * m.dr_motor_tau, 1 + k * m.dr_motor_tau);
+                if(m.tau_max > 0){  // absolute range (Mission::tau_min / tau_max), faded in by k
+                    const T tau0 = env.nominal_dynamics.rpm_time_constant;
+                    d.rpm_time_constant = tau0 + k * (U(m.tau_min, m.tau_max) - tau0);
+                }
+                if(m.drag_max > 0){
+                    d.drag = U(0, k * m.drag_max);
+                }
                 T kt = U(1 - k * m.dr_thrust, 1 + k * m.dr_thrust);
                 for(TI i = 0; i < 3; i++){
                     d.thrust_constants[i] *= kt;
@@ -518,7 +591,24 @@ namespace rl_tools{
                     state.motor_gain[i] *= all;
                 }
             }
+            if(m.motor_gain_mean != 1){  // the real motors, not a randomization: also in clean tests
+                const T mean = 1 + k * (m.motor_gain_mean - 1);  // no random draw: earlier runs reproduce
+                for(TI i = 0; i < 4; i++){
+                    state.motor_gain[i] *= mean;
+                }
+            }
+            if(m.motor_offset_mean != 0){  // as motor_gain_mean: the real motors, no random draw
+                for(TI i = 0; i < 4; i++){
+                    state.motor_offset[i] += k * m.motor_offset_mean;
+                }
+            }
             state.delay_steps = U(0, k * m.delay_max_steps);
+            if(m.act_delay_p > 0){
+                state.act_delay = U(0, 1) < k * m.act_delay_p ? 1 : 0;
+            }
+            if(m.gain_walk_sigma > 0){
+                state.gain_walk = random::normal_distribution::sample(typename DEVICE::SPEC::RANDOM(), (T)0, k * m.gain_walk_sigma, rng);
+            }
             state.ground_effect = U(0, k * m.ge_k_max);
             // per-axis position noise (no random numbers drawn when off, so older
             // recipes reproduce exactly)
@@ -707,6 +797,51 @@ namespace rl_tools{
                 state.traj[2] = a * climb / n;
                 state.traj[3] = U(0.3, 3.0);
                 state.traj[4] = U(0.2, 1.5);
+            }
+            else if(r < m.p_takeoff + m.p_land + m.p_circle + m.p_line + m.p_eight + m.p_fast_circle + m.p_p2p + m.p_gust + m.p_waypoint){
+                // waypoints (time-to-target study): hover, then the target jumps
+                // waypoint_min..max m (the far end faded in by the curriculum) in a mostly
+                // horizontal direction after 0.3-1 s, and 1.5-2.5 s later moves on to
+                // s x the jump, s in [-1, 0.5] (back past the start, or part way back)
+                near_hover();
+                state.task = 9;
+                state.floor_z = -U(0.6, 1.0);
+                const T kw = m.waypoint_progress >= 0 ? m.waypoint_progress : k;
+                T dist = U(m.waypoint_min, m.waypoint_min + kw * (m.waypoint_max - m.waypoint_min));
+                T heading = U(0, 2 * math::PI<T>), climb = U(-0.25, 0.25);
+                T n = math::sqrt(device.math, 1 + climb * climb);
+                state.traj_type = 6;
+                state.traj[0] = dist * math::cos(device.math, heading) / n;
+                state.traj[1] = dist * math::sin(device.math, heading) / n;
+                state.traj[2] = dist * climb / n;
+                state.traj[3] = U(0.3, 1.0);
+                state.traj[4] = state.traj[3] + U(1.5, 2.5);
+                state.traj[5] = U(m.waypoint_s_min, m.waypoint_s_max);  // default [-1, 0.5]
+            }
+            else if(r < m.p_takeoff + m.p_land + m.p_circle + m.p_line + m.p_eight + m.p_fast_circle + m.p_p2p + m.p_gust + m.p_waypoint + m.p_spline){
+                // random spline (generalisation study): see spline_at; the drone starts near the
+                // target, half the time already moving with it (as the circle)
+                near_hover();
+                state.task = 10;
+                state.floor_z = -U(0.3, 1.0);
+                state.traj_type = 7;
+                state.traj[0] = (T)(TI)U(0, 16777215);  // seed, exact in float
+                state.traj[1] = U(m.spline_v_min, m.spline_v_max);
+                state.traj[2] = U(m.spline_a_min, m.spline_a_max);
+                // knots about v_max / a_max apart: the velocity can then turn by about a radian per
+                // knot, so both limits are reached (with fixed spacing the speed limit capped the
+                // acceleration at 2 v_max / dt and few episodes went above 2 m/s^2)
+                T kdt = U(0.6, 1.2) * state.traj[1] / state.traj[2];
+                state.traj[3] = kdt < m.spline_dt_min ? m.spline_dt_min : (kdt > m.spline_dt_max ? m.spline_dt_max : kdt);
+                T p[3], v[3];
+                target_at(device, state, (T)0, p, v);
+                bool matched = U(0, 1) < 0.5;
+                for(TI i = 0; i < 3; i++){
+                    state.target_velocity[i] = v[i];
+                    if(matched){
+                        state.linear_velocity[i] += v[i];
+                    }
+                }
             }
             // else: the original free-flight start, static target, no floor
 #ifdef L2F_TASK_REGIME
@@ -950,6 +1085,9 @@ namespace rl_tools{
             rl::environments::multirotor::mission::sample(device, env, state, state.rpm, rng);
             rl::environments::multirotor::mission::sync_rpm_meas(env, state);
         }
+        for(TI i = 0; i < 4; i++){
+            state.action_pending[i] = state.rpm[i];  // actuator dead time: the first step keeps the current speeds
+        }
         for(TI step_i = 0; step_i < HISTORY_LENGTH; step_i++){
             for(TI action_i = 0; action_i < MULTIROTOR::ACTION_DIM; action_i++){
                 state.action_history[step_i][action_i] = (state.rpm[action_i] - env.parameters.dynamics.action_limit.min) / (env.parameters.dynamics.action_limit.max - env.parameters.dynamics.action_limit.min) * 2 - 1;
@@ -978,7 +1116,14 @@ namespace rl_tools{
                     // this episode's per-axis std if set (Mission::pos_noise_min/max), else the fixed one
                     T sigma = state.pos_noise_sigma[i] > 0 ? state.pos_noise_sigma[i] : (T)env.parameters.mdp.observation_noise.position;
                     T noise = random::normal_distribution::sample(typename DEVICE::SPEC::RANDOM{}, (T)0, sigma, rng);
-                    set(observation, 0, i, state.position[i] + noise);
+                    const T lim = env.mission.obs_pos_clip;
+                    if(lim > 0){
+                        T p = state.position[i] + noise;
+                        set(observation, 0, i, p > lim ? lim : (p < -lim ? -lim : p));
+                    }
+                    else{
+                        set(observation, 0, i, state.position[i] + noise);
+                    }
                 }
             }
             auto next_observation = view(device, observation, matrix::ViewSpec<1, OBS_SPEC::COLS - OBSERVATION::CURRENT_DIM>{}, 0, OBSERVATION::CURRENT_DIM);
@@ -1045,7 +1190,14 @@ namespace rl_tools{
                 }
                 else{
                     T noise = random::normal_distribution::sample(typename DEVICE::SPEC::RANDOM{}, (T)0, env.parameters.mdp.observation_noise.linear_velocity, rng);
-                    set(observation, 0, i, v + noise);
+                    const T lim = env.mission.obs_vel_clip;
+                    if(lim > 0){
+                        T u = v + noise;
+                        set(observation, 0, i, u > lim ? lim : (u < -lim ? -lim : u));
+                    }
+                    else{
+                        set(observation, 0, i, v + noise);
+                    }
                 }
             }
             auto next_observation = view(device, observation, matrix::ViewSpec<1, OBS_SPEC::COLS - OBSERVATION::CURRENT_DIM>{}, 0, OBSERVATION::CURRENT_DIM);
@@ -1346,6 +1498,17 @@ namespace rl_tools{
         next_state.landed = state.landed;
         next_state.touchdown_speed = state.touchdown_speed;
         for(TI i = 0; i < 4; i++){
+            next_state.action_pending[i] = state.action_pending[i];  // step() sets the new one
+        }
+        next_state.act_delay = state.act_delay;
+        next_state.gain_walk = state.gain_walk;
+        if(env.mission.enabled && env.mission.gain_walk_sigma > 0){
+            // AR(1): g <- a g + sigma sqrt(1 - a^2) N(0, 1), a = exp(-dt / tau)
+            const T a = math::exp(device.math, -env.parameters.integration.dt / env.mission.gain_walk_tau);
+            const T s = env.mission.progress * env.mission.gain_walk_sigma * math::sqrt(device.math, 1 - a * a);
+            next_state.gain_walk = a * state.gain_walk + random::normal_distribution::sample(typename DEVICE::SPEC::RANDOM(), (T)0, s, rng);
+        }
+        for(TI i = 0; i < 4; i++){
             next_state.motor_gain[i] = state.motor_gain[i];
             next_state.motor_offset[i] = state.motor_offset[i];
             next_state.rpm_meas[i] = state.rpm_meas[i];
@@ -1364,7 +1527,9 @@ namespace rl_tools{
 #ifdef L2F_SENSOR_SIM
                 T v = leak * state.pos_integral[i] + state.est_position[i] * dt;  // the drone integrates its estimate
 #else
-                T v = leak * state.pos_integral[i] + state.position[i] * dt;
+                const T lim = env.mission.obs_pos_clip;
+                T v = lim > 0 ? leak * state.pos_integral[i] + (state.position[i] > lim ? lim : (state.position[i] < -lim ? -lim : state.position[i])) * dt
+                              : leak * state.pos_integral[i] + state.position[i] * dt;
 #endif
                 next_state.pos_integral[i] = v > (T)L2F_POS_INTEGRAL_MAX ? (T)L2F_POS_INTEGRAL_MAX : (v < -(T)L2F_POS_INTEGRAL_MAX ? -(T)L2F_POS_INTEGRAL_MAX : v);
             }
@@ -1533,11 +1698,23 @@ namespace rl_tools{
         // Per-motor command -> speed mismatch (StateBase::motor_gain / motor_offset).
         for(TI action_i = 0; action_i < ACTION_DIM; action_i++){
             T v = action_scaled[action_i] * state.motor_gain[action_i] + state.motor_offset[action_i];
+            if(state.gain_walk != 0){  // common gain wander (Mission::gain_walk_sigma); same arithmetic as before when off
+                v = action_scaled[action_i] * state.motor_gain[action_i] * (1 + state.gain_walk) + state.motor_offset[action_i];
+            }
             action_scaled[action_i] = math::clamp(device.math, v, env.parameters.dynamics.action_limit.min, env.parameters.dynamics.action_limit.max);
         }
         if(env.mission.motor_idle_rpm > 0){  // ESC idle (Mission::motor_idle_rpm)
             for(TI action_i = 0; action_i < ACTION_DIM; action_i++){
                 action_scaled[action_i] = math::max(device.math, action_scaled[action_i], env.mission.motor_idle_rpm);
+            }
+        }
+        // Actuator dead time (StateBase::act_delay): the motors get the previous step's
+        // command; this step's waits in action_pending (set after post_integration).
+        T action_now[ACTION_DIM];
+        for(TI action_i = 0; action_i < ACTION_DIM; action_i++){
+            action_now[action_i] = action_scaled[action_i];
+            if(state.act_delay){
+                action_scaled[action_i] = state.action_pending[action_i];
             }
         }
         if(env.mission.enabled && state.ground_effect > 0 && state.floor_z > -50){
@@ -1560,6 +1737,9 @@ namespace rl_tools{
 //        utils::integrators::euler<DEVICE, typename SPEC::T, typename SPEC::PARAMETERS, STATE, ACTION_DIM, rl::environments::multirotor::multirotor_dynamics_dispatch<DEVICE, typename SPEC::T, typename SPEC::PARAMETERS, STATE>>(device, env.parameters, state, action_scaled, env.parameters.integration.dt, next_state);
 
         post_integration(device, env, state, action, next_state, rng);
+        for(TI action_i = 0; action_i < ACTION_DIM; action_i++){
+            next_state.action_pending[action_i] = action_now[action_i];
+        }
 
         return env.parameters.integration.dt;
     }
@@ -1582,9 +1762,20 @@ namespace rl_tools{
         if(env.parameters.mdp.termination.enabled){
             // rotation crash (Mission::omega_crash), else the preset's limit
             const T w_lim = env.mission.omega_crash > 0 ? env.mission.omega_crash : (T)env.parameters.mdp.termination.angular_velocity_threshold;
+            if(env.mission.enabled && env.mission.speed_crash > 0){
+                T v2 = 0;
+                for(TI i = 0; i < 3; i++){
+                    v2 += state.linear_velocity[i] * state.linear_velocity[i];
+                }
+                if(v2 > env.mission.speed_crash * env.mission.speed_crash){
+                    return true;
+                }
+            }
             for(TI i = 0; i < 3; i++){
+                // waypoint episodes: the target is up to 2 jumps away (traj_type 6)
+                const T p_lim = env.parameters.mdp.termination.position_threshold + (state.traj_type == 6 ? 2 * math::abs(device.math, state.traj[i]) : (T)0);
                 if(
-                    math::abs(device.math, state.position[i]) > env.parameters.mdp.termination.position_threshold ||
+                    math::abs(device.math, state.position[i]) > p_lim ||
                     math::abs(device.math, state.linear_velocity[i]) > env.parameters.mdp.termination.linear_velocity_threshold ||
                     math::abs(device.math, state.angular_velocity[i]) > w_lim
                 ){

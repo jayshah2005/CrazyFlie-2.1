@@ -40,6 +40,10 @@ Modes:
                       policy). Releasing Enter in the air starts an automatic
                       landing (the policy descends at --abort-descent-rate);
                       Ctrl+C is the immediate motor cut. Q only quits on the floor.
+                      --waypoints replaces the circle with target jumps, --pattern
+                      with a trajectory pattern (track_patterns.py: eight, sine,
+                      isine, swave, square, triangle, diamond, circle), the same
+                      shapes as the zero-shot simulation test (l2f/sim/pattern_test.py).
 
 Run `python rl_trigger.py --mode takeoff_and_switch` FIRST.
 """
@@ -62,6 +66,7 @@ from cflib.utils import uri_helper
 from cflib.utils.reset_estimator import reset_estimator
 
 import run_log
+from track_patterns import NAMES as PATTERNS, TrackPattern
 
 URI = uri_helper.uri_from_env(default='radio://0/80/2M/E7E7E7E7EA')
 log = run_log.setup(__file__)
@@ -83,7 +88,7 @@ MODE_FIGURE_EIGHT = 4
 
 # m1..m4: motor commands the policy computes (rltm); out1..out4: ratios actually
 # sent to the ESCs (motor.m*); rpm1..rpm4: measured motor RPM (mechanical, see
-# rpm_quality.py; 65535 = invalid read); rin1..rin4: the measured speeds as a
+# checks/rpm_quality.py; 65535 = invalid read); rin1..rin4: the measured speeds as a
 # measured-RPM policy sees them (rltr.r*, -1..1; firmware built with RPM_OBS=1).
 EXTRA = ['stateEstimate.roll', 'stateEstimate.pitch', 'gyro.x', 'gyro.y', 'gyro.z',
          'motor.m1', 'motor.m2', 'motor.m3', 'motor.m4',
@@ -317,8 +322,17 @@ class Telemetry:
         log.info('Battery: %.2f V -> %.2f V', self.rows[0][6], self.rows[-1][6])
 
 
-def start_telemetry(scf, tele):
-    """Start the state, policy and motor log blocks that feed `tele`."""
+def start_telemetry(scf, tele, slow=False):
+    """Start the state, policy and motor log blocks that feed `tele`.
+
+    slow (--slow-telemetry): the analysis-only blocks (attitude, motors, Lighthouse status,
+    rotor-speed inputs) every 40 ms and the gyro every 20 ms instead of 20 / 10 ms; state and
+    policy stay at 20 ms. About 40% fewer log packets: on 2026-11-25 the log stream stopped
+    mid-flight twice (a corrupted packet, then no telemetry) while the radio link stayed up."""
+    global GYRO_PERIOD_MS
+    extra_ms = 40 if slow else 20
+    if slow:
+        GYRO_PERIOD_MS = 20
     a = LogConfig(name='L2FState', period_in_ms=20)
     for name in ('stateEstimate.x', 'stateEstimate.y', 'stateEstimate.z',
                  'stateEstimate.yaw', 'pm.vbat'):
@@ -330,22 +344,22 @@ def start_telemetry(scf, tele):
     for name in ('rltm.m1', 'rltm.m2', 'rltm.m3', 'rltm.m4'):
         b.add_variable(name, 'uint16_t')
     b.add_variable('supervisor.info', 'uint16_t')  # arming check (wait_armed)
-    c = LogConfig(name='L2FAttitude', period_in_ms=20)
+    c = LogConfig(name='L2FAttitude', period_in_ms=extra_ms)
     for name in EXTRA[:2]:
         c.add_variable(name, 'float')
     g = LogConfig(name='L2FGyro', period_in_ms=GYRO_PERIOD_MS)  # every sample counts for saturation
     for name in GYRO_VARS:
         g.add_variable(name, 'float')
-    d = LogConfig(name='L2FMotors', period_in_ms=20)
+    d = LogConfig(name='L2FMotors', period_in_ms=extra_ms)
     for name in EXTRA[5:]:
         d.add_variable(name, 'uint16_t')
-    e = LogConfig(name='L2FLighthouse', period_in_ms=20)
+    e = LogConfig(name='L2FLighthouse', period_in_ms=extra_ms)
     toc = scf.cf.log.toc
     if toc.get_element_by_complete_name('lighthouse.status') is not None:
         e.add_variable('lighthouse.status', 'uint8_t')
         e.add_variable('lighthouse.bsReceive', 'uint16_t')
         e.add_variable('lighthouse.bsActive', 'uint16_t')
-    f = LogConfig(name='L2FRpmInput', period_in_ms=20)
+    f = LogConfig(name='L2FRpmInput', period_in_ms=extra_ms)
     if toc.get_element_by_complete_name('rltr.r1') is not None:
         for name in RPM_IN_VARS:
             f.add_variable(name, 'float')
@@ -406,13 +420,35 @@ def send_learned(cf, offset=None, velocity=None):
     cf.send_packet(pk)
 
 
+def parse_waypoints(text):
+    """'x,y[,z];x,y[,z];...' (m, relative to the take-off point; z relative to --height)."""
+    points = []
+    for item in text.split(';'):
+        values = [float(v) for v in item.split(',') if v.strip()]
+        if len(values) not in (2, 3):
+            raise ValueError(f'waypoint {item!r}: give x,y or x,y,z')
+        points.append(tuple(values) if len(values) == 3 else (values[0], values[1], 0.0))
+    return points
+
+
 class MissionProfile:
     """Target trajectory for --mode mission, relative to the take-off point.
 
     Mirrors MissionProfile in learning_to_fly/src/evaluate_robustness.cpp: sit,
     climb, hover, move to the circle start, circle, back to the centre, hover,
-    descend to `below` m under the floor, sit."""
-    PHASES = ['sit', 'takeoff', 'hover', 'move', 'circle', 'back', 'hover2', 'landing', 'ground']
+    descend to `below` m under the floor, sit.
+
+    With --waypoints, move / circle / back are replaced by jumps of the target: to each
+    waypoint in turn (held --dwell s each, the policy chooses how fast to fly there),
+    then back to the centre (phases 'waypoint' and 'back'). For policies trained with
+    waypoint episodes (L2F_P_WAYPOINT, 2026-11-23).
+
+    With --pattern, move / circle / back become: move (2 s) from the centre to the pattern's start,
+    chosen so the pattern is centred on the take-off point; the pattern (--pattern-laps laps); back
+    to the centre at <= 0.25 m/s (at least 2 s). The simulation test starts each pattern with the
+    drone already moving with the target; here the drone starts at rest, so the first second of
+    the 'pattern' phase includes catching up."""
+    PHASES = ['sit', 'takeoff', 'hover', 'move', 'circle', 'waypoint', 'pattern', 'back', 'hover2', 'landing', 'ground']
 
     def __init__(self, args):
         self.H, self.R, self.P, self.laps = args.height, args.radius, args.period, args.laps
@@ -420,10 +456,33 @@ class MissionProfile:
         # sit only briefly: on the floor the policy rocks and slides the drone
         self.t_idle, self.t_hover1, self.t_move, self.t_back, self.t_hover2 = 0.3, 2.0, 2.0, 2.0, 1.0
         self.t_ground, self.below = 1.5, LANDING['below']
+        self.waypoints = parse_waypoints(args.waypoints) if args.waypoints else []
+        self.dwell = args.dwell
+        self.pattern = None
+        if args.pattern:
+            self.pattern = TrackPattern(args.pattern, speed=args.pattern_speed, size=args.pattern_size,
+                                        heading_deg=args.pattern_heading, mirror=args.pattern_mirror,
+                                        seed=args.pattern_seed)
+            laps = args.pattern_laps if args.pattern_laps else (2.0 if args.pattern in ('sine', 'isine') else 1.0)
+            self.t_pattern = laps * self.pattern.lap_time()
+            x0, x1, y0, y1 = self.pattern.extent(self.t_pattern)
+            self.box = (x1 - x0, y1 - y0)
+            self.start = (-(x0 + x1) / 2, -(y0 + y1) / 2)  # pattern centred on the take-off point
+            (ex, ey, _), _ = self.pattern.at(self.t_pattern)
+            self.end = (self.start[0] + ex, self.start[1] + ey)
+            self.t_back_p = max(2.0, math.hypot(*self.end) / 0.25)
+
+    def middle(self):
+        """Duration of the part between the first hover and the second."""
+        if self.waypoints:
+            return (len(self.waypoints) + 1) * self.dwell
+        if self.pattern:
+            return self.t_move + self.t_pattern + self.t_back_p
+        return self.t_move + self.laps * self.P + self.t_back
 
     def duration(self):
-        return (self.t_idle + self.H / self.v_up + self.t_hover1 + self.t_move + self.laps * self.P
-                + self.t_back + self.t_hover2 + (self.H + self.below) / self.v_down + self.t_ground)
+        return (self.t_idle + self.H / self.v_up + self.t_hover1 + self.middle()
+                + self.t_hover2 + (self.H + self.below) / self.v_down + self.t_ground)
 
     def at(self, t):
         """(phase name, target offset (x, y, z), target velocity (x, y, z)) at time t."""
@@ -438,6 +497,43 @@ class MissionProfile:
         if t < self.t_hover1:
             return 'hover', (0.0, 0.0, H), (0.0, 0.0, 0.0)
         t -= self.t_hover1
+        if self.waypoints:
+            if t < self.middle():
+                i = int(t // self.dwell)
+                if i < len(self.waypoints):
+                    x, y, z = self.waypoints[i]
+                    return 'waypoint', (x, y, H + z), (0.0, 0.0, 0.0)
+                return 'back', (0.0, 0.0, H), (0.0, 0.0, 0.0)
+            t -= self.middle()
+            if t < self.t_hover2:
+                return 'hover2', (0.0, 0.0, H), (0.0, 0.0, 0.0)
+            t -= self.t_hover2
+            t_down = (H + self.below) / self.v_down
+            if t < t_down:
+                return 'landing', (0.0, 0.0, H - self.v_down * t), (0.0, 0.0, -self.v_down)
+            return 'ground', (0.0, 0.0, -self.below), (0.0, 0.0, 0.0)
+        if self.pattern:
+            if t < self.middle():
+                sx, sy = self.start
+                if t < self.t_move:
+                    f = t / self.t_move
+                    return 'move', (sx * f, sy * f, H), (sx / self.t_move, sy / self.t_move, 0.0)
+                t -= self.t_move
+                if t < self.t_pattern:
+                    (px, py, _), (vx, vy, _) = self.pattern.at(t)
+                    return 'pattern', (sx + px, sy + py, H), (vx, vy, 0.0)
+                t -= self.t_pattern
+                ex, ey = self.end
+                f = t / self.t_back_p
+                return 'back', (ex * (1 - f), ey * (1 - f), H), (-ex / self.t_back_p, -ey / self.t_back_p, 0.0)
+            t -= self.middle()
+            if t < self.t_hover2:
+                return 'hover2', (0.0, 0.0, H), (0.0, 0.0, 0.0)
+            t -= self.t_hover2
+            t_down = (H + self.below) / self.v_down
+            if t < t_down:
+                return 'landing', (0.0, 0.0, H - self.v_down * t), (0.0, 0.0, -self.v_down)
+            return 'ground', (0.0, 0.0, -self.below), (0.0, 0.0, 0.0)
         if t < self.t_move:
             return 'move', (R * t / self.t_move, 0.0, H), (R / self.t_move, 0.0, 0.0)
         t -= self.t_move
@@ -467,6 +563,9 @@ def configure(cf, args):
     if args.mode in ('takeoff_and_switch', 'land', 'hover_original', 'mission'):
         set_param(cf, 'rlt.wn', MODE_POSITION)
         set_param(cf, 'rlt.target_z', 0)       # target starts at the activation point
+        # the controller clips the position error to +-rlt.pdlp per axis (firmware default 0.5 m);
+        # waypoint training sees jumps up to 1.5 m unclipped, so widen it for --waypoints
+        set_param(cf, 'rlt.pdlp', 2.0 if getattr(args, 'waypoints', '') else 0.5)
         set_param(cf, 'rlt.motor_warmup', 0)
     elif args.mode == 'hover_learned':
         set_param(cf, 'rlt.wn', MODE_POSITION)
@@ -560,7 +659,7 @@ def wait_armed(tele, timeout=4.0):
            if not ARMING_RPM_RANGE[0] <= r <= ARMING_RPM_RANGE[1]]
     log.error('Not armed: the firmware rejected arming. Idle RPM while armed %s (allowed '
               '%d-%d); outside: %s. Check that motor/propeller (spins freely, prop seated, '
-              'no debris, wires), power-cycle, run motor_check.py.', rpm, *ARMING_RPM_RANGE,
+              'no debris, wires), power-cycle, run checks/motor_check.py.', rpm, *ARMING_RPM_RANGE,
               ', '.join(bad) or 'none')
     return False
 
@@ -584,10 +683,24 @@ def fly_mission(scf, args, pose, tele):
     profile = MissionProfile(args)
     while key_down(VK_RETURN):  # don't start on the Enter that launched us
         time.sleep(0.05)
-    log.info('Mission: climb to %.2f m at %.2f m/s, circle r=%.2f m in %.1f s x%g, land at '
-             '%.2f m/s (%.0f s). No PID: the policy flies from the floor.',
-             profile.H, profile.v_up, profile.R, profile.P, profile.laps, profile.v_down,
-             profile.duration())
+    if profile.waypoints:
+        log.info('Mission: climb to %.2f m at %.2f m/s, waypoints %s (%.1f s each, the policy picks '
+                 'the speed), back to the centre, land at %.2f m/s (%.0f s). No PID: the policy flies '
+                 'from the floor.', profile.H, profile.v_up,
+                 ' -> '.join(f'({x:+.2f}, {y:+.2f}, {z:+.2f})' for x, y, z in profile.waypoints),
+                 profile.dwell, profile.v_down, profile.duration())
+    elif profile.pattern:
+        log.info('Mission: climb to %.2f m at %.2f m/s, pattern %s (speed x%g, size x%g, heading %.0f deg%s, '
+                 '%.1f s) in a %.2f x %.2f m box centred on the take-off point (starts at (%+.2f, %+.2f), '
+                 'ends at (%+.2f, %+.2f)), back to the centre, land at %.2f m/s (%.0f s). No PID: the '
+                 'policy flies from the floor.', profile.H, profile.v_up, args.pattern, args.pattern_speed,
+                 args.pattern_size, args.pattern_heading, ', mirrored' if args.pattern_mirror else '',
+                 profile.t_pattern, *profile.box, *profile.start, *profile.end, profile.v_down, profile.duration())
+    else:
+        log.info('Mission: climb to %.2f m at %.2f m/s, circle r=%.2f m in %.1f s x%g, land at '
+                 '%.2f m/s (%.0f s). No PID: the policy flies from the floor.',
+                 profile.H, profile.v_up, profile.R, profile.P, profile.laps, profile.v_down,
+                 profile.duration())
     sw = FlySwitch(args.hold)
     log.info('READY. %s; a stop in the air = automatic landing at %.2f m/s; Ctrl+C = cut '
              'the motors now. Q quits once landed.', sw.how(), args.abort_descent_rate)
@@ -600,6 +713,8 @@ def fly_mission(scf, args, pose, tele):
     last_cmd = None      # last commanded target offset (m)
     rows_seen = [-1, time.time()]  # telemetry sample count and when it last grew
     blind = False                  # telemetry lost: the automatic landing runs on the clock
+    log_restart_at = None          # when the log blocks were last restarted after a stall
+    log_restarts = 0
     low_vbat_since = None
     # Outer integrator (--ki): the policy has no integral action and holds a
     # steady offset (~10 cm in simulation), so shift the commanded target to
@@ -628,9 +743,31 @@ def fly_mission(scf, args, pose, tele):
         # downlink dropped). Do NOT stop sending: if our packets still get through,
         # stopping would cut the motors in the air (2026-11-04 1 m flight). Land
         # instead, timed by the clock since there is no height any more.
+        # Before that, try once per stall to restart the log blocks: on 2026-11-25 the log
+        # stream stopped mid-flight in 3 of 6 waypoint flights while the radio link (console
+        # messages) stayed up. The drone flies without telemetry (policy and estimate run on
+        # board), so a short gap is harmless; land only if the restart brings nothing back.
         if len(tele.rows) != rows_seen[0]:
+            if log_restart_at is not None:
+                log.warning('Telemetry back %.2f s after the log restart (gap %.2f s); the mission '
+                            'continues.', now - log_restart_at, now - rows_seen[1])
+                log_restart_at = None
             rows_seen[0], rows_seen[1] = len(tele.rows), now
-        elif now - rows_seen[1] > 0.5 and not blind:
+        elif (now - rows_seen[1] > 0.3 and log_restart_at is None and not blind
+              and log_restarts < 3):
+            log_restart_at = now
+            log_restarts += 1
+            log.warning('No telemetry for %.2f s at %.2f m: restarting the log blocks (%d of 3).',
+                        now - rows_seen[1], height, log_restarts)
+            for conf in list(scf.cf.log.log_blocks):
+                try:
+                    conf.stop()
+                    conf.added = False  # start() re-creates it (cflib accepts "already exists")
+                    conf.start()
+                except Exception as exc:  # noqa: BLE001 - keep the control loop alive
+                    log.warning('log block %s restart failed: %s', conf.name, exc)
+        elif (now - rows_seen[1] > 0.5 and not blind
+              and (log_restart_at is None or now - log_restart_at > 0.5)):
             blind = True
             if last_cmd is None or height < args.cut_height:
                 log.error('No telemetry for %.1f s on the floor: stopping.', now - rows_seen[1])
@@ -708,7 +845,7 @@ def fly_mission(scf, args, pose, tele):
         xs = zs if phase in ('sit', 'takeoff') else 1.0
         applied = (comp[0] * xs, comp[1] * xs, comp[2] * zs)
         err = [tele.latest.get(f'rltte.{a}') for a in 'xyz']  # commanded target - position
-        if args.ki > 0 and phase in ('hover', 'move', 'circle', 'back', 'hover2') and None not in err:
+        if args.ki > 0 and phase in ('hover', 'move', 'circle', 'pattern', 'back', 'hover2') and None not in err:
             for i, k in enumerate((args.ki, args.ki, args.ki_z)):
                 e = err[i] - applied[i]  # reference - position
                 comp[i] = min(0.3, max(-0.3, comp[i] + k * e * dt))
@@ -802,6 +939,9 @@ def main(args):
     if args.key_test:
         key_test(args.key_test, args.hold)
         return
+    if args.pattern and (args.mode != 'mission' or args.waypoints):
+        log.error('--pattern needs --mode mission and no --waypoints.')
+        return
     cflib.crtp.init_drivers()
     log.info('Connecting to %s ...', URI)
     with SyncCrazyflie(URI, cf=Crazyflie(rw_cache='./cache')) as scf:
@@ -813,7 +953,7 @@ def main(args):
         cf = scf.cf
         tele = Telemetry()
         tele.flow = FlowSwitch(cf, args.flow_off_below)
-        confs = start_telemetry(scf, tele)
+        confs = start_telemetry(scf, tele, slow=args.slow_telemetry)
         watch_console(cf)
 
         # Emergency-stop watchdog: the firmware cuts the motors if these
@@ -859,6 +999,26 @@ if __name__ == '__main__':
                         help='mission: s per circle (default 8)')
     parser.add_argument('--laps', type=float, default=1.0,
                         help='mission: number of circles (default 1)')
+    parser.add_argument('--waypoints', default='',
+                        help='mission: fly to these points instead of the circle, "x,y[,z];x,y[,z];..." '
+                             '(m from the take-off point, z relative to --height); only for policies '
+                             'trained with waypoint episodes')
+    parser.add_argument('--dwell', type=float, default=2.5,
+                        help='mission --waypoints: seconds per waypoint (default 2.5)')
+    parser.add_argument('--pattern', default='', choices=['', *PATTERNS],
+                        help='mission: fly this trajectory pattern instead of the circle (track_patterns.py)')
+    parser.add_argument('--pattern-speed', type=float, default=1.0,
+                        help='mission --pattern: speed scale (default 1; the simulation test uses 0.5, 1, 1.5)')
+    parser.add_argument('--pattern-size', type=float, default=1.0,
+                        help='mission --pattern: size scale (default 1)')
+    parser.add_argument('--pattern-laps', type=float, default=0.0,
+                        help='mission --pattern: laps (default 1; sine and isine 2 wavelengths)')
+    parser.add_argument('--pattern-heading', type=float, default=0.0,
+                        help='mission --pattern: rotate the pattern by this many degrees (default 0)')
+    parser.add_argument('--pattern-mirror', action='store_true',
+                        help='mission --pattern: mirror the pattern (turns the other way)')
+    parser.add_argument('--pattern-seed', type=int, default=0,
+                        help='mission --pattern isine: seed of the random phases (default 0)')
     parser.add_argument('--climb-rate', type=float, default=0.25,
                         help='mission: take-off climb speed in m/s (default 0.25)')
     parser.add_argument('--ki', type=float, default=0.0,
@@ -901,6 +1061,10 @@ if __name__ == '__main__':
                         help='s per figure-eight loop (paper: 15 / 5.5 / 3.5)')
     parser.add_argument('--max-yaw-deg', type=float, default=15.0,
                         help='refuse to fly if |yaw| is larger than this')
+    parser.add_argument('--slow-telemetry', action='store_true',
+                        help='log attitude, motors, Lighthouse status and rotor-speed inputs every 40 ms '
+                             'and the gyro every 20 ms (state and policy stay at 20 ms): about 40%% fewer '
+                             'log packets, against mid-flight telemetry drop-outs')
     parser.add_argument('--min-vbat', type=float, default=3.8,
                         help='refuse to fly below this battery voltage')
     parser.add_argument('--flow-off-below', type=float, default=0.0,
