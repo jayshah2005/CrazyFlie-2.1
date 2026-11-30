@@ -9,7 +9,7 @@
 #  - moo4sum_split: split critics with the standard MOO loss (--total 1; couples the networks
 #    through the total-value error).
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_split.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 8
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 8
 # (td3, moo4sum, moo4sum_hs are copied from ablation_headscale_20261123, seeds 70-73)
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25

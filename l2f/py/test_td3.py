@@ -21,7 +21,7 @@ sits 10-30x above the floor on both E and I1 at 500 rounds, falling to ~4x (I1 a
 I1's actor is far more chaotic (the control alone grows ~160x from 500 to 1000 rounds, ~1.2x on
 E), so I1 passes 1e-4 after ~500-1000 rounds without any update difference.
 
-Usage: python l2f/py/test_td3.py --build l2f/learning_to_fly/build_py_E/src [--control]
+Usage: python l2f/py/test_td3.py --build l2f/out/builds/py/E/src [--control]
 """
 import argparse
 import sys

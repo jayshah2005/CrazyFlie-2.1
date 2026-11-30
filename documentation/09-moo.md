@@ -658,7 +658,7 @@ the critic)
 ## Running it
 
 ```bash
-B=l2f/learning_to_fly/build_py_E_nb200/src
+B=l2f/out/builds/py/E_nb200/src
 python3 l2f/py/train.py --build $B --variant E --seed 70 \
   --moo parts --parts 4 --total 1 --split-critic --agg svd_pga \
   --env L2F_OMEGA_CRASH=34.9 --env L2F_CRASH_PENALTY_OVERRIDE=400 ...

@@ -4,13 +4,13 @@ The simulator is the l2f_sim module of a build (same -D flags as l2f/sim/train_m
 built with -DL2F_BUILD_PYTHON=ON); this script sets the same runtime settings as
 train_mission.sh (curriculum ramp, Lighthouse jumps, randomization, per-motor mismatch for
 variants A-E) before creating it. Checkpoints go to
-l2f/learning_to_fly/checkpoints/multirotor_td3/<time>_py_<tag>/actor_<step>.h5, in rl_tools'
+l2f/out/checkpoints/multirotor_td3/<time>_py_<tag>/actor_<step>.h5, in rl_tools'
 format. With --evaluate, the late checkpoints are scored by evaluate_robustness exactly as
 train_mission.sh scores them, in the same table format (l2f/sim/summarize_checkpoints.py reads it).
 --moo parts|tasks trains the multi-objective version (moo.py, TorchJD aggregator --agg); its
 per-objective gradient log goes to logs/train_moo_<tag>_<pid>_<time>.csv.
 
-Usage: python l2f/py/train.py --build l2f/learning_to_fly/build_py_E/src --variant E --seed 0 --evaluate
+Usage: python l2f/py/train.py --build l2f/out/builds/py/E/src --variant E --seed 0 --evaluate
        python l2f/py/train.py ... --moo parts --agg upgrad [--parts 1] [--total 1] [--norm]
        python l2f/py/train.py ... --moo tasks --tasks 9 --agg task_share
        extra runtime options as KEY=VALUE, e.g. --env L2F_LANDING_CUT=1
@@ -29,8 +29,10 @@ import torch
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))  # run_log
+sys.path.insert(0, str(ROOT / 'l2f'))
 sys.path.insert(0, str(HERE))
 import run_log  # noqa: E402
+import paths as l2f_paths  # noqa: E402
 from export import save_actor_h5  # noqa: E402
 from networks import CRITIC_ACTIVATIONS, set_critic_activation  # noqa: E402
 from moo import AGGREGATORS, MooTD3, part_factors  # noqa: E402
@@ -39,7 +41,8 @@ from td3 import TD3, ReplayBuffer, TD3Config  # noqa: E402
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
 BASE_ENV = dict(os.environ)  # evaluation starts from this, without the training settings (as train_mission.sh)
-L2F = ROOT / 'l2f' / 'learning_to_fly'
+L2F = l2f_paths.L2F / 'learning_to_fly'
+CHECKPOINTS = l2f_paths.CHECKPOINTS
 MOTOR_GAIN, MOTOR_OFFSET = 0.05, 500  # per-motor mismatch of variants A-E (train_mission.sh)
 # train_mission.sh's runtime settings for training
 TRAIN_ENV = {'L2F_MISSION_RAMP': '800000', 'L2F_GLITCH_P': '0.003', 'L2F_DR': '1', 'L2F_DR_SCALE': '0.3'}
@@ -150,7 +153,7 @@ def train(args, extra_env):
                  ', '.join(f'{k} {float(raw_weights()[weight_index[k]]):.4g}' for k in cfg.weight_caps))
         weight_curriculum = False
     tag = run_tag(args) + ('' if info.get('weight_curriculum', True) else '_uniform') + ('_ss' if info.get('sensor_sim') else '')
-    run = L2F / 'checkpoints' / 'multirotor_td3' / (STARTED_AT.strftime('%Y_%m_%d_%H_%M_%S') + f'_{tag}_{os.getpid()}')
+    run = CHECKPOINTS / (STARTED_AT.strftime('%Y_%m_%d_%H_%M_%S') + f'_{tag}_{os.getpid()}')
     moo_log = run_log.csv_path(f'moo_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) if args.moo else None
     critic_log = run_log.csv_path(f'moo_critic_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) \
         if args.moo and args.critic_agg else None

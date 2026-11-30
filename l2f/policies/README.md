@@ -7,7 +7,7 @@ header, `src/h5_to_header`), `run.txt` (the training run's recipe line) and `tes
 ## 2026-11-22: sensor path, new baseline (plan Steps 3 and 6)
 
 Common recipe: variant E (measured rotor speeds, no action history), PyTorch training
-(`l2f/py/train.py`, build `build_py_E_nb200_ss`: `-DL2F_SENSOR_SIM`, no survival bonus, crash
+(`l2f/py/train.py`, build `l2f/out/builds/py/E_nb200_ss`: `-DL2F_SENSOR_SIM`, no survival bonus, crash
 penalty 200, action-rate penalty), rotation crash at 34.9 rad/s, the recipe's full random force,
 2M steps, trained on the lab computer at commit 9384031. The actor observed the flown Kalman
 estimator fed by simulated sensors with the **priors** of `config/sensors.yaml` (not yet

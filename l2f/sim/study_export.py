@@ -1,6 +1,6 @@
 """Export an ablation study's results to CSV: the summary table and curves over training steps.
 
-Reads a study output folder (l2f/learning_to_fly/ablation_<study>_<time>, written by ablation.py) and
+Reads a study output folder (l2f/out/runs/ablation_<study>_<time>, written by ablation.py) and
 writes into --out:
   summary.csv   one row per arm x test (medians over seeds and late checkpoints, as ablation.py
                 prints them): circle, uneven, crashed, jitter, crash-free checkpoints; waypoint
@@ -12,7 +12,7 @@ writes into --out:
                                     world clean / randomized / jumps, metric crash / circle / jitter
                   cos_<a>_<b>, weight_<g>, norm_<g>, step_norm
                                     MOO gradient log (logs/train_moo_*.csv), mean per 50k steps
-Usage: python l2f/sim/study_export.py --study-dir l2f/learning_to_fly/ablation_split_agg_20261124 \
+Usage: python l2f/sim/study_export.py --study-dir l2f/out/runs/ablation_split_agg_20261124 \
          --out l2f/docs/results/split_agg
 """
 from __future__ import annotations

@@ -2,7 +2,7 @@
 # of the time-to-target study cost the mission policy on their own (no waypoints, no new
 # reward terms)? Plain TD3, old (truth) observation path, old3's recipe, 2M steps.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_simopts.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 8
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 8
 
 # old3's runtime options (policies/2026-11-22_old3_moosum3_s40_1800k/run.txt; train.py adds
 # its own defaults: mission ramp 800k, glitches 0.3%, randomization scale 0.3)

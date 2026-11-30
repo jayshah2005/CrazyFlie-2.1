@@ -4,7 +4,7 @@
 # TD3; the critic learns one value per group. The point is the gradient log (logs/train_moo_*.csv:
 # per-group norms and pairwise cosines); the tests check it trains like the TD3 arm.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_conflict.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 12
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 12
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
 common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500

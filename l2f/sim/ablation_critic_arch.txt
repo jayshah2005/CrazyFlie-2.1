@@ -7,8 +7,8 @@
 # per-group second layer and output, 19,204 parameters). Baseline to beat: td3 = variant E.
 # td3 and moo4osnmfpga_split are copied from ablation_split_agg_20261124 (same recipe and seeds).
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_critic_arch.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 --jobs 6 \
-#        --out l2f/learning_to_fly/ablation_critic_arch_20261126
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 --jobs 6 \
+#        --out l2f/out/runs/ablation_critic_arch_20261126
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
 common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500

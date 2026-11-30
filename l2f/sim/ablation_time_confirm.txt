@@ -1,7 +1,7 @@
 # Confirmation of ablation_time with seeds 74-77 (8 seeds in all, same output folder; the crash400
 # reference stays at seeds 70-73). Run: python l2f/sim/ablation.py --study l2f/sim/ablation_time_confirm.txt \
-#   --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 12 \
-#   --out l2f/learning_to_fly/ablation_time_20261123
+#   --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 12 \
+#   --out l2f/out/runs/ablation_time_20261123
 
 # Ablation D2: the time cost on waypoint training. Base: crash 400, Huber 0.2, waypoints
 # 0.3-0.5 m (20% of episodes, second leg 0.5-1x the jump) = ablation_waypoint's huber_wp05.
@@ -12,7 +12,7 @@
 # within 5 cm and below 0.2 m/s: it mainly pays for closing the last 10 cm (the trained policies
 # settle 9-11 cm off after a jump).
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_time.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 12
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 12
 # (crash400 and huber_wp05 are bit-identical to ablation_waypoint's arms, seeds 70-73)
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25

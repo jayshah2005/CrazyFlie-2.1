@@ -8,7 +8,7 @@
 4. FAST_TANH's backward pass is rl_tools' 1 - y^2, and the optimizer's weight decay is
    rl_tools' p * wd / 2 per update on weights only.
 
-Usage: python l2f/py/test_networks.py --build l2f/learning_to_fly/build_py_E/src --checkpoint <actor.h5>
+Usage: python l2f/py/test_networks.py --build l2f/out/builds/py/E/src --checkpoint <actor.h5>
 """
 import argparse
 import re

@@ -3,8 +3,8 @@
 # ablation_generalize_20261129, same recipe and seeds.
 # Follow-up: 16-wide FAST_TANH arm (separates width from activation) and seeds 74-77 for all arms.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_osnmf_tanh.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 8 \
-#        --out l2f/learning_to_fly/ablation_osnmf_tanh_20261130
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 8 \
+#        --out l2f/out/runs/ablation_osnmf_tanh_20261130
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
 common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500

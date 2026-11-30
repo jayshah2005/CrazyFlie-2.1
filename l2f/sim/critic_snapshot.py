@@ -208,7 +208,7 @@ def main():
     a = ap.parse_args(argv[:split])
     train_args = argv[split + 1:]
     if '--build' not in train_args:
-        train_args += ['--build', str(ROOT / 'l2f/learning_to_fly/build_py_E_nb200/src')]
+        train_args += ['--build', str(ROOT / 'l2f/out/builds/py/E_nb200/src')]
     if '--steps' not in train_args:
         train_args += ['--steps', str(max(a.at) + 101)]
     import moo

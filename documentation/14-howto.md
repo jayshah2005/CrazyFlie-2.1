@@ -33,9 +33,9 @@ source l2f/sim/platform.sh
 R="-DL2F_BRUSHLESS -DL2F_REAL_NOISE -DL2F_ANG_ACC_WEIGHT=2e-4 -DL2F_LANDING_SPEED_WEIGHT=5 -DL2F_POS_INTEGRAL
    -DL2F_MISSION -DL2F_STEP_LIMIT=2000001 -DL2F_REPLAY_CAP=700000 -DL2F_RPM_OBS -DL2F_HISTORY=0
    -DL2F_CRASH_PENALTY=200 -DL2F_SURVIVAL_BONUS=0 -DL2F_ACTION_RATE_WEIGHT=1"
-cmake -S l2f/learning_to_fly -B l2f/learning_to_fly/build_py_E_nb200 -DCMAKE_BUILD_TYPE=Release \
+cmake -S l2f/learning_to_fly -B l2f/out/builds/py/E_nb200 -DCMAKE_BUILD_TYPE=Release \
   "${CMAKE_PLATFORM[@]}" -DL2F_BUILD_PYTHON=ON -DPython_EXECUTABLE=$(which python3) -DCMAKE_CXX_FLAGS="$R"
-cmake --build l2f/learning_to_fly/build_py_E_nb200 -j --target l2f_sim evaluate_robustness h5_to_header
+cmake --build l2f/out/builds/py/E_nb200 -j --target l2f_sim evaluate_robustness h5_to_header
 ```
 
 Add `-DL2F_SENSOR_SIM` (and a separate build folder) for the sensor path. Checks:
@@ -46,7 +46,7 @@ Add `-DL2F_SENSOR_SIM` (and a separate build folder) for the sensor path. Checks
 The current recipe (the `common` lines of `l2f/sim/ablation_split_agg.txt`):
 
 ```bash
-B=l2f/learning_to_fly/build_py_E_nb200/src
+B=l2f/out/builds/py/E_nb200/src
 ENV="--env L2F_OMEGA_CRASH=34.9 --env L2F_GYRO_CLIP=34.9 --env L2F_DELAY_MAX_MS=20 --env L2F_DR_MOTOR_TAU=0.25
      --env L2F_MOTOR_GAIN_ALL=0.1 --env L2F_MOTOR_IDLE_RPM=2500
      --env L2F_DRAG_MAX=0.03 --env L2F_MOTOR_TAU_MIN=0.045 --env L2F_MOTOR_TAU_MAX=0.09 --env L2F_GAIN_WALK=0.03
@@ -57,7 +57,7 @@ python3 l2f/py/train.py --build $B --variant E --seed 70 $ENV \
   --moo parts --parts 4 --total 1 --split-critic --agg svd_pga                                   # MOO
 ```
 
-Checkpoints go to `l2f/learning_to_fly/checkpoints/multirotor_td3/<time>_py_E_..._<pid>/`, the MOO
+Checkpoints go to `l2f/out/checkpoints/multirotor_td3/<time>_py_E_..._<pid>/`, the MOO
 gradient log to `logs/train_moo_*.csv`. One run uses one core. Studies 1-10 ran 8-12 at a time on a
 MacBook Pro; on the 8 GB Mac keep to about 4, and use the lab computer for large studies.
 
@@ -77,12 +77,12 @@ A study file lists `common` options, `arm`s (each one change), `test` conditions
 ```bash
 python3 l2f/sim/ablation.py --study l2f/sim/ablation_split_agg.txt --build $B \
   --seeds 70 71 72 73 74 75 76 77 --jobs 10
-python3 l2f/sim/study_stats.py --study-dir l2f/learning_to_fly/ablation_split_agg_<time> \
+python3 l2f/sim/study_stats.py --study-dir l2f/out/runs/ablation_split_agg_<time> \
   --baseline td3 --out l2f/docs/results/split_agg/stats.csv
-python3 l2f/sim/study_export.py --study-dir l2f/learning_to_fly/ablation_split_agg_<time> --out l2f/docs/results/split_agg
+python3 l2f/sim/study_export.py --study-dir l2f/out/runs/ablation_split_agg_<time> --out l2f/docs/results/split_agg
 ```
 
-Interrupted studies continue where they stopped. Outputs (`l2f/learning_to_fly/ablation_*`) and
+Interrupted studies continue where they stopped. Outputs (`l2f/out/runs/ablation_*`) and
 checkpoints are git-ignored and stay on the machine that ran them.
 
 ## Check a reward before training
@@ -155,7 +155,7 @@ Sensor-level values go into `config/sensors.yaml` with their measured ranges
 
 `ssh lab` (Tailscale; it may ask to re-authenticate in a browser). Linux, 14 cores, no sudo.
 Long studies run in `tmux`; keep the Mac for flights. Lab outputs of the first waypoint study are
-in `~/crazyflie/l2f/learning_to_fly/compare_*` and scripts in `~/l2f-runs/`.
+in `~/crazyflie/l2f/out/runs/compare_*` and scripts in `~/l2f-runs/`.
 
 ## Maintain these docs
 

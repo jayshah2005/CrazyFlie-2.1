@@ -629,7 +629,7 @@ the picture is the same (SVD-PGA 1.2% crashes against td3 1.3%, circle 4.8 again
 Question: can a shared critic (one 64-64 trunk, 4 group heads) be repaired, so that separate
 networks are not needed? Over 40 arms, 2 seeds each unless noted, OS-NMF-PGA or SVD-PGA in the actor,
 the same recipe as section 13; studies `l2f/sim/ablation_shared_cagg.txt` and
-`l2f/sim/ablation_critic_arch.txt`, outputs in `l2f/learning_to_fly/ablation_shared_cagg_20261125`
+`l2f/sim/ablation_critic_arch.txt`, outputs in `l2f/out/runs/ablation_shared_cagg_20261125`
 and `ablation_critic_arch_20261126`. References (simopts, 6 ms): variant E 5.2 cm circle, 0.6%
 crashes; split critic 4.5 cm, 2.4%; plain shared critic 9.1 cm, 4.5%.
 
@@ -783,22 +783,22 @@ source l2f/sim/platform.sh
 R="-DL2F_BRUSHLESS -DL2F_REAL_NOISE -DL2F_ANG_ACC_WEIGHT=2e-4 -DL2F_LANDING_SPEED_WEIGHT=5 -DL2F_POS_INTEGRAL
    -DL2F_MISSION -DL2F_STEP_LIMIT=2000001 -DL2F_REPLAY_CAP=700000 -DL2F_RPM_OBS -DL2F_HISTORY=0
    -DL2F_CRASH_PENALTY=200 -DL2F_SURVIVAL_BONUS=0 -DL2F_ACTION_RATE_WEIGHT=1"
-cmake -S l2f/learning_to_fly -B l2f/learning_to_fly/build_py_E_nb200 -DCMAKE_BUILD_TYPE=Release \
+cmake -S l2f/learning_to_fly -B l2f/out/builds/py/E_nb200 -DCMAKE_BUILD_TYPE=Release \
   "${CMAKE_PLATFORM[@]}" -DL2F_BUILD_PYTHON=ON -DPython_EXECUTABLE=$(which python3) -DCMAKE_CXX_FLAGS="$R"
-cmake --build l2f/learning_to_fly/build_py_E_nb200 -j --target l2f_sim evaluate_robustness h5_to_header
+cmake --build l2f/out/builds/py/E_nb200 -j --target l2f_sim evaluate_robustness h5_to_header
 ```
 
 Run a study (trains every arm, tests every run, prints medians and per-seed results):
 
 ```
 python l2f/sim/ablation.py --study l2f/sim/ablation_<name>.txt \
-  --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 8
+  --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 8
 ```
 
 Check a reward before training:
 
 ```
-python l2f/py/reward_check.py --build l2f/learning_to_fly/build_py_E_nb200/src --actor <actor.h5> \
+python l2f/py/reward_check.py --build l2f/out/builds/py/E_nb200/src --actor <actor.h5> \
   --env L2F_OMEGA_CRASH=34.9 ... [--candidate crash=400 ...]
 ```
 
@@ -816,7 +816,7 @@ python l2f/py/reward_check.py --build l2f/learning_to_fly/build_py_E_nb200/src -
 | `l2f/sim/ablation_split.txt` | separate critics per group (`--split-critic`), `--total 0` and `1` |
 | `l2f/sim/ablation_split_agg.txt`, `ablation_split_agg_confirm.txt` | 5 aggregators and sum on separate critics, 8 seeds each (run `ablation_split_agg.txt` with `--seeds 70 ... 77`) |
 
-Raw outputs (`l2f/learning_to_fly/ablation_*`) and checkpoints are not in git; they are on the Mac
+Raw outputs (`l2f/out/runs/ablation_*`) and checkpoints are not in git; they are on the Mac
 that ran them. Gradient logs: `logs/train_moo_*.csv` (per-group norms, pairwise cosines, aggregator
 weights every 50 actor updates).
 

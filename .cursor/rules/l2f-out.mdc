@@ -1,0 +1,21 @@
+---
+description: Keep l2f generated artifacts under l2f/out/
+alwaysApply: true
+---
+
+# l2f/out
+
+Generated cmake builds, checkpoints, and study runs go under `l2f/out/`, not under
+`l2f/learning_to_fly/`.
+
+Read and follow `.agents/skills/l2f-out/SKILL.md` (also `.cursor/skills/l2f-out` and
+`.claude/skills/l2f-out`).
+
+## Layout
+
+- `l2f/out/builds/py/<name>/` — Python simulator builds (`l2f_sim`)
+- `l2f/out/builds/mission/<name>/` — C++ trainer builds
+- `l2f/out/checkpoints/multirotor_td3/` — training checkpoints
+- `l2f/out/runs/` — `ablation_*`, `compare_*`
+
+Use [`l2f/paths.py`](l2f/paths.py). Do not recreate `learning_to_fly/build_*`.

@@ -16,7 +16,9 @@ landing. It is trained in simulation and runs on the drone at 100 Hz.
 
 | Path | What |
 | --- | --- |
-| `learning_to_fly/` | The simulator and the C++ trainer: upstream learning-to-fly with our changes ([its README](learning_to_fly/README.md)) |
+| `learning_to_fly/` | The simulator and the C++ trainer sources: upstream learning-to-fly with our changes ([its README](learning_to_fly/README.md)) |
+| `out/` | Local artifacts only (gitignored): `builds/py/`, `builds/mission/`, `checkpoints/`, `runs/` |
+| `paths.py` | Shared Python paths into `out/` |
 | `py/` | PyTorch training on the same simulator (TD3, multi-objective TD3 with TorchJD), the simulator's Python module, checks |
 | `sim/` | Training and comparison scripts: `train_mission.sh` (C++), `compare.sh`, `cross_eval.sh`, `summarize_checkpoints.py`, option sets |
 | `estimator/` | The drone's Kalman filter, compiled from the firmware as a library for the sensor path |
@@ -83,17 +85,17 @@ R="-DL2F_BRUSHLESS -DL2F_REAL_NOISE -DL2F_ANG_ACC_WEIGHT=2e-4 -DL2F_LANDING_SPEE
    -DL2F_MISSION -DL2F_STEP_LIMIT=2000001 -DL2F_REPLAY_CAP=700000 -DL2F_RPM_OBS -DL2F_HISTORY=0
    -DL2F_CRASH_PENALTY=200 -DL2F_SURVIVAL_BONUS=0 -DL2F_ACTION_RATE_WEIGHT=1 -DL2F_SENSOR_SIM"
 source l2f/sim/platform.sh
-cmake -S l2f/learning_to_fly -B l2f/learning_to_fly/build_py_E_nb200_ss -DCMAKE_BUILD_TYPE=Release \
+cmake -S l2f/learning_to_fly -B l2f/out/builds/py/E_nb200_ss -DCMAKE_BUILD_TYPE=Release \
   "${CMAKE_PLATFORM[@]}" -DL2F_BUILD_PYTHON=ON -DPython_EXECUTABLE=$(which python3) -DCMAKE_CXX_FLAGS="$R"
-cmake --build l2f/learning_to_fly/build_py_E_nb200_ss -j --target l2f_sim evaluate_robustness h5_to_header
-B=l2f/learning_to_fly/build_py_E_nb200_ss/src
+cmake --build l2f/out/builds/py/E_nb200_ss -j --target l2f_sim evaluate_robustness h5_to_header
+B=l2f/out/builds/py/E_nb200_ss/src
 python3 l2f/py/train.py --build $B --variant E --seed 0 --evaluate \
   --env L2F_OMEGA_CRASH=34.9 --env L2F_DELAY_MAX_MS=20                      # plain TD3
 python3 l2f/py/train.py ... --moo parts --parts 3 --agg dualproj --total 1   # MOO (or --agg sum)
 ```
 
 `--env KEY=VALUE` sets a runtime option for training and for the test after it. Runs go to
-`learning_to_fly/checkpoints/multirotor_td3/<time>_py_E_..._<pid>/`; `--evaluate` prints the
+`l2f/out/checkpoints/multirotor_td3/<time>_py_E_..._<pid>/`; `--evaluate` prints the
 mission-test table of the late checkpoints.
 
 **C++.** `sim/train_mission.sh` builds and trains with options as environment variables, then

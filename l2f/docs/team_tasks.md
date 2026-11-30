@@ -27,7 +27,7 @@ Background reading, in this order:
    (`git clone -b feat/pga-aggregators https://github.com/rkhosrowshahi/torchjd ../torchjd` then
    `pip install -e "../torchjd[quadprog_projector]"`), and `pip install cvxpy clarabel` for CAGrad.
 2. **Build** the simulator exactly as in `documentation/14-howto.md` into
-   `l2f/learning_to_fly/build_py_E_nb200` (targets `l2f_sim evaluate_robustness h5_to_header`). All MOO
+   `l2f/out/builds/py/E_nb200` (targets `l2f_sim evaluate_robustness h5_to_header`). All MOO
    studies use this build (the "old path", no `-DL2F_SENSOR_SIM`).
 3. **Branch.** Pull the latest `feat/moo` and work on your own branch, named by the git skill
    (`.agents/skills/git/SKILL.md`), for example `feat/moo-shared-tanh`.
@@ -110,8 +110,8 @@ other study files.
 
 ```
 python l2f/sim/ablation.py --study l2f/sim/ablation_shared_tanh.txt \
-    --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 --jobs 4 \
-    --out l2f/learning_to_fly/ablation_shared_tanh_<date>
+    --build l2f/out/builds/py/E_nb200/src --seeds 70 71 --jobs 4 \
+    --out l2f/out/runs/ablation_shared_tanh_<date>
 ```
 
 A run takes about 15–25 minutes at 8 in parallel on an M-series Mac; set `--jobs` to what your machine
