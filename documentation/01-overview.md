@@ -1,4 +1,4 @@
-<!-- group: Start | reviewed: 2026-11-26 -->
+<!-- group: Start | reviewed: 2026-11-29 -->
 # Overview
 
 The project replaces the drone's flight controller with a neural network. Normally a Crazyflie
@@ -18,13 +18,16 @@ hand-tuning every reward weight.
 ## The approach in one picture
 
 ```mermaid
-flowchart LR
-    A["System identification<br/>(stock-PID flights)"] --> B["Simulator of this drone<br/>(C++, 100 Hz)"]
-    B --> C["TD3 training<br/>(PyTorch, 2M steps)"]
-    C --> D["Checkpoint tests<br/>(simulated missions)"]
-    D --> E["Firmware build<br/>(network compiled in)"]
-    E --> F["Real flight<br/>(rl_trigger.py)"]
-    F -- "logs, surveys" --> B
+flowchart TB
+    subgraph R1[" "]
+        direction LR
+        A["System identification<br/>(stock-PID flights)"] --> B["Simulator of this drone<br/>(C++, 100 Hz)"] --> C["TD3 training<br/>(PyTorch, 2M steps)"]
+    end
+    subgraph R2[" "]
+        direction LR
+        D["Checkpoint tests<br/>(simulated missions)"] --> E["Firmware build<br/>(network compiled in)"] --> F["Real flight<br/>(rl_trigger.py); logs and surveys<br/>improve the simulator"]
+    end
+    R1 --> R2
 ```
 
 1. **Measure the drone** (mass, motor lag, thrust per rotor speed, sensor noise) and put the
@@ -40,14 +43,17 @@ flowchart LR
 
 ## The drone
 
+How to read it: one row per part of the drone; "Value" is the measured or official figure, "Why it
+matters" what it changes for the learned controller.
+
 | Item | Value | Why it matters |
 | --- | --- | --- |
-| Platform | Crazyflie 2.1 Brushless (`cf21bl`), firmware 2026.08 | Brushless motors with ESCs; images built for the older `cf2` do not boot |
-| Mass | 41.3 g with battery, Lighthouse deck and Flow deck | Heavier than the paper's Crazyflie 2.1; hover needs 15,470 rpm of 24,000 |
+| Platform | Crazyflie 2.1 Brushless (`cf21bl`), firmware 2026.08 | Brushless motors with ESCs (electronic speed controllers); images built for the older `cf2` do not boot |
+| Mass | 41.3 g with battery, Lighthouse deck and Flow deck | Heavier than the paper's Crazyflie 2.1; hovering needs 15,469 of the motors' 24,000 rpm |
 | Positioning | Lighthouse deck and two Lighthouse V2 base stations; Flow deck (optical flow and range) | The onboard Kalman filter fuses them; its estimate is what the policy sees |
 | Motor feedback | Bidirectional DShot reports each motor's speed | The policy can **measure** its rotor speeds, which the paper's drone could not ([why it matters](05-policy-io.md#why-measured-rotor-speeds-replaced-the-action-history)) |
 | Link | Crazyradio 2.0 | Flight script sends targets and receives logs |
-| Compute | STM32F405 | One pass of the network takes about 0.7 ms, so it runs at 100 Hz, not 500 Hz |
+| Compute | STM32F405 microcontroller | One pass of the network takes about 0.7 ms, so it runs at 100 Hz, not the paper's 500 Hz |
 
 ## What made it work
 
@@ -71,40 +77,41 @@ Each of these was a problem first; the pages linked explain the cause and the fi
 6. **A reward check before every study.** With every reward a cost, crashing can pay; the check
    finds where in seconds ([Reward](06-reward.md#the-crash-incentive)).
 7. **One critic per objective** for multi-objective training. A shared critic either destabilized
-   the total value or merged the objectives into one; separate critics let the aggregators work
+   the total value or merged the objectives into one, and no fix repaired it; separate critics let
+   the aggregators work, even at half the shared critic's size
    ([Multi-objective TD3](09-moo.md#critic-designs)).
 
 ## Timeline
 
-```mermaid
-timeline
-    title Project timeline, 2026
-    section October
-        9-14 Oct : Scripts on the stock firmware (flips, figure eight) and the shared run_log module
-    section Early November
-        1 Nov : First learned hover. Chatter traced to noise, fixed with measured noise and an angular-acceleration cost
-        4 Nov : First full mission with no PID (policy I1, 4-8 cm tracking)
-        6 Nov : Measured rotor speeds as inputs. Variants C and E flown
-    section Mid November
-        18-21 Nov : Multi-objective critic and gradient aggregators (C++, then TorchJD)
-        21-22 Nov : PyTorch trainer, sensor path with the flown Kalman filter, survey and calibration
-        22 Nov : Sensor-path policies flown (they shook). Old-path reference policies
-    section Late November
-        23 Nov : Waypoint (time-to-target) study collapses. Crash-is-cheaper finding. Reward check
-        23-24 Nov : Studies 1-10 one change at a time. Shared critic found to hide the conflict
-        24-25 Nov : Separate critics per group. Aggregators beat the sum
-        25 Nov : 28 real flights of seven methods
-```
+How to read it: dates are 2026; each row is a milestone, with the page that explains it.
+
+| Date | Milestone | Read |
+| --- | --- | --- |
+| 9-14 Oct | Scripts on the stock firmware (flips, figure eight) and the shared `run_log` module | [How-to](14-howto.md) |
+| 1 Nov | First learned hover; motor chatter traced to too little sensor noise in training, fixed with measured noise and an angular-acceleration cost | [Reward](06-reward.md#every-cost-term) |
+| 4 Nov | First full mission with no PID (policy I1, 4-8 cm tracking error) | [Flights](11-flight.md#2026-11-01-to-11-06-first-flights) |
+| 6 Nov | Measured rotor speeds as inputs; variants C and E flown | [Policy I/O](05-policy-io.md#variants-action-history-or-measured-speeds) |
+| 18-21 Nov | Multi-objective critic and gradient aggregators (C++, then TorchJD) | [MOO](09-moo.md) |
+| 21-22 Nov | PyTorch trainer; sensor path with the flown Kalman filter; sensor survey and calibration | [TD3](07-td3.md#pytorch-against-c), [Sensor path](08-sensor-path.md) |
+| 22 Nov | Sensor-path policies flown (they shook); old-path reference policies | [Sensor path](08-sensor-path.md#findings) |
+| 23 Nov | Waypoint (time-to-target) study collapses; crashing found to pay; the reward check | [Waypoints](10-waypoints.md) |
+| 23-24 Nov | Reward studies 1-10, one change at a time; the shared critic found to hide the conflict | [Experiments](12-experiments.md#2026-11-23-to-25-one-change-at-a-time-mac-8-seeds) |
+| 24-25 Nov | One critic network per reward group; aggregators beat the plain sum | [MOO](09-moo.md#on-split-critics-the-aggregators-beat-the-sum) |
+| 25 Nov | 28 real flights of seven methods | [Flights](11-flight.md#2026-11-25-seven-methods-28-flights) |
+| 25-27 Nov | No fix makes a shared critic work; split critics work at half its size | [MOO](09-moo.md#repairing-a-shared-critic-no-fix-works) |
 
 ## Current status
 
-| Area | State (2026-11-26) | Read |
+How to read it: one row per area, its state on 2026-11-29 in a few words, and where the details
+are. Tracking error is the mean 3D distance between the drone and its moving target.
+
+| Area | State (2026-11-29) | Read |
 | --- | --- | --- |
-| Hover, circle, landing on the real drone | **Works.** Several policies within about 6-8 cm on a 0.6 m circle | [Flights](11-flight.md#flight-history) |
-| Fast circles (0.63 m/s) | Works; errors 12-21 cm; the MOO picks beat TD3 | [Flights](11-flight.md#2026-11-25-seven-methods-28-flights) |
-| Waypoint jumps (0.4-0.7 m) | Works for short jumps; slow settling (several seconds to 5 cm) | [Waypoints](10-waypoints.md) |
+| Hover, circle, landing on the real drone | **Works.** Several policies track a 0.6 m circle within about 6-8 cm | [Flights](11-flight.md#flight-history) |
+| Fast circles (0.63 m/s) | Works; tracking errors 12-21 cm; the multi-objective picks beat TD3 | [Flights](11-flight.md#2026-11-25-seven-methods-28-flights) |
+| Waypoint jumps (0.4-0.7 m) | Works for short jumps; slow settling (several seconds to get within 5 cm) | [Waypoints](10-waypoints.md) |
 | Sensor path (policy sees the simulated Kalman estimate) | Trains as well as the old path; its policies shook in flight; calibration incomplete | [Sensor path](08-sensor-path.md) |
-| Multi-objective training | Split critics: aggregators beat the sum, SVD-PGA matches TD3 in simulation; untuned test not run | [MOO](09-moo.md) |
+| Multi-objective training | Split critics: aggregators beat the sum, SVD-PGA matches TD3 in simulation; a shared critic cannot be repaired; split critics work at half its size; untuned test not run | [MOO](09-moo.md) |
 | Statistics | Only the smoothness gain survives a correction for multiple comparisons | [Issues](13-issues.md#evidence-and-statistics) |
 
 The [Issues](13-issues.md) page lists what is broken, unexplained or untested, and the

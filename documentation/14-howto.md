@@ -1,4 +1,4 @@
-<!-- group: Reference | reviewed: 2026-11-26 -->
+<!-- group: Reference | reviewed: 2026-11-29 -->
 # How-to
 
 Commands for the common tasks, from the repository root. Each script's docstring has its full
@@ -14,6 +14,7 @@ pip install cflib numpy                     # macOS also: brew install libusb
 pip install torch numpy pybind11 h5py scipy quadprog
 git clone -b feat/pga-aggregators https://github.com/rkhosrowshahi/torchjd ../torchjd
 pip install -e "../torchjd[quadprog_projector]"
+pip install cvxpy clarabel                  # only for --agg cagrad / --critic-agg cagrad
 git submodule update --init l2f/learning_to_fly/external/rl_tools l2f/learning_to_fly/controller
 git -C l2f/learning_to_fly/external/rl_tools submodule update --init external/cli11 external/highfive external/json external/tensorboard
 ```
@@ -101,6 +102,24 @@ python3 l2f/sim/critic_snapshot.py --out snap.json --at 200000 1200000 -- \
   --seed 70 --moo parts --parts 4 --total 1 --agg sum --split-critic $ENV   # is the critic collapsed?
 ```
 
+The snapshot reports the group-value correlation, the top share, each group's fit $R^2$, dead units,
+the feature srank and the Monte Carlo returns ([MOO](09-moo.md#measuring-conflict)).
+
+## Run the critic studies
+
+The shared-critic repairs and the width sweep of 2026-11-25 to 27 are study files like the others:
+
+```bash
+python3 l2f/sim/ablation.py --study l2f/sim/ablation_shared_cagg.txt --build $B --seeds 70 71 --jobs 12
+python3 l2f/sim/ablation.py --study l2f/sim/ablation_critic_arch.txt --build $B --seeds 70 71 --jobs 6
+```
+
+The width arms were then run on seeds 70-77 (8 seeds); each study file's header gives its exact
+command and output folder.
+
+One narrow split-critic run: add `--split-critic --critic-hidden 16 --agg osnmf_pga` to the MOO line
+above. The other critic options are listed on [MOO](09-moo.md#running-it).
+
 ## Build firmware and flash
 
 ```bash
@@ -143,7 +162,8 @@ in `~/crazyflie/l2f/learning_to_fly/compare_*` and scripts in `~/l2f-runs/`.
 ```bash
 python3 documentation/tools/build_docs.py          # rebuild assets/bundle.js and check everything
 python3 documentation/tools/build_docs.py --check  # check only (fails if the bundle is stale)
-python3 documentation/tools/check_widgets.py       # after changing widget math (needs node)
+python3 documentation/tools/check_widgets.py       # after changing widget math (needs node; cvxpy,
+                                                   # clarabel and ecos for CAGrad and Nash-MTL)
 python3 -m http.server 8000                        # then open http://localhost:8000/documentation/
 ```
 

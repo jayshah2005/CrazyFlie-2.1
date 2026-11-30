@@ -199,6 +199,7 @@
     decorate(content, page);
     buildToc(content);
     buildPager(content, page);
+    fitMath(content);
     await renderDiagrams(content);
     if (window.DocWidgets) window.DocWidgets.mountAll(content);
   }
@@ -256,6 +257,12 @@
         if (navigator.clipboard) navigator.clipboard.writeText(code.textContent).then(done, () => {});
       });
       pre.appendChild(b);
+    });
+    // table keys: a paragraph starting "How to read it:" explains the table that follows
+    $$('p', root).forEach((p) => {
+      if (!/^How to read it:/.test(p.textContent)) return;
+      p.classList.add('table-key');
+      p.innerHTML = p.innerHTML.replace(/^How to read it:/, '<b>How to read it:</b>');
     });
     // tables: scroll wrapper, sorting, a filter box on long tables
     $$('table', root).forEach((table) => enhanceTable(table));
@@ -376,7 +383,9 @@
       return;
     }
     try {
-      window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default', fontFamily: getComputedStyle(document.body).fontFamily, flowchart: { htmlLabels: true, curve: 'basis' } });
+      window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default', fontFamily: getComputedStyle(document.body).fontFamily, flowchart: { htmlLabels: true, curve: 'basis' },
+        // compact sequence diagrams, so a loop of a dozen messages fits a laptop screen
+        sequence: { messageMargin: 18, boxMargin: 6, noteMargin: 6, actorMargin: 24, width: 120, height: 44, bottomMarginAdj: 0, mirrorActors: false } });
       await window.mermaid.run({ nodes, suppressErrors: true });
     } catch (e) {
       console.error(e);
@@ -384,16 +393,38 @@
     nodes.forEach((d) => {
       const svg = d.querySelector('svg');
       if (!svg) { d.innerHTML = `<p class="diagram-error">This diagram did not render; source:</p><pre>${escapeHtml(d.dataset.src)}</pre>`; return; }
-      // a wide diagram (a timeline) shrunk to the page would have unreadable text: keep at least
-      // 75% of its natural size and let the box scroll sideways instead
       const vb = svg.viewBox && svg.viewBox.baseVal;
-      if (vb && vb.width && vb.width * 0.75 > d.clientWidth - 26) {
-        svg.style.maxWidth = 'none';
-        svg.setAttribute('width', String(Math.round(vb.width * 0.75)));
-        svg.removeAttribute('height');
-      }
+      if (vb && vb.width) { d.dataset.w = vb.width; d.dataset.h = vb.height; }
+    });
+    fitDiagrams(root);
+  }
+  // Every diagram fits the screen: scaled down (never up) to the box's width and to 75% of the
+  // window's height, so nothing scrolls. Diagrams are written to be readable at that size.
+  function fitDiagrams(root = document) {
+    $$('.mermaid', root).forEach((d) => {
+      const svg = d.querySelector('svg');
+      const w = +d.dataset.w, h = +d.dataset.h;
+      if (!svg || !w || !h) return;
+      const avail = d.clientWidth - 26, maxH = Math.max(240, window.innerHeight * 0.75);
+      const k = Math.min(1, avail / w, maxH / h);
+      svg.style.maxWidth = 'none';
+      svg.setAttribute('width', String(Math.floor(w * k)));
+      svg.setAttribute('height', String(Math.floor(h * k)));
     });
   }
+  // Display formulas wider than the page are shrunk (to at most 70%) instead of scrolling.
+  function fitMath(root = document) {
+    $$('.katex-display', root).forEach((el) => {
+      el.style.fontSize = '';
+      const need = el.scrollWidth, have = el.clientWidth;
+      el.style.overflowX = '';
+      if (need > have + 1) el.style.fontSize = `${Math.max(0.7, have / need).toFixed(3)}em`;
+      // a phone may still be too narrow at 70%: scroll rather than cut the formula off
+      if (el.scrollWidth > el.clientWidth + 1) el.style.overflowX = 'auto';
+    });
+  }
+  let fitTimer = null;
+  window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => { fitDiagrams(); fitMath(); }, 120); });
 
   // ---------------------------------------------------------------- search
   // Heading text as the browser shows it (the same rules as tools/build_docs.py plain()), so a

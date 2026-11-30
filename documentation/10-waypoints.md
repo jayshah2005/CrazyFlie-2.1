@@ -1,4 +1,4 @@
-<!-- group: Research | reviewed: 2026-11-26 -->
+<!-- group: Research | reviewed: 2026-11-29 -->
 # Waypoints and time to target
 
 The mission only ever moves the target smoothly (climb, circle at 0.38 m/s, descend). A
@@ -12,11 +12,15 @@ about rewards.
 Episode type 9 (`L2F_P_WAYPOINT`, 20% of episodes when on):
 
 1. Hover at the target for 0.3-1.0 s.
-2. The target **jumps** $d_0 \sim U(\text{min}, \text{max})$ in a mostly horizontal direction
-   (climb slope ±0.25). The far end of the range grows with the curriculum.
-3. 1.5-2.5 s later it moves again, to $s \times$ the jump with $s \sim U(s_{\min}, s_{\max})$, so
-   the second leg is $\lvert 1 - s \rvert\, d_0$ long.
+2. The target **jumps** a distance $d_0 \sim U(\text{min}, \text{max})$, a uniform draw between the
+   options `L2F_WAYPOINT_MIN` and `L2F_WAYPOINT_MAX`, in a mostly horizontal direction (climb slope
+   ±0.25). The far end of the range grows with the curriculum.
+3. 1.5-2.5 s later it moves again, to $s$ times the jump from the start point, with
+   $s \sim U(s_{\min}, s_{\max})$ (`L2F_WAYPOINT_S_MIN/MAX`), so the second leg is
+   $\lvert 1 - s \rvert\, d_0$ long ($s = 0$: back to the start; $s < 0$: past it).
 4. The episode ends at 5 s. The crash limit on position is widened by twice the jump.
+
+How to read it: the waypoint settings of the first study and of the current recipe.
 
 | Setting | First study (2026-11-23) | Current recipe |
 | --- | --- | --- |
@@ -36,6 +40,9 @@ simulator options (drag, motor dead time, motor lag range, gain wander, ESC idle
 aggregators and 3M-step runs, all at once. Record:
 [`time_to_target_study.md`](../l2f/docs/time_to_target_study.md).
 
+How to read it: each training round, the one thing changed from the round before, and what
+happened; "waypoint crashes" is the share of waypoint test episodes that crashed.
+
 | Run | Change | Result |
 | --- | --- | --- |
 | 1 | everything on | **every method and checkpoint crashed 100%**: the power cost had no floor and paid +1.07 per step for cutting the motors |
@@ -53,10 +60,15 @@ limit), about 1-1.5 s after the jump, about 1 m from the target, tilted 80-110°
 
 The policies were not failing; they were doing what the reward asked. With the position weight at
 its final 40 and the Huber cap, a target 1.5 m away costs $0.5 \cdot 40 \cdot (0.04 + 0.4 \cdot 1.3) = 11.2$
-per step. A **perfectly flown** 1 m leg already costs more than the crash penalty of 200
+per step (scale 0.5 × weight 40 × the [Huber cost](06-reward.md#huber-position-cap)
+$c^2 + 2c(d - c)$ with $c = 0.2$ m and $d = 1.5$ m). A **perfectly flown** 1 m leg already costs more than the crash penalty of 200
 (try it in the [crash-incentive calculator](06-reward.md#the-crash-incentive)), and the second leg
 could be up to 3 m. Measured with the trained policies at the final weights, the discounted return
 after a jump was:
+
+How to read it: "Episodes that survived" is how many waypoint test episodes did not crash; "Return
+from the jump" the median discounted return collected from the jump onward (higher is better; a
+crash would give the crash penalty, −200); "Of which position" the position cost's part of it.
 
 | Policy | Episodes that survived | Return from the jump | Of which position | Crash penalty |
 | --- | --- | --- | --- | --- |
@@ -101,7 +113,13 @@ waypoint task that trains ([reward_studies.md, Studies 3-4](../l2f/docs/reward_s
 
 A cost of 1 per step until arrival (weight 0.5, so 0.25 per step after the scale), on top of crash
 400, Huber 0.2 and 0.3-0.5 m waypoints. Medians over 8 seeds; mission 12 ms; waypoint legs of
-3.5 s:
+3.5 s.
+
+How to read it: "Circle" is the mission test's circle tracking error; "Crashed" the share of test
+episodes that crashed; "Crash-free checkpoints" the number of tested checkpoints (out of 72: 8 seeds
+× 9) that never crashed; "Within 5 cm" and "Within 10 cm" the share of waypoint jumps (0.3-0.5 m)
+after which the drone got that close and slower than 0.2 m/s within the 3.5 s leg; "Final error"
+the distance at the end of the leg; the last column the 10 cm share for larger jumps (0.3-0.8 m).
 
 | Arm | Circle | Crashed | Crash-free checkpoints | Within 5 cm | Within 10 cm | Final error | 0.3-0.8 m jumps: 10 cm |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -122,6 +140,10 @@ A cost of 1 per step until arrival (weight 0.5, so 0.25 per step after the scale
 
 It looked like a fixed offset. Diagnostics in the waypoint test (crash 400 and time 0.5 policies,
 seeds 70-73, 2.0M):
+
+How to read it: ranges over the 8 policies (2 recipes × 4 seeds). "Within 5 cm" is the share of jumps
+after which the drone got within 5 cm; "Final error" the distance at the end of the leg; "Along the
+leg" the offset in the direction of the jump at the end (above 0: past the target, so an overshoot).
 
 | Test | Within 5 cm | Final error | Along the leg (> 0: past the target) |
 | --- | --- | --- | --- |

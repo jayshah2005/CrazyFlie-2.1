@@ -1,4 +1,4 @@
-<!-- group: Foundations | reviewed: 2026-11-26 -->
+<!-- group: Foundations | reviewed: 2026-11-29 -->
 # RL foundations used in this project
 
 This page reviews the reinforcement-learning ideas the rest of the documentation builds on, each
@@ -14,8 +14,12 @@ close to what this project runs.
 
 A [Markov decision process](https://en.wikipedia.org/wiki/Markov_decision_process) has states
 $s$, actions $a$, a transition $s_{t+1} \sim p(\cdot \mid s_t, a_t)$, a reward $r_t$ and a
-discount $\gamma$. A policy $\pi$ picks actions; the goal is the policy with the largest expected
-discounted return.
+discount $\gamma$. Here $t = 0, 1, 2, \dots$ counts time steps, $s_t$ and $a_t$ are the state and
+action at step $t$, and $p(\cdot \mid s_t, a_t)$ is the probability distribution of the next state
+given them (the physics, including its randomness). A policy $\pi$ picks actions; the goal is the
+policy with the largest expected discounted return (defined below).
+
+How to read it: each row maps one element of the MDP to what it is in this project.
 
 | MDP element | In this project |
 | --- | --- |
@@ -39,6 +43,8 @@ $$
 G_t = \sum_{k=0}^{\infty} \gamma^{k}\, r_{t+k}
 $$
 
+- $G_t$: the return from step $t$ (dimensionless, like the reward).
+- $k$: how many steps ahead of $t$ a reward comes; the sum runs over every later step.
 - $r_{t+k}$: reward $k$ steps ahead (dimensionless; here a negative cost).
 - $\gamma \in [0, 1)$: discount factor. A reward $k$ steps ahead counts $\gamma^k$ as much.
 
@@ -66,12 +72,17 @@ $$
 Q^{\pi}(s, a) = \mathbb{E}\big[\, G_t \mid s_t = s,\ a_t = a,\ \text{then } \pi \,\big]
 $$
 
-It satisfies the [Bellman equation](https://en.wikipedia.org/wiki/Bellman_equation), which says
-the value now is the reward now plus the discounted value next:
+Here $\mathbb{E}[\cdot]$ is the expected value (the average over the randomness of the physics and
+of later actions), and "then $\pi$" means that every action after $a$ comes from the policy. It
+satisfies the [Bellman equation](https://en.wikipedia.org/wiki/Bellman_equation), which says the
+value now is the reward now plus the discounted value next:
 
 $$
 Q^{\pi}(s, a) = \mathbb{E}_{s'}\big[\, r(s, a) + \gamma\, Q^{\pi}(s', \pi(s')) \,\big]
 $$
+
+Here $s'$ is the next state, $r(s, a)$ the reward of taking $a$ in $s$, $\pi(s')$ the action the
+policy takes there, and $\mathbb{E}_{s'}$ the average over where the physics may lead.
 
 If the episode **terminates** at $s'$ (a crash, a landing), there is no future: the value is just
 the final reward. If it is only **cut off** by the 5 s time limit, the future still exists and
@@ -90,6 +101,9 @@ y = r + \gamma\,(1 - d)\, Q_{\theta'}(s', a'), \qquad
 \mathcal{L}(\theta) = \big(Q_\theta(s, a) - y\big)^2
 $$
 
+- $y$: the target the critic is pulled toward; $\mathcal{L}(\theta)$: the loss, the squared
+  difference between the critic's estimate and the target.
+- $(s, a, r, s')$: one stored transition: state, action, reward, next state.
 - $d = 1$ if $s'$ ended the episode by termination (crash or landing), else 0.
 - $Q_{\theta'}$: a **target network**, a slowly moving copy of the critic. Without it the target
   moves with every update and training chases itself.
@@ -102,7 +116,8 @@ $$
 \theta' \leftarrow 0.995\,\theta' + 0.005\,\theta
 $$
 
-so the target averages roughly the last 200 updates. Transitions come from a **replay buffer**
+after every critic update ($\leftarrow$ means "is replaced by"), so the target averages roughly the
+last $1/0.005 = 200$ updates. Transitions come from a **replay buffer**
 (here up to 700,000 of them), sampled at random in batches of 256, which breaks the correlation
 between consecutive steps and lets every flight be reused many times. Learning from data the
 current policy did not produce is what makes the method **off-policy**.
@@ -117,10 +132,17 @@ $$
 \nabla_\phi J(\phi) \approx \mathbb{E}_{s \sim \text{buffer}}\Big[\, \nabla_a Q_\theta(s, a)\big|_{a = \mu_\phi(s)}\ \nabla_\phi \mu_\phi(s) \,\Big]
 $$
 
+Here $J(\phi)$ is the actor's objective, the average critic value of its own actions over states
+from the buffer; $\nabla_a Q_\theta$ is how the critic's value changes with the action, evaluated
+at the actor's action $a = \mu_\phi(s)$; and $\nabla_\phi \mu_\phi(s)$ is how the action changes
+with the actor's weights $\phi$.
+
 In words: the critic says which way to change the action to raise the value; the actor changes its
 weights to move its action that way. Exploration comes from noise added to the action while
-collecting data: $a = \operatorname{clip}(\mu_\phi(s) + \mathcal{N}(0, \sigma^2), -1, 1)$, with
-$\sigma = 0.1$ shrinking later in training. This is **DDPG**
+collecting data: $a = \operatorname{clip}(\mu_\phi(s) + \mathcal{N}(0, \sigma^2), -1, 1)$, where
+$\mathcal{N}(0, \sigma^2)$ is Gaussian noise with mean 0 and standard deviation $\sigma$ (one draw
+per motor) and $\operatorname{clip}(x, -1, 1)$ limits each value to $[-1, 1]$; $\sigma = 0.1$,
+shrinking later in training. This is **DDPG**
 ([Lillicrap et al. 2015](https://arxiv.org/abs/1509.02971)).
 
 The gradient $\nabla_a Q$ is the only thing the actor learns from. If the critic is wrong about
@@ -133,14 +155,16 @@ TD3 ([Fujimoto et al. 2018](https://arxiv.org/abs/1802.09477); [Spinning Up page
 keeps DDPG and fixes its main failure, **overestimation**:
 
 1. **Clipped double-Q.** Two critics are trained; the target uses the smaller of the two target
-   critics: $y = r + \gamma (1-d)\, \min\big(Q_{\theta'_1}(s', a'), Q_{\theta'_2}(s', a')\big)$.
+   critics: $y = r + \gamma (1-d)\, \min\big(Q_{\theta'_1}(s', a'), Q_{\theta'_2}(s', a')\big)$, where
+   $\theta'_1, \theta'_2$ are the two target critics' weights.
    The actor climbs critic 1, so it settles where critic 1 errs high; critic 2's error there is
    independent, so the minimum cancels most of that bias.
 2. **Delayed policy updates.** The actor (and its target) update every second critic update,
    so the actor follows a critic that has had time to settle.
 3. **Target policy smoothing.** The target action gets clipped noise,
    $a' = \operatorname{clip}\big(\mu_{\phi'}(s') + \operatorname{clip}(\mathcal{N}(0, 0.2^2), \pm 0.5), -1, 1\big)$,
-   so the target is an average over nearby actions and narrow spikes of the critic are smoothed.
+   with $\mu_{\phi'}$ the target actor, so the target is an average over nearby actions and narrow
+   spikes of the critic are smoothed.
 
 <div data-widget="overestimation">
 
@@ -158,8 +182,8 @@ Only the actor runs on the drone, so only the actor is limited to what the drone
 critic is used in training only, so it can see the **true, noise-free state and hidden
 quantities**: the random external force and the true rotor speeds
 ([Pinto et al. 2017](https://arxiv.org/abs/1710.06542)). A better-informed critic gives better
-gradients. In this project the actor sees 25 noisy (or estimated) inputs and the critic 28 clean
-ones ([Policy I/O](05-policy-io.md#what-the-critic-sees)).
+gradients. In this project the actor sees 25 noisy (or estimated) inputs and the critic 31 clean
+ones plus the 4 actions ([Policy I/O](05-policy-io.md#what-the-critic-sees)).
 
 ## Getting from simulation to the real drone
 
@@ -176,11 +200,13 @@ All three are on the [Simulator](04-simulator.md) page.
 ## Termination and the crash incentive
 
 In this project every per-step reward is a cost (negative), and a crash ends the episode with a
-fixed penalty $-P$. From any state, the policy can compare two futures:
+fixed penalty $-P$ ($P > 0$; 200 or 400 here). From any state, the policy can compare two futures:
 
 $$
 \text{fly on: } G_t = \sum_k \gamma^k r_{t+k} \qquad \text{crash now: } \approx -P
 $$
+
+where $G_t$ is the return of flying on from step $t$, as defined above.
 
 If the costs ahead add up to more than $P$, crashing is the better choice, and TD3, which
 maximizes return, will learn to crash. This happens with large position errors (free-flight starts
@@ -190,12 +216,15 @@ calculator.
 
 ## Reward shaping
 
-Adding a term $F(s, s') = \gamma\, \Phi(s') - \Phi(s)$ for any function $\Phi$ of the state
-("potential-based shaping") does not change which policy is optimal
-([Ng, Harada and Russell 1999](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf)):
-over a whole episode the terms telescope, $\sum_t \gamma^t F_t = \gamma^T \Phi(s_T) - \Phi(s_0)$.
-With $\Phi = -K d$ ($d$ = distance to the target) this becomes the **progress reward**
-$K(d_t - \gamma d_{t+1})$: each metre closed is worth $K$, however long the flight takes. Two
+Adding a term $F(s, s') = \gamma\, \Phi(s') - \Phi(s)$ to the reward, for any function $\Phi$ of
+the state (the "potential"), does not change which policy is optimal ("potential-based shaping",
+[Ng, Harada and Russell 1999](https://people.eecs.berkeley.edu/~pabbeel/cs287-fa09/readings/NgHaradaRussell-shaping-ICML1999.pdf)):
+over a whole episode the terms telescope (each $\Phi$ cancels against the next step's), so
+$\sum_t \gamma^t F_t = \gamma^T \Phi(s_T) - \Phi(s_0)$, where $F_t = F(s_t, s_{t+1})$, $s_0$ is the
+first state and $s_T$ the last. That sum depends only on where the episode starts and ends, not on
+the path. With $\Phi = -K d$ ($d$ = distance to the target in m, $K$ a gain per metre) this becomes
+the **progress reward** $K(d_t - \gamma d_{t+1})$: each metre closed is worth $K$, however long the
+flight takes. Two
 caveats: the theorem needs $\Phi = 0$ at termination handled consistently (a crash would otherwise
 "refund" the remaining distance), and "same optimum" says nothing about how easy the reward is to
 learn. In this project the progress reward passed every check and still failed in training
@@ -204,9 +233,9 @@ learn. In this project the progress reward passed every check and still failed i
 ## Multi-objective RL
 
 A multi-objective problem has a **vector** of rewards $\mathbf{r} = (r_1, \dots, r_K)$, one per
-objective (for example time, precision, efficiency, safety). Ordinary RL needs a scalar, usually
-the weighted sum $r = \mathbf{w}^\top \mathbf{r}$ (linear **scalarization**); the weights $\mathbf{w}$
-decide the trade-off. A policy is [Pareto optimal](https://en.wikipedia.org/wiki/Pareto_efficiency)
+objective, $K$ objectives in all (for example time, precision, efficiency, safety: $K = 4$).
+Ordinary RL needs a scalar, usually the weighted sum $r = \mathbf{w}^\top \mathbf{r} = \sum_k w_k r_k$
+(linear **scalarization**); the weights $\mathbf{w} = (w_1, \dots, w_K) \ge 0$ decide the trade-off. A policy is [Pareto optimal](https://en.wikipedia.org/wiki/Pareto_efficiency)
 if no other policy is better on one objective without being worse on another; different weights
 pick different Pareto-optimal policies (review:
 [multi-objective optimization](https://en.wikipedia.org/wiki/Multi-objective_optimization)).
@@ -217,6 +246,8 @@ objective group, the actor gets one gradient per group, and TorchJD's aggregator
 [Multi-objective TD3](09-moo.md).
 
 ## Where this is in the code
+
+How to read it: each idea of this page and the file that implements it.
 
 | Idea | File |
 | --- | --- |
