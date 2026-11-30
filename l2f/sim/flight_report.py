@@ -30,7 +30,7 @@ import run_log  # noqa: E402
 
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
-PHASES = ['takeoff', 'hover', 'move', 'circle', 'waypoint', 'back', 'hover2', 'landing']
+PHASES = ['takeoff', 'hover', 'move', 'circle', 'waypoint', 'pattern', 'back', 'hover2', 'landing']
 
 
 def rows_of(path: Path) -> list[dict]:
@@ -80,7 +80,7 @@ def report(path: Path, label: str) -> tuple[dict, list[dict]]:
     # Smoothness over the airborne phases (average error misses rocking around the right path,
     # 2026-11-25): tilt and rotation rate RMS, wobble (RMS distance from the 0.5 s moving average
     # of the position), acceleration RMS (second difference over 0.1 s).
-    air = [r for r in active if r['phase'] in ('hover', 'move', 'circle', 'waypoint', 'back', 'hover2')]
+    air = [r for r in active if r['phase'] in ('hover', 'move', 'circle', 'waypoint', 'pattern', 'back', 'hover2')]
     tilt = [math.hypot(r['roll_deg'], r['pitch_deg']) for r in air if r.get('roll_deg') is not None]
     gyro = [math.sqrt(sum(r[k] ** 2 for k in ('gyro_x', 'gyro_y', 'gyro_z'))) for r in air
             if r.get('gyro_x') is not None]

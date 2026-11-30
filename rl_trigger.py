@@ -40,6 +40,10 @@ Modes:
                       policy). Releasing Enter in the air starts an automatic
                       landing (the policy descends at --abort-descent-rate);
                       Ctrl+C is the immediate motor cut. Q only quits on the floor.
+                      --waypoints replaces the circle with target jumps, --pattern
+                      with a trajectory pattern (track_patterns.py: eight, sine,
+                      isine, swave, square, triangle, diamond, circle), the same
+                      shapes as the zero-shot simulation test (l2f/sim/pattern_test.py).
 
 Run `python rl_trigger.py --mode takeoff_and_switch` FIRST.
 """
@@ -62,6 +66,7 @@ from cflib.utils import uri_helper
 from cflib.utils.reset_estimator import reset_estimator
 
 import run_log
+from track_patterns import NAMES as PATTERNS, TrackPattern
 
 URI = uri_helper.uri_from_env(default='radio://0/80/2M/E7E7E7E7EA')
 log = run_log.setup(__file__)
@@ -436,8 +441,14 @@ class MissionProfile:
     With --waypoints, move / circle / back are replaced by jumps of the target: to each
     waypoint in turn (held --dwell s each, the policy chooses how fast to fly there),
     then back to the centre (phases 'waypoint' and 'back'). For policies trained with
-    waypoint episodes (L2F_P_WAYPOINT, 2026-11-23)."""
-    PHASES = ['sit', 'takeoff', 'hover', 'move', 'circle', 'waypoint', 'back', 'hover2', 'landing', 'ground']
+    waypoint episodes (L2F_P_WAYPOINT, 2026-11-23).
+
+    With --pattern, move / circle / back become: move (2 s) from the centre to the pattern's start,
+    chosen so the pattern is centred on the take-off point; the pattern (--pattern-laps laps); back
+    to the centre at <= 0.25 m/s (at least 2 s). The simulation test starts each pattern with the
+    drone already moving with the target; here the drone starts at rest, so the first second of
+    the 'pattern' phase includes catching up."""
+    PHASES = ['sit', 'takeoff', 'hover', 'move', 'circle', 'waypoint', 'pattern', 'back', 'hover2', 'landing', 'ground']
 
     def __init__(self, args):
         self.H, self.R, self.P, self.laps = args.height, args.radius, args.period, args.laps
@@ -447,11 +458,26 @@ class MissionProfile:
         self.t_ground, self.below = 1.5, LANDING['below']
         self.waypoints = parse_waypoints(args.waypoints) if args.waypoints else []
         self.dwell = args.dwell
+        self.pattern = None
+        if args.pattern:
+            self.pattern = TrackPattern(args.pattern, speed=args.pattern_speed, size=args.pattern_size,
+                                        heading_deg=args.pattern_heading, mirror=args.pattern_mirror,
+                                        seed=args.pattern_seed)
+            laps = args.pattern_laps if args.pattern_laps else (2.0 if args.pattern in ('sine', 'isine') else 1.0)
+            self.t_pattern = laps * self.pattern.lap_time()
+            x0, x1, y0, y1 = self.pattern.extent(self.t_pattern)
+            self.box = (x1 - x0, y1 - y0)
+            self.start = (-(x0 + x1) / 2, -(y0 + y1) / 2)  # pattern centred on the take-off point
+            (ex, ey, _), _ = self.pattern.at(self.t_pattern)
+            self.end = (self.start[0] + ex, self.start[1] + ey)
+            self.t_back_p = max(2.0, math.hypot(*self.end) / 0.25)
 
     def middle(self):
         """Duration of the part between the first hover and the second."""
         if self.waypoints:
             return (len(self.waypoints) + 1) * self.dwell
+        if self.pattern:
+            return self.t_move + self.t_pattern + self.t_back_p
         return self.t_move + self.laps * self.P + self.t_back
 
     def duration(self):
@@ -478,6 +504,28 @@ class MissionProfile:
                     x, y, z = self.waypoints[i]
                     return 'waypoint', (x, y, H + z), (0.0, 0.0, 0.0)
                 return 'back', (0.0, 0.0, H), (0.0, 0.0, 0.0)
+            t -= self.middle()
+            if t < self.t_hover2:
+                return 'hover2', (0.0, 0.0, H), (0.0, 0.0, 0.0)
+            t -= self.t_hover2
+            t_down = (H + self.below) / self.v_down
+            if t < t_down:
+                return 'landing', (0.0, 0.0, H - self.v_down * t), (0.0, 0.0, -self.v_down)
+            return 'ground', (0.0, 0.0, -self.below), (0.0, 0.0, 0.0)
+        if self.pattern:
+            if t < self.middle():
+                sx, sy = self.start
+                if t < self.t_move:
+                    f = t / self.t_move
+                    return 'move', (sx * f, sy * f, H), (sx / self.t_move, sy / self.t_move, 0.0)
+                t -= self.t_move
+                if t < self.t_pattern:
+                    (px, py, _), (vx, vy, _) = self.pattern.at(t)
+                    return 'pattern', (sx + px, sy + py, H), (vx, vy, 0.0)
+                t -= self.t_pattern
+                ex, ey = self.end
+                f = t / self.t_back_p
+                return 'back', (ex * (1 - f), ey * (1 - f), H), (-ex / self.t_back_p, -ey / self.t_back_p, 0.0)
             t -= self.middle()
             if t < self.t_hover2:
                 return 'hover2', (0.0, 0.0, H), (0.0, 0.0, 0.0)
@@ -641,6 +689,13 @@ def fly_mission(scf, args, pose, tele):
                  'from the floor.', profile.H, profile.v_up,
                  ' -> '.join(f'({x:+.2f}, {y:+.2f}, {z:+.2f})' for x, y, z in profile.waypoints),
                  profile.dwell, profile.v_down, profile.duration())
+    elif profile.pattern:
+        log.info('Mission: climb to %.2f m at %.2f m/s, pattern %s (speed x%g, size x%g, heading %.0f deg%s, '
+                 '%.1f s) in a %.2f x %.2f m box centred on the take-off point (starts at (%+.2f, %+.2f), '
+                 'ends at (%+.2f, %+.2f)), back to the centre, land at %.2f m/s (%.0f s). No PID: the '
+                 'policy flies from the floor.', profile.H, profile.v_up, args.pattern, args.pattern_speed,
+                 args.pattern_size, args.pattern_heading, ', mirrored' if args.pattern_mirror else '',
+                 profile.t_pattern, *profile.box, *profile.start, *profile.end, profile.v_down, profile.duration())
     else:
         log.info('Mission: climb to %.2f m at %.2f m/s, circle r=%.2f m in %.1f s x%g, land at '
                  '%.2f m/s (%.0f s). No PID: the policy flies from the floor.',
@@ -790,7 +845,7 @@ def fly_mission(scf, args, pose, tele):
         xs = zs if phase in ('sit', 'takeoff') else 1.0
         applied = (comp[0] * xs, comp[1] * xs, comp[2] * zs)
         err = [tele.latest.get(f'rltte.{a}') for a in 'xyz']  # commanded target - position
-        if args.ki > 0 and phase in ('hover', 'move', 'circle', 'back', 'hover2') and None not in err:
+        if args.ki > 0 and phase in ('hover', 'move', 'circle', 'pattern', 'back', 'hover2') and None not in err:
             for i, k in enumerate((args.ki, args.ki, args.ki_z)):
                 e = err[i] - applied[i]  # reference - position
                 comp[i] = min(0.3, max(-0.3, comp[i] + k * e * dt))
@@ -884,6 +939,9 @@ def main(args):
     if args.key_test:
         key_test(args.key_test, args.hold)
         return
+    if args.pattern and (args.mode != 'mission' or args.waypoints):
+        log.error('--pattern needs --mode mission and no --waypoints.')
+        return
     cflib.crtp.init_drivers()
     log.info('Connecting to %s ...', URI)
     with SyncCrazyflie(URI, cf=Crazyflie(rw_cache='./cache')) as scf:
@@ -947,6 +1005,20 @@ if __name__ == '__main__':
                              'trained with waypoint episodes')
     parser.add_argument('--dwell', type=float, default=2.5,
                         help='mission --waypoints: seconds per waypoint (default 2.5)')
+    parser.add_argument('--pattern', default='', choices=['', *PATTERNS],
+                        help='mission: fly this trajectory pattern instead of the circle (track_patterns.py)')
+    parser.add_argument('--pattern-speed', type=float, default=1.0,
+                        help='mission --pattern: speed scale (default 1; the simulation test uses 0.5, 1, 1.5)')
+    parser.add_argument('--pattern-size', type=float, default=1.0,
+                        help='mission --pattern: size scale (default 1)')
+    parser.add_argument('--pattern-laps', type=float, default=0.0,
+                        help='mission --pattern: laps (default 1; sine and isine 2 wavelengths)')
+    parser.add_argument('--pattern-heading', type=float, default=0.0,
+                        help='mission --pattern: rotate the pattern by this many degrees (default 0)')
+    parser.add_argument('--pattern-mirror', action='store_true',
+                        help='mission --pattern: mirror the pattern (turns the other way)')
+    parser.add_argument('--pattern-seed', type=int, default=0,
+                        help='mission --pattern isine: seed of the random phases (default 0)')
     parser.add_argument('--climb-rate', type=float, default=0.25,
                         help='mission: take-off climb speed in m/s (default 0.25)')
     parser.add_argument('--ki', type=float, default=0.0,
