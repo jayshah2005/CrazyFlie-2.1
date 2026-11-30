@@ -126,13 +126,13 @@ above. The other critic options are listed on [MOO](09-moo.md#running-it).
 $B/h5_to_header <actor.h5> actor.h                   # or use a folder in l2f/policies/
 ACTOR=$PWD/l2f/policies/<folder>/actor.h HISTORY=0 RPM_OBS=1 \
   OFFICIAL_ZIP=<firmware-cf21bl-2026.08.zip> bash l2f/firmware/build_firmware.sh
-python3 flash_cold.py ~/l2f_2026/build/firmware-cf21bl-2026.08-l2f.zip   # cold boot only, then power-cycle
+python3 tools/flash_cold.py ~/l2f_2026/build/firmware-cf21bl-2026.08-l2f.zip   # cold boot only, then power-cycle
 ```
 
 ## Fly
 
 ```bash
-python3 lighthouse_check.py && python3 motor_check.py          # before flying
+python3 checks/lighthouse_check.py && python3 checks/motor_check.py   # before flying
 python3 rl_trigger.py --mode takeoff_and_switch                # first flight of a new policy
 python3 rl_trigger.py --mode mission --height 0.75 --radius 0.6 --period 10 --descent-rate 0.25
 python3 rl_trigger.py --mode mission --height 0.75 --waypoints "0.7,0;0.2,0" --dwell 3.5 --descent-rate 0.25 --slow-telemetry
@@ -145,7 +145,7 @@ Enter starts and stops, Ctrl+C cuts the motors, Q quits on the floor; face the d
 ## Survey the sensors
 
 ```bash
-python3 noise_survey.py still        # also: heights, hover, slide, logs (see its header)
+python3 checks/noise_survey.py still        # also: heights, hover, slide, logs (see its header)
 ```
 
 Sensor-level values go into `config/sensors.yaml` with their measured ranges

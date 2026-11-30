@@ -21,7 +21,7 @@
 #   D   no rotor speeds, 4-step action history (37)
 #   E   + measured rotor speeds, no action history (25)
 # A-E train with per-motor mismatch (each motor: gain 1 +- 5%, offset +-500 rpm,
-# from rpm_quality.py), so the measured speeds carry information the action
+# from checks/rpm_quality.py), so the measured speeds carry information the action
 # history does not. The "randomized" evaluation column includes the same
 # mismatch for every variant, I1 too.
 #
@@ -150,7 +150,7 @@ fi
 if [ "${POS_NOISE:-0}" = 1 ]; then
   NOISE_FILE="$HERE/noise_measured.json"
   if [ -f "$NOISE_FILE" ]; then
-    # position std range per axis from the sensor survey (noise_survey.py)
+    # position std range per axis from the sensor survey (checks/noise_survey.py)
     for axis in x y z; do
       read -r lo hi < <(python3 -c "import json, sys; p = json.load(open(sys.argv[1]))['position']['$axis']; print(p['sigma_min'], p['sigma_max'])" "$NOISE_FILE")
       AX=$(echo "$axis" | tr xyz XYZ)

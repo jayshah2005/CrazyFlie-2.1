@@ -14,7 +14,7 @@ flowchart TB
     end
     subgraph Y["Build and flash"]
         direction LR
-        D["build_firmware.sh<br/>ACTOR=... HISTORY=0<br/>RPM_OBS=1"] --> E["cf21bl.bin in the<br/>official 2026.08<br/>release zip"] --> F["flash_cold.py<br/>(cold boot)"]
+        D["build_firmware.sh<br/>ACTOR=... HISTORY=0<br/>RPM_OBS=1"] --> E["cf21bl.bin in the<br/>official 2026.08<br/>release zip"] --> F["tools/flash_cold.py<br/>(cold boot)"]
     end
     X --> Y
 ```
@@ -32,8 +32,8 @@ flowchart TB
   `actor.h5`, `actor.h`, `run.txt` (the recipe), test results.
 
 > [!CAUTION]
-> Flash with a **cold boot only** (`python3 flash_cold.py <zip>`), never a warm boot, then
-> power-cycle. `flip.py` and `tricks.py` need the official firmware again afterwards.
+> Flash with a **cold boot only** (`python3 tools/flash_cold.py <zip>`), never a warm boot, then
+> power-cycle. `demos/flip.py` and `demos/tricks.py` need the official firmware again afterwards.
 
 ## Firmware changes
 
@@ -99,8 +99,8 @@ flowchart TB
   before any blind landing (both added after the 2026-11-25 telemetry drops). A blind landing
   descends straight down from the current target.
 
-Before flying: `lighthouse_check.py` (deck, calibration, geometry, reception), `motor_check.py`
-(idle speeds), `sensor_check.py` (decks and estimator, no flying).
+Before flying: `checks/lighthouse_check.py` (deck, calibration, geometry, reception),
+`checks/motor_check.py` (idle speeds), `checks/sensor_check.py` (decks and estimator, no flying).
 
 ## Measuring a flight
 

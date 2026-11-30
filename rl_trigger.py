@@ -83,7 +83,7 @@ MODE_FIGURE_EIGHT = 4
 
 # m1..m4: motor commands the policy computes (rltm); out1..out4: ratios actually
 # sent to the ESCs (motor.m*); rpm1..rpm4: measured motor RPM (mechanical, see
-# rpm_quality.py; 65535 = invalid read); rin1..rin4: the measured speeds as a
+# checks/rpm_quality.py; 65535 = invalid read); rin1..rin4: the measured speeds as a
 # measured-RPM policy sees them (rltr.r*, -1..1; firmware built with RPM_OBS=1).
 EXTRA = ['stateEstimate.roll', 'stateEstimate.pitch', 'gyro.x', 'gyro.y', 'gyro.z',
          'motor.m1', 'motor.m2', 'motor.m3', 'motor.m4',
@@ -611,7 +611,7 @@ def wait_armed(tele, timeout=4.0):
            if not ARMING_RPM_RANGE[0] <= r <= ARMING_RPM_RANGE[1]]
     log.error('Not armed: the firmware rejected arming. Idle RPM while armed %s (allowed '
               '%d-%d); outside: %s. Check that motor/propeller (spins freely, prop seated, '
-              'no debris, wires), power-cycle, run motor_check.py.', rpm, *ARMING_RPM_RANGE,
+              'no debris, wires), power-cycle, run checks/motor_check.py.', rpm, *ARMING_RPM_RANGE,
               ', '.join(bad) or 'none')
     return False
 

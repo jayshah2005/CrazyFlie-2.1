@@ -24,38 +24,34 @@ positioned by two Lighthouse base stations.
 | `l2f/` | Training code, simulator, firmware build, and results. Start at [`l2f/README.md`](l2f/README.md). |
 | `poster/` | Research poster (LaTeX, `main.tex`) and its figures (`make_figures.py` draws `figures/`). |
 
-### Checks before or after flying
+### Checks and measurement (`checks/`)
 
 | File | What it does |
 | --- | --- |
-| `lighthouse_check.py` | Is the Lighthouse deck seeing both base stations, with calibration and geometry stored? |
-| `motor_check.py` | Spins the motors at idle and flags one that is far below the others. |
-| `rpm_quality.py` | Reads existing logs (no flying) and checks the measured motor RPM: invalid reads, noise, lag. |
-| `noise_survey.py` | Sensor survey for the simulator's sensor models: still, raised on supports, PID hovers, pushed along a track, Lighthouse jumps in flight logs. Writes `l2f/sim/noise_measured.json`; the sensor-level values go into `config/sensors.yaml`. |
+| `checks/lighthouse_check.py` | Is the Lighthouse deck seeing both base stations, with calibration and geometry stored? |
+| `checks/motor_check.py` | Spins the motors at idle and flags one that is far below the others. |
+| `checks/sensor_check.py` | Decks and estimator, no flying: Lighthouse angles, geometry, other sensors. |
+| `checks/rpm_quality.py` | Reads existing logs (no flying) and checks the measured motor RPM: invalid reads, noise, lag. |
+| `checks/noise_survey.py` | Sensor survey for the simulator's sensor models: still, raised on supports, PID hovers, pushed along a track, Lighthouse jumps in flight logs. Writes `l2f/sim/noise_measured.json`; the sensor-level values go into `config/sensors.yaml`. |
+| `checks/sysid_hover.py` | Stock-PID flight with height steps; logs motor commands next to measured RPM. |
+| `checks/sysid_analyze.py` | Fits the motor model (lag, command-to-RPM map, thrust constant) to that log. The simulator uses these numbers. |
 
-### Measuring the drone (system identification)
-
-| File | What it does |
-| --- | --- |
-| `sysid_hover.py` | Stock-PID flight with height steps; logs motor commands next to measured RPM. |
-| `sysid_analyze.py` | Fits the motor model (lag, command-to-RPM map, thrust constant) to that log. The simulator uses these numbers. |
-
-### Demos on the stock firmware
+### Demos on the stock firmware (`demos/`)
 
 | File | What it does |
 | --- | --- |
-| `flip.py` | Backflip with Lighthouse positioning. Run `--no-flip` first. |
-| `tricks.py` | Show: figure 8, then backflip, then side flip, then land. Handles the Flow deck's bad estimate mid-flip. |
-| `two_cf_lighthouse.py` | Two Crazyflies on one Crazyradio with Lighthouse: connect, hover, two linked counter-rotating rings. |
+| `demos/flip.py` | Backflip with Lighthouse positioning. Run `--no-flip` first. |
+| `demos/tricks.py` | Show: figure 8, then backflip, then side flip, then land. Handles the Flow deck's bad estimate mid-flip. |
+| `demos/two_cf_lighthouse.py` | Two Crazyflies on one Crazyradio with Lighthouse: connect, hover, two linked counter-rotating rings. |
 
 ### Tools and shared code
 
 | File | What it does |
 | --- | --- |
 | `run_log.py` | Shared console and CSV logging. **Every script uses it** (see Conventions). |
-| `flash_cold.py` | Flashes a firmware zip with a cold boot, for when cfclient cannot reach the bootloader. Never warm-boot flash this drone. |
-| `config/` | Lighthouse geometry per room (`config/current` links to the active one), `landing.yaml`: the mission landing values shared by `rl_trigger.py` and training, and `sensors.yaml`: the simulator's sensor models (measured with `noise_survey.py`). |
-| `aideck_gap8_wifi_img_streamer_with_ap.bin` | A built AI-deck GAP8 image streamer (Wi-Fi access-point mode), for camera tests with the AI deck. |
+| `tools/flash_cold.py` | Flashes a firmware zip with a cold boot, for when cfclient cannot reach the bootloader. Never warm-boot flash this drone. |
+| `config/` | Lighthouse geometry per room (`config/current` links to the active one), `landing.yaml`: the mission landing values shared by `rl_trigger.py` and training, and `sensors.yaml`: the simulator's sensor models (measured with `checks/noise_survey.py`). |
+| `tools/aideck_gap8_wifi_img_streamer_with_ap.bin` | A built AI-deck GAP8 image streamer (Wi-Fi access-point mode), for camera tests with the AI deck. |
 
 Local-only folders (git-ignored): `logs/` (every flight's CSV), `cache/` (cflib's radio cache),
 and clones of Bitcraze repositories (`crazyflie-firmware/`, `crazyflie-lib-python/`,
@@ -64,15 +60,15 @@ and clones of Bitcraze repositories (`crazyflie-firmware/`, `crazyflie-lib-pytho
 ## How the learned controller fits together
 
 ```
-sysid_hover.py ──> sysid_analyze.py ──> motor model in the simulator
+checks/sysid_hover.py ──> checks/sysid_analyze.py ──> motor model in the simulator
                                                 │
                        l2f/py/train.py (or l2f/sim/train_mission.sh): train in simulation, test checkpoints
                                                 │
                        l2f/firmware/build_firmware.sh: compile the chosen network into firmware
                                                 │
-                       flash_cold.py (or cfclient cold boot): flash the drone
+                       tools/flash_cold.py (or cfclient cold boot): flash the drone
                                                 │
-                       lighthouse_check.py, motor_check.py: pre-flight checks
+                       checks/lighthouse_check.py, checks/motor_check.py: pre-flight checks
                                                 │
                        rl_trigger.py --mode mission: fly, log to logs/
 ```
@@ -111,7 +107,7 @@ The nested submodules and the toolchain are listed in [`l2f/README.md`](l2f/READ
 Run from the repo root (scripts write to `logs/` and `cache/` relative to it):
 
 ```bash
-python flip.py --no-flip
+python demos/flip.py --no-flip
 ```
 
 The radio address defaults to `radio://0/80/2M/E7E7E7E7EA` (drone "EA") in every script; set the `CFLIB_URI`
@@ -121,7 +117,7 @@ the radio.
 ### The learned controller (`rl_trigger.py`)
 
 The policy runs onboard, so the drone must run the learned-controller firmware (flash it with a
-cold boot). `flip.py` and `tricks.py` need the official firmware again afterwards.
+cold boot). `demos/flip.py` and `demos/tricks.py` need the official firmware again afterwards.
 
 - Press **Enter** to start and **Enter** again to stop (`--hold`: fly only while Enter is held).
   A stop lands the drone in mission mode, or cuts the motors in the other modes. **Q** quits (not

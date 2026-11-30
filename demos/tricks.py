@@ -1,9 +1,9 @@
 """
 Crazyflie show: figure 8 -> backflip -> side flip (optional) -> land.  v3
 
-    python tricks.py                # figure 8, backflip, side flip, land
-    python tricks.py --no-side-flip # figure 8, backflip, land
-    python tricks.py --no-flips     # figure 8 only (test this FIRST)
+    python demos/tricks.py                # figure 8, backflip, side flip, land
+    python demos/tricks.py --no-side-flip # figure 8, backflip, land
+    python demos/tricks.py --no-flips     # figure 8 only (test this FIRST)
 
 Or set DO_SIDE_FLIP = False below to turn the side flip off permanently.
 
@@ -43,6 +43,7 @@ import sys
 import threading
 import time
 from datetime import datetime
+from pathlib import Path
 
 import cflib.crtp
 from cflib.crazyflie import Crazyflie
@@ -53,7 +54,9 @@ from cflib.crazyflie.syncCrazyflie import SyncCrazyflie
 from cflib.utils import uri_helper
 from cflib.utils.reset_estimator import reset_estimator
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 
 URI = uri_helper.uri_from_env(default='radio://0/80/2M/E7E7E7E7EA')
 log = run_log.setup(__file__)

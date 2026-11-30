@@ -85,7 +85,7 @@ run side by side. Review: [Kalman filter](https://en.wikipedia.org/wiki/Kalman_f
 
 ## Calibration
 
-`noise_survey.py` measures the sensors in modes `still`, `heights`, `hover`, `slide` and `logs`.
+`checks/noise_survey.py` measures the sensors in modes `still`, `heights`, `hover`, `slide` and `logs`.
 Only **sensor-level** values (gyro and accelerometer noise and correlation, range noise,
 Lighthouse angle noise) go into `sensors.yaml`, with ranges widened about 20%; estimate-level
 values (position noise, Lighthouse jumps) depend on the room and are left out.

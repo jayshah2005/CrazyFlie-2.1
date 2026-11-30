@@ -9,17 +9,21 @@ i.e. a first-order lag (time constant tau) towards a linear steady-state map
 rpm_ss = K * u + b. Also reports the command-to-RPM delay, hover RPM and the
 thrust coefficient implied by the drone mass.
 
-Usage: python sysid_analyze.py [log.csv] [--mass-g 41.3]
+Usage: python checks/sysid_analyze.py [log.csv] [--mass-g 41.3]
 """
 import argparse
 import csv
 import glob
 import math
 import os
+import sys
+from pathlib import Path
 
 import numpy as np
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 
 log = run_log.setup(__file__)
 

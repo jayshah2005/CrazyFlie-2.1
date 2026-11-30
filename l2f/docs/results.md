@@ -5,7 +5,7 @@ What was measured, trained, compared and flown, in the order it was done (moved 
 
 ## Brushless model
 
-From two stock-PID flights (`sysid_hover.py` + `sysid_analyze.py`) and IDSIA
+From two stock-PID flights (`checks/sysid_hover.py` + `checks/sysid_analyze.py`) and IDSIA
 (Busetto et al., arXiv 2512.14450):
 
 - mass 41.3 g; inertia 2.20e-5 / 2.97e-5 kg m² (IDSIA, mass-scaled); arm 35.35 mm
@@ -95,16 +95,16 @@ Lessons:
 - TD3 returns swing late in training: evaluate every 100k checkpoint, never just the last.
 - In-flight Lighthouse drop-outs cause 10-37 cm estimate jumps; one flipped a
   policy trained without jumps. Base stations only 15-24 deg down (ours) make
-  it worse, especially high up. `lighthouse_check.py` checks the deck,
+  it worse, especially high up. `checks/lighthouse_check.py` checks the deck,
   calibration, geometry and reception.
-- If cfclient cannot reach the bootloader, `flash_cold.py <zip>` does the same
+- If cfclient cannot reach the bootloader, `tools/flash_cold.py <zip>` does the same
   cold-boot flash with cflib.
 
 ## Measured motor speeds as input
 
 The brushless-modelling paper gives the network past actions because the drone
 "cannot measure" motor speed. Ours can: bidirectional DShot reports each
-motor's mechanical RPM (`motor.m*_rpm`). `rpm_quality.py` (repo root) checks it
+motor's mechanical RPM (`motor.m*_rpm`). `checks/rpm_quality.py` checks it
 from existing logs: ~0.1% invalid reads (65535, single samples), ~14% of 100 Hz
 samples repeat the previous value, <= ~100 rpm noise, no delay beyond the
 0.06 s motor lag the simulator already models.

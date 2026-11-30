@@ -50,7 +50,7 @@ weight 2, 4, 8) is training.
 ```
 ACTOR=$PWD/l2f/policies/<folder>/actor.h HISTORY=0 RPM_OBS=1 \
   OFFICIAL_ZIP=<firmware-cf21bl-2026.08.zip> bash l2f/firmware/build_firmware.sh
-python3 flash_cold.py ~/l2f_2026/build/firmware-cf21bl-2026.08-l2f.zip
+python3 tools/flash_cold.py ~/l2f_2026/build/firmware-cf21bl-2026.08-l2f.zip
 ```
 
 `HISTORY=0 RPM_OBS=1` must match variant E. The official zip is the 2026.08 release asset

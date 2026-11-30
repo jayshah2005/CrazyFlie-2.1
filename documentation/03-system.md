@@ -68,7 +68,7 @@ flowchart TB
     end
     subgraph S2["To the drone"]
         direction LR
-        H["h5_to_header<br/>actor.h"] --> B["build_firmware.sh<br/>HISTORY=0 RPM_OBS=1"] --> F["flash_cold.py<br/>(cold boot only)"] --> R["rl_trigger.py<br/>--mode mission"] --> Q["flight log, then<br/>flight_report.py"]
+        H["h5_to_header<br/>actor.h"] --> B["build_firmware.sh<br/>HISTORY=0 RPM_OBS=1"] --> F["tools/flash_cold.py<br/>(cold boot only)"] --> R["rl_trigger.py<br/>--mode mission"] --> Q["flight log, then<br/>flight_report.py"]
     end
     S1 --> S2
 ```
@@ -101,12 +101,9 @@ How to read it: each path (from the repository root) and what it holds.
 | Path | What |
 | --- | --- |
 | `rl_trigger.py` | Starts and supervises learned-controller flights: checks, Enter switch, missions, waypoints, safety landing, logs |
-| `lighthouse_check.py`, `motor_check.py`, `sensor_check.py` | Pre-flight checks: Lighthouse reception and geometry, idle motor speeds, decks and estimator without flying |
-| `noise_survey.py` | Sensor survey for the simulator (still, heights, hover, slide, logs modes) |
-| `sysid_hover.py`, `sysid_analyze.py` | Stock-PID flights and the motor-model fit (lag, command-to-speed map, thrust constant) |
-| `rpm_quality.py` | Checks the measured motor speeds in existing logs |
-| `flash_cold.py` | Flashes a firmware zip with a cold boot |
-| `flip.py`, `tricks.py`, `two_cf_lighthouse.py` | Demos on the stock firmware |
+| `checks/` | Diagnostics and measurement: Lighthouse / motor / sensor checks, `rpm_quality.py`, `noise_survey.py`, `sysid_hover.py`, `sysid_analyze.py` |
+| `demos/` | Stock-firmware demos: `flip.py`, `tricks.py`, `two_cf_lighthouse.py` |
+| `tools/flash_cold.py` | Flashes a firmware zip with a cold boot |
 | `run_log.py` | Shared console and CSV logging; every script uses it |
 | `config/` | Lighthouse geometry per room, `sensors.yaml` (sensor models), `landing.yaml` (landing values shared with training) |
 | `l2f/learning_to_fly/` | The simulator, the C++ trainer, `evaluate_robustness`, `h5_to_header` |
@@ -137,5 +134,5 @@ checkpoints.
   checked by training.
 
 > [!CAUTION]
-> Flash this drone with a **cold boot only** (`flash_cold.py`), never a warm boot. Power-cycle it
+> Flash this drone with a **cold boot only** (`tools/flash_cold.py`), never a warm boot. Power-cycle it
 > between learned flights: the emergency-stop watchdog stays latched until reboot.

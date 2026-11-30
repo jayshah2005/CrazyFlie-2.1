@@ -5,23 +5,26 @@ left this Crazyflie 2.1 Brushless dead once). Same as cfclient's "Cold boot
 
 Steps:
   1. Close cfclient (only one program can use the radio).
-  2. Run: python flash_cold.py <firmware.zip>
+  2. Run: python tools/flash_cold.py <firmware.zip>
   3. When asked: drone OFF, then hold the power button until the blue LEDs
      blink (bootloader mode). The script finds it and flashes the zip,
      including deck firmware (e.g. the Lighthouse FPGA) if needed.
   4. Power-cycle the drone afterwards.
 
-Usage: python flash_cold.py <firmware.zip> [--wait 90]
+Usage: python tools/flash_cold.py <firmware.zip> [--wait 90]
 """
 import argparse
 import sys
 import time
 from datetime import datetime
+from pathlib import Path
 
 import cflib.crtp
 from cflib.bootloader import Bootloader
 
-import run_log
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import run_log  # noqa: E402
 
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()

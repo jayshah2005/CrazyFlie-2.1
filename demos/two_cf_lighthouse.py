@@ -1,9 +1,9 @@
 """
 Two Crazyflies on one Crazyradio, positioned by Lighthouse. Three phases:
 
-    python two_cf_lighthouse.py connect   # phase 1: connect both, print deck/battery/position
-    python two_cf_lighthouse.py hover     # phase 2: take off, hover, land
-    python two_cf_lighthouse.py rings     # phase 3: two linked rings, counter-rotating
+    python demos/two_cf_lighthouse.py connect   # phase 1: connect both, print deck/battery/position
+    python demos/two_cf_lighthouse.py hover     # phase 2: take off, hover, land
+    python demos/two_cf_lighthouse.py rings     # phase 3: two linked rings, counter-rotating
 
 Ctrl+C at any point during flight -> both drones land (not a motor cut).
 

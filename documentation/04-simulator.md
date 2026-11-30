@@ -95,7 +95,7 @@ $\varepsilon_t$ a fresh standard normal draw.
 
 | Effect | Model | Option | Why |
 | --- | --- | --- | --- |
-| Per-motor mismatch | motor $i$ settles at $g_i \Omega_{\text{cmd}} + o_i$, $g_i = 1 \pm 5\%$, $o_i = \pm 500$ rpm per episode | `L2F_MOTOR_GAIN`, `L2F_MOTOR_OFFSET` | `rpm_quality.py` measured 300-700 rpm between the model and each motor; used for every variant A-E |
+| Per-motor mismatch | motor $i$ settles at $g_i \Omega_{\text{cmd}} + o_i$, $g_i = 1 \pm 5\%$, $o_i = \pm 500$ rpm per episode | `L2F_MOTOR_GAIN`, `L2F_MOTOR_OFFSET` | `checks/rpm_quality.py` measured 300-700 rpm between the model and each motor; used for every variant A-E |
 | Common gain | one extra gain for all four, $\pm 10\%$ | `L2F_MOTOR_GAIN_ALL` | the firmware's voltage-compensated map was 18-23% off on a fresh battery (2026-11-22) |
 | Gain wander | $g_t = \alpha g_{t-1} + \sigma\sqrt{1-\alpha^2}\,\varepsilon_t$, $\alpha = e^{-\Delta t/0.3\,\text{s}}$, $\sigma = 0.03$ | `L2F_GAIN_WALK` | battery sag during a flight ([AR(1) process](https://en.wikipedia.org/wiki/Autoregressive_model)) |
 | Lag range | $\tau_m \sim U(0.045, 0.09)$ s | `L2F_MOTOR_TAU_MIN/MAX` | identified 0.045 s at 3.66 V and 0.057 s at 3.84 V; slower at low battery |
