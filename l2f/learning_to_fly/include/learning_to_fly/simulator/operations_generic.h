@@ -277,6 +277,53 @@ namespace rl_tools{
                 }
             }
         }
+        // Random spline (traj_type 7): a uniform horizontal cubic B-spline with knots every
+        // traj[3] s whose control points are a random walk P_i+1 = P_i + d_i, regenerated from the
+        // seed traj[0] at every call. |d_i| <= v_max dt and |d_i+1 - d_i| <= a_max dt^2 (each step
+        // adds a vector of length a_max dt^2 in a random direction, then shortens d to the v_max dt disk, which
+        // cannot lengthen the difference), and the spline's velocity and acceleration are convex
+        // combinations of d_i / dt and (d_i+1 - d_i) / dt^2, so |v| <= v_max and |a| <= a_max.
+        RL_TOOLS_FUNCTION_PLACEMENT inline double spline_uniform(unsigned int seed, unsigned int i){
+            unsigned int h = seed * 0x9E3779B9u ^ (i + 0x7F4A7C15u) * 0x85EBCA6Bu;
+            h ^= h >> 16; h *= 0x7FEB352Du; h ^= h >> 15; h *= 0x846CA68Bu; h ^= h >> 16;
+            return h / 4294967296.0;
+        }
+        template<typename DEVICE, typename T, typename TI>
+        RL_TOOLS_FUNCTION_PLACEMENT void spline_at(DEVICE& device, const StateBase<T, TI>& state, T t, T* p, T* v){
+            const unsigned int seed = (unsigned int)state.traj[0];
+            const T v_max = state.traj[1], a_max = state.traj[2], dt = state.traj[3];
+            const T tt = t > 0 ? t : 0;
+            const TI j = (TI)(tt / dt);
+            const T u = tt / dt - j;
+            const T two_pi = 2 * math::PI<T>;
+            // control points P_0..P_j+3 (P_0 = 0) and the differences d_j..d_j+2
+            T P[2] = {0, 0}, d[2], Pj[4][2], dj[3][2];
+            {
+                const T a0 = two_pi * (T)spline_uniform(seed, 0), r0 = v_max * dt * math::sqrt(device.math, (T)spline_uniform(seed, 1));
+                d[0] = r0 * math::cos(device.math, a0); d[1] = r0 * math::sin(device.math, a0);
+            }
+            T B0[2];  // B(0) = (P0 + 4 P1 + P2) / 6 = (5 d0 + d1) / 6 (P0 = 0), subtracted so p(0) = 0
+            for(TI i = 0; i <= j + 3; i++){
+                if(i == 0){ B0[0] = 5 * d[0] / 6; B0[1] = 5 * d[1] / 6; }
+                if(i == 1){ B0[0] += d[0] / 6; B0[1] += d[1] / 6; }
+                if(i >= j && i <= j + 3){ Pj[i - j][0] = P[0]; Pj[i - j][1] = P[1]; }
+                if(i >= j && i < j + 3){ dj[i - j][0] = d[0]; dj[i - j][1] = d[1]; }
+                P[0] += d[0]; P[1] += d[1];
+                const T a = two_pi * (T)spline_uniform(seed, i + 2);
+                const T r = a_max * dt * dt;  // full length: the acceleration reaches a_max at the knots
+                d[0] += r * math::cos(device.math, a); d[1] += r * math::sin(device.math, a);
+                const T n = math::sqrt(device.math, d[0] * d[0] + d[1] * d[1]), cap = v_max * dt;
+                if(n > cap){ d[0] *= cap / n; d[1] *= cap / n; }
+            }
+            const T b0 = (1 - u) * (1 - u) * (1 - u) / 6, b1 = (3 * u * u * u - 6 * u * u + 4) / 6;
+            const T b2 = (-3 * u * u * u + 3 * u * u + 3 * u + 1) / 6, b3 = u * u * u / 6;
+            const T q0 = (1 - u) * (1 - u) / 2, q1 = (-2 * u * u + 2 * u + 1) / 2, q2 = u * u / 2;
+            for(TI k = 0; k < 2; k++){
+                p[k] = b0 * Pj[0][k] + b1 * Pj[1][k] + b2 * Pj[2][k] + b3 * Pj[3][k] - B0[k];
+                v[k] = (q0 * dj[0][k] + q1 * dj[1][k] + q2 * dj[2][k]) / dt;
+            }
+            p[2] = 0; v[2] = 0;
+        }
         // Target position (relative to its start) and velocity at time t.
         template<typename DEVICE, typename T, typename TI>
         RL_TOOLS_FUNCTION_PLACEMENT void target_at(DEVICE& device, const StateBase<T, TI>& state, T t, T* p, T* v){
@@ -323,6 +370,9 @@ namespace rl_tools{
                 // at time traj[4] (on the same line), static otherwise
                 T s = t >= state.traj[4] ? state.traj[5] : (t >= state.traj[3] ? (T)1 : (T)0);
                 for(TI i = 0; i < 3; i++){ p[i] = s * state.traj[i]; }
+            }
+            else if(state.traj_type == 7){
+                spline_at(device, state, t, p, v);
             }
             // traj_type 4 (gust): static target, the gust acts in post_integration
         }
@@ -541,6 +591,17 @@ namespace rl_tools{
                     state.motor_gain[i] *= all;
                 }
             }
+            if(m.motor_gain_mean != 1){  // the real motors, not a randomization: also in clean tests
+                const T mean = 1 + k * (m.motor_gain_mean - 1);  // no random draw: earlier runs reproduce
+                for(TI i = 0; i < 4; i++){
+                    state.motor_gain[i] *= mean;
+                }
+            }
+            if(m.motor_offset_mean != 0){  // as motor_gain_mean: the real motors, no random draw
+                for(TI i = 0; i < 4; i++){
+                    state.motor_offset[i] += k * m.motor_offset_mean;
+                }
+            }
             state.delay_steps = U(0, k * m.delay_max_steps);
             if(m.act_delay_p > 0){
                 state.act_delay = U(0, 1) < k * m.act_delay_p ? 1 : 0;
@@ -756,6 +817,31 @@ namespace rl_tools{
                 state.traj[3] = U(0.3, 1.0);
                 state.traj[4] = state.traj[3] + U(1.5, 2.5);
                 state.traj[5] = U(m.waypoint_s_min, m.waypoint_s_max);  // default [-1, 0.5]
+            }
+            else if(r < m.p_takeoff + m.p_land + m.p_circle + m.p_line + m.p_eight + m.p_fast_circle + m.p_p2p + m.p_gust + m.p_waypoint + m.p_spline){
+                // random spline (generalisation study): see spline_at; the drone starts near the
+                // target, half the time already moving with it (as the circle)
+                near_hover();
+                state.task = 10;
+                state.floor_z = -U(0.3, 1.0);
+                state.traj_type = 7;
+                state.traj[0] = (T)(TI)U(0, 16777215);  // seed, exact in float
+                state.traj[1] = U(m.spline_v_min, m.spline_v_max);
+                state.traj[2] = U(m.spline_a_min, m.spline_a_max);
+                // knots about v_max / a_max apart: the velocity can then turn by about a radian per
+                // knot, so both limits are reached (with fixed spacing the speed limit capped the
+                // acceleration at 2 v_max / dt and few episodes went above 2 m/s^2)
+                T kdt = U(0.6, 1.2) * state.traj[1] / state.traj[2];
+                state.traj[3] = kdt < m.spline_dt_min ? m.spline_dt_min : (kdt > m.spline_dt_max ? m.spline_dt_max : kdt);
+                T p[3], v[3];
+                target_at(device, state, (T)0, p, v);
+                bool matched = U(0, 1) < 0.5;
+                for(TI i = 0; i < 3; i++){
+                    state.target_velocity[i] = v[i];
+                    if(matched){
+                        state.linear_velocity[i] += v[i];
+                    }
+                }
             }
             // else: the original free-flight start, static target, no floor
 #ifdef L2F_TASK_REGIME

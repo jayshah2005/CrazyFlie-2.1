@@ -69,7 +69,7 @@ STARTED_AT = datetime.now().astimezone()
 # train.py's runtime settings for training and the per-motor mismatch of variants A-E
 TRAIN_ENV = {'L2F_MISSION_RAMP': '800000', 'L2F_GLITCH_P': '0.003', 'L2F_DR': '1', 'L2F_DR_SCALE': '0.3'}
 MOTOR_GAIN, MOTOR_OFFSET = 0.05, 500
-TASK_NAMES = ['free_flight', 'takeoff', 'landing', 'circle', 'line', 'eight', 'fast_circle', 'p2p', 'gust', 'waypoint']
+TASK_NAMES = ['free_flight', 'takeoff', 'landing', 'circle', 'line', 'eight', 'fast_circle', 'p2p', 'gust', 'waypoint', 'spline']
 STATE_WINDOW = 200    # states checked per episode: the first 2 s
 TAIL = 300            # a survivor's G_t counts only with >= 300 steps left (gamma^300 = 0.05)
 VERDICTS = ['OK', 'WARN', 'FAIL']

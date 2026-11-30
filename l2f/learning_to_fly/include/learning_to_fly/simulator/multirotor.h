@@ -322,13 +322,16 @@ namespace rl_tools::rl::environments::multirotor{
         T floor_z;             // floor height (drone resting height) in the target-relative frame
         T traj_t;              // time since episode start (s)
         TI traj_type;          // 0 static, 1 ramp (constant velocity for traj[3] s), 2 horizontal circle,
-                               // 3 figure-eight, 4 static target with a gust, 5 target step
+                               // 3 figure-eight, 4 static target with a gust, 5 target step,
+                               // 6 waypoints, 7 random spline
         TI task;               // episode type (label only, no effect on dynamics or reward):
                                // 0 free flight, 1 take-off, 2 landing, 3 circle, 4 line,
-                               // 5 figure-eight, 6 fast circle, 7 point-to-point, 8 gust
+                               // 5 figure-eight, 6 fast circle, 7 point-to-point, 8 gust,
+                               // 9 waypoints, 10 random spline
         T traj[6];             // ramp: vx, vy, vz, duration | circle: radius, omega, phase |
                                // eight: size, omega, phase, cos/sin heading | gust: accel xyz,
-                               // start, duration | step: offset xyz, time
+                               // start, duration | step: offset xyz, time | spline: seed,
+                               // v_max, a_max, knot spacing
         T delay_steps;         // state-estimate delay in simulation steps (0..2, fractional)
         T ground_effect;       // ground-effect strength k (0 = none), see Mission
         T glitch_offset[3];    // position-estimate glitch added to the actor's observation (m)
@@ -515,6 +518,15 @@ namespace rl_tools::rl::environments{
             // waypoint_min..max m (scaled by the curriculum), then moves to a second point on
             // the same line; the time objective counts the steps until arrival
             T p_waypoint = env_or("L2F_P_WAYPOINT", 0);
+            // Random-spline episodes (generalisation study, 2026-11-29), off by default: the target
+            // follows a random horizontal cubic B-spline with speed <= v_max and acceleration
+            // <= a_max (both drawn per episode, up to spline_v_max / spline_a_max) and knots about
+            // v_max / a_max s apart (within spline_dt_min..max); for zero-shot tests on held-out
+            // patterns (l2f/sim/pattern_test.py)
+            T p_spline = env_or("L2F_P_SPLINE", 0);
+            T spline_v_min = env_or("L2F_SPLINE_V_MIN", 0.2), spline_v_max = env_or("L2F_SPLINE_V_MAX", 1.0);
+            T spline_a_min = env_or("L2F_SPLINE_A_MIN", 0.5), spline_a_max = env_or("L2F_SPLINE_A_MAX", 4.0);
+            T spline_dt_min = env_or("L2F_SPLINE_DT_MIN", 0.25), spline_dt_max = env_or("L2F_SPLINE_DT_MAX", 1.0);
             T waypoint_min = env_or("L2F_WAYPOINT_MIN", 0.3), waypoint_max = env_or("L2F_WAYPOINT_MAX", 1.5);
             // the second leg goes to s x the jump, s ~ U(s_min, s_max): its length is |1 - s| x the
             // jump (default [-1, 0.5]: 0.5-2x the first leg; [0, 0.5]: 0.5-1x, so no leg is
@@ -603,6 +615,16 @@ namespace rl_tools::rl::environments{
             // the firmware's voltage-compensated command-to-speed map was 18-23% off with a fresh
             // battery on 2026-11-22 (2% at 3.4-3.6 V). 0 = off (no random draws, as before).
             T motor_gain_all_dr = env_or("L2F_MOTOR_GAIN_ALL", 0.0);
+            // Centre of that common gain (L2F_MOTOR_GAIN_MEAN, also without domain randomization; 1 = off, no
+            // random draws), for tests of a known motor error (e.g. a low battery). Measured in the 26
+            // hover flights of 2026-11-25: rotor speed / the speed the policy asked for (through the
+            // firmware's voltage-compensated map, build_firmware.sh) 1.00-1.10, median 1.02, 1.09 below
+            // 3.7 V: inside the +-10% randomization. Faded in by the curriculum like the rest.
+            T motor_gain_mean = env_or("L2F_MOTOR_GAIN_MEAN", 1.0);
+            // Common offset added to every motor's speed (L2F_MOTOR_OFFSET_MEAN, rpm, 0 = off), for
+            // tests of a known motor error. The firmware already inverts the identified map
+            // rpm = 5400 (ratio Vbat) + 3750 (2026-11-01), so the flown motors need no offset here.
+            T motor_offset_mean = env_or("L2F_MOTOR_OFFSET_MEAN", 0.0);
             // ESC idle (L2F_MOTOR_IDLE_RPM): an armed motor never turns slower than this, whatever the
             // command (the firmware clips the command at 0 and the ESC holds idle; its arming check
             // expects 1000-3500 rpm). 0 = off: the simulated motor can spin down to 0.
