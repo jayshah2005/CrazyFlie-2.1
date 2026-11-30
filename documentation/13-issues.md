@@ -41,7 +41,9 @@ words above.
 ## Evidence and statistics
 
 **I01: only the jitter gain survives correction.** With 8 seeds per arm, the per-seed Mann-Whitney
-tests with Holm correction over 48 comparisons support only "sum, DualProj, UPGrad and Aligned-MTL
+tests with Holm correction over 48 comparisons (a correction for running many tests at once, so that
+chance hits are not counted as findings; [MOO](09-moo.md#on-split-critics-the-aggregators-beat-the-sum))
+support only "sum, DualProj, UPGrad and Aligned-MTL
 command the motors more smoothly than variant E". Faster waypoints (0.15-0.37 s), SVD-PGA's lower
 crash rate against the sum and every circle difference are significant before correction only or
 not at all; the 95% interval on circle error is about ±2 cm. *Next:* fix the primary metrics

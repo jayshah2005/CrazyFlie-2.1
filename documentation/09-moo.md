@@ -55,16 +55,21 @@ $$
 \mathcal{L} = \operatorname{mean}_{\text{batch}}\Big[\Big(\sum_k e_k\Big)^2 + \text{total} \cdot \sum_k e_k^2\Big], \qquad e_k = Q_k(s, a) - y_k
 $$
 
-where $e_k$ is group $k$'s TD error and "total" the weight of the per-group term (`--total`, 1 in
-every current recipe). The first term fits the summed value, the second each group on its own.
-Without the first term (fitting each part on its own) the C++ trainer learned far slower; with it
-(`--total 1`) the summed value stays as accurate as TD3's.
+where $e_k$ is group $k$'s TD error (how far its value is from its target) and "total" the weight
+of the per-group term. The first term, the **total-value term**, fits the summed value: it is
+exactly TD3's loss on the sum of the groups. The second fits each group on its own. Passing
+`--total T` turns the total-value term on and sets the second term's weight to $T$ (1 in every
+current recipe); without `--total` only the per-group term is used. Without the total-value term
+(fitting each part on its own) the C++ trainer learned far slower; with it the summed value stays
+as accurate as TD3's. "No total term" on this page means that option is left out.
 
 ## The actor's gradients and the aggregator
 
 The actor gets one loss per group, $L_k = -\operatorname{mean}_{\text{batch}} Q_{1,k}(s, \mu_\phi(s))$,
 and one gradient per group, the rows of the [Jacobian](https://en.wikipedia.org/wiki/Jacobian_matrix_and_determinant)
-$J = [g_1; \dots; g_K]$ (each $g_k$ has one entry per actor weight, 6,084 here). An aggregator
+$J = [g_1; \dots; g_K]$ (each $g_k$ has one entry per actor weight, 6,084 here). The Jacobian is
+just the $K$ gradients stacked as the rows of one matrix; training with it instead of with one
+summed gradient is what TorchJD calls *Jacobian descent*. An aggregator
 turns $J$ into one update, usually through weights computed from the
 [Gram matrix](https://en.wikipedia.org/wiki/Gram_matrix) $M = J J^\top$ (all pairwise dot
 products):
@@ -83,7 +88,8 @@ With **sum** ($\mathbf{w} = \mathbf{1}$), $d$ is the gradient of the summed valu
 update in expectation. Any other aggregator re-weights or re-directs it. The code is
 [`l2f/py/moo.py`](../l2f/py/moo.py), using [TorchJD](https://github.com/TorchJD/torchjd)
 (Quinton and Rey, [arXiv 2406.16232](https://arxiv.org/abs/2406.16232)) with all-ones preference
-vectors.
+vectors (a **preference vector** is a fixed weight per objective that some aggregators accept to
+favour one objective over another; all ones means no preference).
 
 ```mermaid
 flowchart TB
@@ -115,13 +121,16 @@ Every aggregator below turns the $K$ objective gradients into one update. The sy
   non-negative and add up to 1).
 - $C = \{x : g_k \cdot x \ge 0 \text{ for every } k\}$: the **dual cone**
   ([dual cone](https://en.wikipedia.org/wiki/Dual_cone_and_polar_cone)), the updates that improve
-  every objective at once, to first order; $\Pi_C(x)$ the point of $C$ closest to $x$.
+  every objective at once, to first order (for a small enough step: a positive dot product
+  $g_k \cdot x$ means a small step along $x$ improves objective $k$, ignoring curvature); $\Pi_C(x)$ the point of $C$ closest to $x$.
 - $M = V \Lambda V^\top$: the [eigendecomposition](https://en.wikipedia.org/wiki/Eigendecomposition_of_a_matrix)
   of $M$, eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots$ on the diagonal of $\Lambda$ and the
   matching eigenvectors $v_j$ (unit length, $K$ entries) as the columns of $V$; $r$ the number of
   eigenvalues above $10^{-10} \lambda_1$ (the gradients' rank). The unit vectors
-  $u_j = J^\top v_j / \sqrt{\lambda_j}$ are the gradients' principal directions (left singular
-  vectors, [SVD](https://en.wikipedia.org/wiki/Singular_value_decomposition)).
+  $u_j = J^\top v_j / \sqrt{\lambda_j}$ are the gradients' **principal directions** (left singular
+  vectors, [SVD](https://en.wikipedia.org/wiki/Singular_value_decomposition)): the axes at right
+  angles to each other along which the $K$ gradients spread, ordered from the strongest
+  ($\lambda_1$) to the weakest. The rank $r$ is how many such axes the gradients really span.
 
 ### Used in this project
 
@@ -147,15 +156,17 @@ $$
 $\tilde g_k$ is objective $k$'s modified gradient; it is projected against the original $g_j$.
 
 **MGDA** ([Sener and Koltun 2018](https://arxiv.org/abs/1810.04650)): the shortest vector in the
-convex hull of the gradients, the common descent direction; if it is 0 the point is Pareto
-stationary (no update helps every objective):
+convex hull of the gradients (every weighted average $\sum_k w_k g_k$ with $\mathbf{w} \in \Delta$),
+the common descent direction; if it is 0 the point is **Pareto stationary**: no small step
+improves every objective at once, so only trade-offs remain:
 
 $$
 \mathbf{w} = \arg\min_{\mathbf{w} \in \Delta} \Big\lVert \sum_k w_k g_k \Big\rVert^2
 $$
 
-TorchJD solves it with Frank-Wolfe (at most 100 steps, stopping when a step changes $\mathbf{w}$ by less
-than $10^{-3}$).
+TorchJD solves it with [Frank-Wolfe](https://en.wikipedia.org/wiki/Frank%E2%80%93Wolfe_algorithm),
+an iterative method that moves $\mathbf{w}$ a little toward one corner of the simplex at a time (at
+most 100 steps, stopping when a step changes $\mathbf{w}$ by less than $10^{-3}$).
 
 **UPGrad** ([TorchJD paper](https://arxiv.org/abs/2406.16232)): project every gradient onto the dual
 cone, then add ([quadratic programming](https://en.wikipedia.org/wiki/Quadratic_programming) solves
@@ -307,7 +318,11 @@ That tool found the problem of the next section.
 
 ## Critic designs
 
-All designs train the same groups with the same targets; they differ in what is shared.
+All designs train the same groups with the same targets; they differ in what is shared. Two
+words describe them: the **trunk** (or body) is the stack of hidden layers that turns the input
+into features; a **head** is an output unit (or small last layer) that reads those features and
+produces one group's value $Q_k$. A shared critic has one trunk and $K$ heads; a split critic has
+$K$ complete networks, each with its own trunk and one head.
 
 <div data-widget="network" data-net="critic-designs">
 
@@ -390,8 +405,10 @@ caution. This is the first setup in which the aggregators have real conflict to 
 
 Question (2026-11-25 to 27): can a shared critic (one 64-64 trunk, 4 group heads) be repaired, so
 that separate networks are not needed? Over 40 arms, 2 seeds each unless noted, OS-NMF-PGA or
-SVD-PGA in the actor, the time 0.5 recipe; tested in the "simopts" world (the simulator options of
-the recipe on) with 6 ms of delay. References in that test: variant E 5.2 cm circle and 0.6%
+SVD-PGA in the actor, the [time 0.5 recipe](10-waypoints.md#the-time-cost) (crash 400, Huber cap,
+20% short waypoints, time cost 0.5); tested in the "simopts" world (the test simulator with the
+recipe's drag, motor-lag range and gain wander on; the "plain" world has them off) with 6 ms of
+delay. References in that test: variant E 5.2 cm circle and 0.6%
 crashes; split critic 4.5 cm and 2.4%; plain shared critic 9.1 cm and 4.5%. Record:
 [moo_findings.md section 14](../l2f/docs/moo_findings.md#14-finding-10-no-fix-makes-a-shared-critic-work-2026-11-2527).
 
@@ -409,8 +426,10 @@ second hidden layer's units that pass no gradient; "Feature srank" the effective
 | Split | +0.48 to +0.72 | −0.06 to +0.22 | 18% | 38 / 5 / 13 / 3 |
 
 The true group returns are nearly uncorrelated, so the shared critic's near-copies are an
-estimation error, and its TD targets inherit it (as in TD rank collapse:
-[Kumar et al. 2021](https://arxiv.org/abs/2010.14498)). A collapsed critic gives near-parallel actor
+estimation error, and its TD targets inherit it: each head is trained toward targets computed by
+the same collapsed critic, so the error feeds itself. This is a form of *TD rank collapse*
+([Kumar et al. 2021](https://arxiv.org/abs/2010.14498)): bootstrapped training tends to squeeze a
+network's features into a few directions, measured by the srank. A collapsed critic gives near-parallel actor
 gradients (mean cosine +0.72 to +0.81); OS-NMF-PGA then gives time weights of 21-35 and negative
 weights to the other groups. (At 1.2M the unscaled shared critic of the table above still looked
 distinct; by 2M it has collapsed too.)
@@ -424,11 +443,11 @@ error.
 | Approach | Arms | Result |
 | --- | --- | --- |
 | MOO inside the critic (`--critic-agg`): UPGrad, SVD-PGA, OS-NMF-PGA, Aligned-MTL, PCGrad, CAGrad on the shared layers; total term on or off; head scaling | 17 | all worse: 8-95% crashes; the PGA aggregators worst (they ignore gradient size and starve safety); CAGrad tracks best (7.1 cm) but crashes 12%; `--critic-agg sum` flies like the plain critic, so the code path is right |
-| Normalization: `--norm` (once, by reward RMS), `--critic-norm` (running TD-error RMS), `--critic-norm-by target` (running target std) | 12 | `--norm` reversed the size gap (55% crashes with sum); the other two removed the collapse (distinct values, $R^2$ 0.97-0.99) but crashed 18-56% |
+| Normalization: `--norm` (once, by reward RMS), `--critic-norm` (running TD-error RMS), `--critic-norm-by target` (running target std, close to [PopArt](https://arxiv.org/abs/1602.07714)); RMS is the root mean square $\sqrt{\operatorname{mean}(x^2)}$, a typical size; dividing by it puts every group on the same scale | 12 | `--norm` reversed the size gap (55% crashes with sum); the other two removed the collapse (distinct values, $R^2$ 0.97-0.99) but crashed 18-56% |
 | No total-value term | 2 | shared 39%, split 41.5%: the term is essential for both critics |
 | Wider shared critic: 142 units (25,990 parameters, the split critic's size) | 1 | still collapses (correlation 0.75-0.97), 6.6% |
 | Towers (`--critic-towers`): shared first layer, own second layer per group (19,204 parameters), 6 seeds | 1 | 7.0 cm, 8.9% on seeds 72-75; seed 71 learned to crash |
-| LayerNorm before FAST_TANH (`--critic-layer-norm`) | 1 | no dead units at 120k, 42% at 2M (its gain grew); 16% crashes, 19 cm |
+| [LayerNorm](https://arxiv.org/abs/1607.06450) before FAST_TANH (`--critic-layer-norm`): rescales each layer's inputs to mean 0 and spread 1 per state, then applies a learned gain | 1 | no dead units at 120k, 42% at 2M (its gain grew); 16% crashes, 19 cm |
 | Crash penalty split across groups (`--crash-split`, by the groups' shares of future cost) | 4 | with the total term: collapse 0.97-1.00, 18% crashes; without it 34% (against 39%); with target normalization 21% (against 28%); on the split critic 4.0% (against 2.4%) |
 
 Why it fails:
@@ -443,8 +462,11 @@ Why it fails:
   [D'Oro and Jaśkowski 2020](https://arxiv.org/abs/2004.14309)).
 - The total-value term keeps the summed value accurate; without it both critics crash about 40%. It
   also gives every head the same push from the total error, which helps shared heads collapse.
-- Time, precision and efficiency are pure costs, so each of them gains from a crash (a
-  per-objective termination bias); fixing that in the reward helped only a little.
+- Time, precision and efficiency are pure costs, so each of them gains from a crash: after a
+  crash they stop paying, and the crash penalty is booked to safety only. Each of these three
+  values therefore says "end the episode early" (a **per-objective termination bias**), and only
+  the total-value term and the safety value hold against it. Splitting the crash penalty across the
+  groups (`--crash-split`) fixed that in the reward but helped only a little.
 
 The literature review ([`reports/Shared critic collapse and reward design.md`](../reports/Shared%20critic%20collapse%20and%20reward%20design.md),
 with its update section) finds this near-copy collapse of separately supervised reward heads in an
@@ -513,8 +535,9 @@ out; "crashes" are shares of test episodes.
    the crash term opposes the small costs in 63-80% of updates, and it should win. UPGrad kept
    boosting the small groups (efficiency up to 6.3 times) and two of four seeds collapsed;
    started at 1.2M it did not.
-3. **A trade-off is not interference.** Aggregators help when shared parameters make one
-   objective's update damage another although a better update for both exists. Late in training
+3. **A trade-off is not interference.** *Interference* is when shared parameters make one
+   objective's update damage another although a better update for both exists; that is what
+   aggregators are built to fix. Late in training
    the conflict is a real trade-off (precise hovering costs effort); an aggregator can only move
    the result to another point on it.
 4. **The MOO base was weaker than TD3** (the 2.3× critic step), so even a neutral aggregator could
@@ -586,7 +609,10 @@ And the per-seed hover jitter, the one difference that survives a correction for
 </div>
 
 What the statistics support ([`study_stats.py`](../l2f/sim/study_stats.py), Holm correction over
-48 comparisons per baseline; [next_steps.md](../l2f/docs/next_steps.md)):
+48 comparisons per baseline; [next_steps.md](../l2f/docs/next_steps.md)). With 48 tests, a few
+will look significant at $p < 0.05$ by chance alone; the
+[Holm correction](https://en.wikipedia.org/wiki/Holm%E2%80%93Bonferroni_method) raises each
+$p$-value to account for that, so a result that "holds after correction" is unlikely to be luck:
 
 - **Holds after correction:** sum, DualProj, UPGrad and Aligned-MTL have smoother motor commands
   than variant E (jitter 0.066-0.078 against 0.118).
@@ -623,7 +649,10 @@ the aggregator result as "matching hand-tuned performance without a weight searc
 controls (per-head normalization, matched learning rates, a tuned linear-scalarization sweep).
 Per-head normalization and wider shared critics have since been tried and failed
 ([above](#repairing-a-shared-critic-no-fix-works)); the reviewer controls still open are variant E
-with a critic of matched size and the SAC-D recipe on the shared critic
+with a critic of matched size and the SAC-D recipe on the shared critic (SAC-D,
+[MacGlashan et al. 2022](https://arxiv.org/abs/2206.13901), is a SAC variant with one critic head per
+reward component; its recipe divides the trunk gradients by the number of heads and uses CAGrad in
+the critic)
 ([next_steps.md](../l2f/docs/next_steps.md)).
 
 ## Running it

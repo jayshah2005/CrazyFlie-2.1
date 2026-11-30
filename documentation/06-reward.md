@@ -14,8 +14,10 @@ $$
 r_t = -\,s \sum_{k} w_k\, c_k(s_t, a_t, s_{t+1}) \;+\; b
 $$
 
-On the step that ends it: $r_t = -P$ for a crash, or the landing payout for a motor cut near the
-floor.
+On the step that ends it: $r_t = -P$ for a crash, or the **landing payout** for a landing (the
+motors cut near the floor at the end of a landing). The payout is $b/(1-\gamma)$, the bonuses the
+drone would have collected by flying on, so landing does not cost it the bonuses it gives up; with
+$b = 0$ it is 0 ([`brushless.h`](../l2f/learning_to_fly/include/learning_to_fly/simulator/parameters/reward_functions/brushless.h)).
 
 - $r_t$: the reward of step $t$; $s_t$, $a_t$, $s_{t+1}$: the state, the action and the next state.
 - $k$: numbers the cost terms; the sum runs over all of them.
@@ -51,7 +53,7 @@ $\Delta t = 0.01$ s; $\mathbf{a}_t$ the 4 motor commands at step $t$; $v_z$ the 
 | landing speed | $v_z^2$ when within 10 cm of the floor and sinking | m²/s² | 5 | gentle touchdown |
 | zig-zag (option) | $\lVert \mathbf{a}_t - 2\mathbf{a}_{t-1} + \mathbf{a}_{t-2} \rVert^2$ | – | 0 (0.25 tested) | penalize only reversals, not ramps |
 | time (option) | 1 while a static target is not reached (5 cm, 0.2 m/s) | – | 0 (0.5 in current runs) | arrive sooner |
-| power, speed limit, energy (options) | rotor power above hover; speed above a braking curve; power until arrival | – | 0 | waypoint studies only |
+| power, speed limit, energy (options) | power: $\max\big(0, \sum_i (\Omega_i/\Omega_{\max})^3 - \text{hover value}\big)$, rotor power above hover; speed limit: $(v - v_{\text{allowed}})^2$ when faster than $v_{\text{allowed}} = \min(v_{\text{cap}}, \sqrt{2 a_{\text{brake}} d})$, the speed that can still stop at the target with braking $a_{\text{brake}}$; energy: $\sum_i (\Omega_i/\Omega_{\max})^3$ until arrival | – | 0 | waypoint studies only |
 | progress (option) | a reward $K(d_t - \gamma d_{t+1})$, see below | – | 0 | shaping for far targets |
 
 Every term is multiplied by its weight and by $s = 0.5$, then subtracted.
@@ -131,9 +133,10 @@ reward asks for.
 
 Where it bites:
 
-- **Free flight** starts up to 0.2 m away per axis and tilted up to 90°. Recovering costs about
-  as much as the crash penalty: old3's surviving free-flight episodes have a median return of −182
-  against −200.
+- **Free flight** (the episode type that starts from a random state, [Simulator](04-simulator.md#episodes))
+  starts up to 0.2 m away per axis and tilted up to 90°. Recovering costs about as much as the
+  crash penalty: the surviving free-flight episodes of old3 (the reference policy of the reward
+  studies, [Glossary](15-glossary.md)) have a median return of −182 against −200.
 - **Waypoint jumps.** A target 1.5 m away costs $0.5 \cdot 40 \cdot 1.5^2 = 45$ per step with the
   squared cost. A perfectly flown 1 m leg costs about −612 over its first 3 s.
 
@@ -157,8 +160,8 @@ above 5% the check fails).
 
 In the first waypoint study, surviving policies paid a discounted return of
 about −430 after each jump, more than twice the crash penalty, and every method learned to crash
-([Waypoints](10-waypoints.md)). In the reward studies, one TD3 seed in eight (base seed 71) gave in
-to the free-flight incentive: its training return **improved** from −757 to −347 while its episodes
+([Waypoints](10-waypoints.md)). In the reward studies, one TD3 seed in eight (seed 71 of the base arm, the unchanged
+reference setting of the study) gave in to the free-flight incentive: its training return **improved** from −757 to −347 while its episodes
 shrank to 0.2-0.3 s.
 
 ## Fixes that were tried
@@ -182,17 +185,61 @@ checkpoints out of 36: 4 seeds × 9 checkpoints; circle: change of the circle tr
 
 ### Huber position cap
 
+**The problem it solves.** The position cost is $d^2$, the squared distance to the target. That is
+right near the target, but it grows very fast far away: a waypoint 1.5 m away costs 45 per step,
+so a long leg costs more than a crash (the [crash incentive](#the-crash-incentive)). The
+"cap" limits how fast the cost grows beyond a chosen distance $c$. The name is a little misleading:
+the cost is not capped at a maximum. Only its *growth* changes, from a parabola to a straight line.
+
+**The formula.** It is the shape of the [Huber loss](https://en.wikipedia.org/wiki/Huber_loss), a
+loss from robust statistics that is quadratic for small errors and linear for large ones:
+
 $$
 c_{\text{pos}}(d) = \begin{cases} d^2 & d \le c \\ c^2 + 2c\,(d - c) & d > c \end{cases}
 $$
 
-with $d = \lVert \mathbf{p} - \mathbf{p}_{\text{target}} \rVert$ the distance to the target (m) and
-$c = 0.2$ m the cap ([Huber loss](https://en.wikipedia.org/wiki/Huber_loss)), and no velocity cost
-beyond the cap. The two pieces meet with the same value and slope at $d = c$. Quadratic near the target (precision unchanged), linear far away (a 1.5 m jump
-costs $0.5 \cdot 40 \cdot 0.56 = 11.2$ per step instead of 45). A **flat** cap ($\min(d^2, c^2)$)
-was tried first and left the drones about 30 cm off: beyond the cap nothing pulled them in. The
-Huber cap pulls, but a long leg is still expensive, because the same slope sets both the pull and
-the total cost of a leg.
+- $d = \lVert \mathbf{p} - \mathbf{p}_{\text{target}} \rVert$: the distance to the target (m).
+- $c = 0.2$ m: the cap, the distance where the cost turns from quadratic to linear
+  (`L2F_POS_CAP=0.2`).
+- Beyond $d = c$ the cost is the value at the cap, $c^2 = 0.04$, plus a straight line of slope
+  $2c = 0.4$ per metre. That slope is the parabola's slope at $d = c$, so the two pieces join
+  smoothly: the same value and the same slope at 0.2 m, with no kink.
+
+Two more rules apply with the cap
+([`squared.h`](../l2f/learning_to_fly/include/learning_to_fly/simulator/parameters/reward_functions/squared.h)):
+it is used only when the target is **static** (a waypoint, not the moving mission target), and
+beyond the cap the **velocity cost is dropped**, so the drone is not punished for the speed it
+needs to close a long leg.
+
+**What it changes, in numbers.** The **pull** is how much one step's cost falls per metre the drone
+moves closer (the slope of the cost per step). It is what tells the policy which way to go.
+
+How to read it: cost per step at the final weights ($s \cdot w_{\text{pos}} = 0.5 \cdot 40 = 20$ times the
+shape), and the pull in cost per step per metre; lower cost is cheaper to fly, and a pull of 0
+means nothing pulls the drone in.
+
+| Distance $d$ | Squared: cost / pull | Huber 0.2: cost / pull | Flat cap 0.2: cost / pull |
+| --- | --- | --- | --- |
+| 0.1 m | 0.2 / 4 | 0.2 / 4 | 0.2 / 4 |
+| 0.2 m | 0.8 / 8 | 0.8 / 8 | 0.8 / 8 |
+| 0.5 m | 5.0 / 20 | 3.2 / 8 | 0.8 / 0 |
+| 1.0 m | 20 / 40 | 7.2 / 8 | 0.8 / 0 |
+| 1.5 m | 45 / 60 | 11.2 / 8 | 0.8 / 0 |
+
+Inside 0.2 m the three shapes are identical, so hover precision is unchanged. Far away the Huber
+cost grows 4 times slower than the squared one at 1.5 m, and its pull stays at a constant 8.
+
+**Why not a flat cap.** A **flat** cap, $\min(d^2, c^2)$, stops the cost at $c^2$: it really is a
+cap. It was tried first (waypoint run 4) and left the drones about 30 cm off, because beyond 0.2 m
+the cost is the same everywhere and nothing pulls them in (pull 0 in the table).
+
+**What it does not solve.** One straight line sets both the pull and the total cost of a leg: a
+steeper line pulls harder but makes a long leg more expensive, a flatter one makes the leg cheaper
+but pulls less. With the Huber cap a perfectly flown 1 m leg still costs about 273 (position and
+time cost together), more than a crash penalty of 200, and a 0.5 m leg about 92 (the calculator
+above). So it allows only short
+jumps (0.3-0.5 m, with crash 400, in the current recipe). The
+[progress reward](#progress-reward-potential-based-shaping) was the attempt to separate the two.
 
 ### Progress reward (potential-based shaping)
 
@@ -203,8 +250,9 @@ $$
 where $K$ is the gain (reward per metre closed, 20 in the studies), $d_t$ the distance to the target
 at step $t$ and $\gamma = 0.99$ the discount, with the position cost flat beyond 0.2 m
 (`L2F_PROGRESS_K`, `L2F_PROGRESS_CAP`). It is
-[potential-based shaping](02-rl-foundations.md#reward-shaping) with $\Phi = -Kd$: over a leg it
-telescopes to about $K d_0$, **however long the flight takes**, so the pull is $K$ per metre while
+[potential-based shaping](02-rl-foundations.md#reward-shaping) with $\Phi = -Kd$: over a leg the
+sum *telescopes* (each step's $+K d_t$ cancels the previous step's $-K d_t$, up to the discount),
+leaving about $K d_0$ for a leg that starts $d_0$ from the target, **however long the flight takes**, so the pull is $K$ per metre while
 a whole leg costs only about −40 (table in the widget above). The crash term stops a crash from
 refunding the distance still to go. It passed the reward check easily, yet every trained policy
 held a steady 10-20 cm offset in every phase (hover 9-21 cm against 3 cm) and crashed often.
