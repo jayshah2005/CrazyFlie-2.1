@@ -44,9 +44,6 @@ logs/
 flip_log.csv
 flip_log_*.csv
 
-# Local l2f artifacts (cmake builds, checkpoints, study runs)
-l2f/out/
-
 # OS
 .DS_Store
 Thumbs.db

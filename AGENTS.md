@@ -25,7 +25,7 @@ Pattern: `log = run_log.setup(__file__)`; CSVs via `run_log.csv_path` + `run_log
 ## l2f artifacts (`l2f/out`)
 
 Generated cmake builds, checkpoints, and study runs live under [`l2f/out/`](l2f/out/)
-(gitignored). Keep [`l2f/learning_to_fly/`](l2f/learning_to_fly/) as source only.
+(tracked). Keep [`l2f/learning_to_fly/`](l2f/learning_to_fly/) as source only.
 
 - Canonical: [`.agents/skills/l2f-out/SKILL.md`](.agents/skills/l2f-out/SKILL.md)
 - Cursor: `.cursor/skills/l2f-out` → same skill; always-on rule in `.cursor/rules/l2f-out.mdc`

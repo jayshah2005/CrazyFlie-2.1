@@ -17,7 +17,7 @@ landing. It is trained in simulation and runs on the drone at 100 Hz.
 | Path | What |
 | --- | --- |
 | `learning_to_fly/` | The simulator and the C++ trainer sources: upstream learning-to-fly with our changes ([its README](learning_to_fly/README.md)) |
-| `out/` | Local artifacts only (gitignored): `builds/py/`, `builds/mission/`, `checkpoints/`, `runs/` |
+| `out/` | Tracked artifacts: `builds/`, `checkpoints/`, `runs/` — see [`out/README.md`](out/README.md) |
 | `paths.py` | Shared Python paths into `out/` |
 | `py/` | PyTorch training on the same simulator (TD3, multi-objective TD3 with TorchJD), the simulator's Python module, checks |
 | `sim/` | Training and comparison scripts: `train_mission.sh` (C++), `compare.sh`, `cross_eval.sh`, `summarize_checkpoints.py`, option sets |

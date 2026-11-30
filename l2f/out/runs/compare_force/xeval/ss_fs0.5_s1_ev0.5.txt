@@ -1,0 +1,11 @@
+build build_mission_E_2000001_crash200_bonus0_ss, run checkpoints/multirotor_td3/2026_11_22_14_29_35_d+o+a+r+h+c+f+w+e+_001_mission_E_2000001_crash200_bonus0_ss_s1_oc_fs0.5_59654/, test options: L2F_OMEGA_CRASH=34.9 L2F_SENSORS=/Users/jay/Developer/brockUniversity/4F90/crazyflie/l2f/sim/../../config/sensors.yaml L2F_FORCE_SCALE=0.5
+checkpoint   clean                             | randomized                        | jumps 1%
+1200000  crash  0 circle   4.1 cm jitter 0.0933 | crash  0 circle   8.2 cm jitter 0.0886 | crash  0 circle   4.1 cm jitter 0.0906
+1300000  crash  0 circle   9.4 cm jitter 0.0906 | crash  0 circle  14.1 cm jitter 0.0817 | crash  0 circle   9.7 cm jitter 0.0877
+1400000  crash  0 circle  17.1 cm jitter 0.1068 | crash  0 circle  14.7 cm jitter 0.1066 | crash  0 circle  17.4 cm jitter 0.1004
+1500000  crash  0 circle   3.4 cm jitter 0.1176 | crash  0 circle   7.4 cm jitter 0.1126 | crash  0 circle   3.3 cm jitter 0.1148
+1600000  crash  0 circle   5.6 cm jitter 0.1148 | crash  0 circle   8.2 cm jitter 0.1022 | crash  0 circle   5.6 cm jitter 0.1117
+1700000  crash  0 circle   6.8 cm jitter 0.1180 | crash  0 circle   8.7 cm jitter 0.1197 | crash  0 circle   7.2 cm jitter 0.1127
+1800000  crash  0 circle   5.3 cm jitter 0.1626 | crash  0 circle   8.5 cm jitter 0.1477 | crash  0 circle   5.0 cm jitter 0.1568
+1900000  crash  0 circle   5.6 cm jitter 0.0864 | crash  0 circle   8.7 cm jitter 0.0834 | crash  0 circle   5.7 cm jitter 0.0825
+2000000  crash  0 circle   5.7 cm jitter 0.0986 | crash  0 circle   7.9 cm jitter 0.1008 | crash  0 circle   5.6 cm jitter 0.0967

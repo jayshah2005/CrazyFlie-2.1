@@ -82,8 +82,8 @@ python3 l2f/sim/study_stats.py --study-dir l2f/out/runs/ablation_split_agg_<time
 python3 l2f/sim/study_export.py --study-dir l2f/out/runs/ablation_split_agg_<time> --out l2f/docs/results/split_agg
 ```
 
-Interrupted studies continue where they stopped. Outputs (`l2f/out/runs/ablation_*`) and
-checkpoints are git-ignored and stay on the machine that ran them.
+Interrupted studies continue where they stopped. Outputs go under `l2f/out/runs/`
+and checkpoints under `l2f/out/checkpoints/` (both tracked with the rest of `out/`).
 
 ## Check a reward before training
 

@@ -1,0 +1,36 @@
+2026-11-22 08:54:29 | train.py | INFO | run started (script=train.py, started_at=2026-11-22T08:54:29-05:00)
+2026-11-22 08:54:30 | train.py | INFO | run 2026_11_22_08_54_29_py_E_moo8_dualproj_tot1_s1_34539: variant E, seed 1, 2000001 steps, obs 25 / critic 31, MOO parts (survival, position, orientation, linear_velocity, action, smoothing, angular_acceleration, landing_speed), aggregator dualproj, env L2F_DR=1 L2F_DR_SCALE=0.3 L2F_GLITCH_P=0.003 L2F_MISSION_RAMP=800000 L2F_MOTOR_GAIN=0.05 L2F_MOTOR_OFFSET=500
+2026-11-22 08:55:05 | train.py | INFO | step 100000: mean training return -281.8 over 2314 episodes (35 s)
+2026-11-22 08:55:50 | train.py | INFO | step 200000: mean training return -321.6 over 3813 episodes (80 s)
+2026-11-22 08:56:35 | train.py | INFO | step 300000: mean training return -463.5 over 4303 episodes (125 s)
+2026-11-22 08:57:20 | train.py | INFO | step 400000: mean training return -487.5 over 4608 episodes (170 s)
+2026-11-22 08:58:03 | train.py | INFO | step 500000: mean training return -470.1 over 5007 episodes (213 s)
+2026-11-22 08:58:47 | train.py | INFO | step 600000: mean training return -491.1 over 5399 episodes (257 s)
+2026-11-22 08:59:34 | train.py | INFO | step 700000: mean training return -636.6 over 5838 episodes (304 s)
+2026-11-22 09:00:19 | train.py | INFO | step 800000: mean training return -691.0 over 6105 episodes (349 s)
+2026-11-22 09:01:04 | train.py | INFO | step 900000: mean training return -735.7 over 6324 episodes (394 s)
+2026-11-22 09:01:49 | train.py | INFO | step 1000000: mean training return -684.9 over 6554 episodes (439 s)
+2026-11-22 09:02:34 | train.py | INFO | step 1100000: mean training return -628.0 over 6767 episodes (484 s)
+2026-11-22 09:03:25 | train.py | INFO | step 1200000: mean training return -483.4 over 6980 episodes (535 s)
+2026-11-22 09:04:15 | train.py | INFO | step 1300000: mean training return -488.0 over 7200 episodes (585 s)
+2026-11-22 09:05:02 | train.py | INFO | step 1400000: mean training return -443.6 over 7409 episodes (632 s)
+2026-11-22 09:05:53 | train.py | INFO | step 1500000: mean training return -588.0 over 7622 episodes (683 s)
+2026-11-22 09:06:46 | train.py | INFO | step 1600000: mean training return -566.8 over 7830 episodes (736 s)
+2026-11-22 09:07:39 | train.py | INFO | step 1700000: mean training return -539.9 over 8037 episodes (789 s)
+2026-11-22 09:08:19 | train.py | INFO | step 1800000: mean training return -530.6 over 8250 episodes (829 s)
+2026-11-22 09:08:59 | train.py | INFO | step 1900000: mean training return -682.8 over 8456 episodes (869 s)
+2026-11-22 09:09:41 | train.py | INFO | step 2000000: mean training return -402.9 over 8667 episodes (911 s)
+2026-11-22 09:09:41 | train.py | INFO | Training took: 910.8 s
+2026-11-22 09:09:41 | train.py | INFO | MOO gradient log: logs/train_moo_py_E_moo8_dualproj_tot1_s1_34539_20261122_085429.csv
+2026-11-22 09:09:41 | train.py | INFO | checkpoint   clean                             | randomized                        | jumps 1%
+2026-11-22 09:09:42 | train.py | INFO | 1000000  crash  0 circle  22.7 cm jitter 0.2207 | crash  3 circle  43.4 cm jitter 0.2379 | crash  4 circle  24.3 cm jitter 0.2700
+2026-11-22 09:09:42 | train.py | INFO | 1100000  crash  0 circle   5.0 cm jitter 0.1133 | crash  1 circle  13.7 cm jitter 0.1372 | crash  0 circle   7.9 cm jitter 0.1577
+2026-11-22 09:09:43 | train.py | INFO | 1200000  crash  0 circle   7.4 cm jitter 0.0968 | crash  0 circle  14.4 cm jitter 0.1385 | crash  0 circle   9.5 cm jitter 0.1431
+2026-11-22 09:09:43 | train.py | INFO | 1300000  crash  0 circle   6.4 cm jitter 0.1022 | crash  2 circle  15.2 cm jitter 0.1184 | crash  0 circle   8.4 cm jitter 0.1428
+2026-11-22 09:09:44 | train.py | INFO | 1400000  crash  0 circle   5.0 cm jitter 0.0879 | crash  4 circle  15.1 cm jitter 0.1028 | crash  0 circle   7.4 cm jitter 0.1199
+2026-11-22 09:09:45 | train.py | INFO | 1500000  crash  0 circle   5.7 cm jitter 0.0810 | crash  2 circle  16.6 cm jitter 0.0996 | crash  0 circle   7.9 cm jitter 0.1069
+2026-11-22 09:09:45 | train.py | INFO | 1600000  crash  0 circle   6.0 cm jitter 0.0731 | crash  0 circle   9.4 cm jitter 0.0801 | crash  0 circle   7.9 cm jitter 0.1023
+2026-11-22 09:09:46 | train.py | INFO | 1700000  crash  0 circle   8.4 cm jitter 0.0690 | crash  0 circle  13.0 cm jitter 0.0831 | crash  0 circle  10.0 cm jitter 0.0993
+2026-11-22 09:09:46 | train.py | INFO | 1800000  crash  0 circle   4.6 cm jitter 0.0774 | crash  0 circle   7.4 cm jitter 0.0803 | crash  0 circle   6.7 cm jitter 0.1095
+2026-11-22 09:09:47 | train.py | INFO | 1900000  crash  0 circle   4.6 cm jitter 0.0822 | crash  1 circle  10.9 cm jitter 0.0828 | crash  0 circle   6.0 cm jitter 0.1022
+2026-11-22 09:09:48 | train.py | INFO | 2000000  crash  0 circle   3.9 cm jitter 0.0661 | crash  1 circle  10.0 cm jitter 0.0620 | crash  0 circle   5.3 cm jitter 0.0833
