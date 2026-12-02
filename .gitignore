@@ -1,0 +1,69 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual environments
+.venv/
+.venv*/
+venv/
+venv*/
+.env/
+.env*/
+
+# Packaging / install artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+
+# Test / coverage
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Vendored Bitcraze trees (clone separately — see README)
+crazyflie-lib-python/
+crazyflie-firmware/
+aideck-gap8-examples/
+aideck-esp-firmware/
+aideck-gap8-bootloader/
+
+# Crazyflie radio / TOC cache
+cache/
+**/cache/*.json
+
+# Flight telemetry logs
+logs/
+flip_log.csv
+flip_log_*.csv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# Local-only files that must never be published
+*_local.h
+*_local.py
+
+# LaTeX build files of the poster figures
+poster/**/*.aux
+poster/**/*.log
