@@ -1,0 +1,27 @@
+# script: study_export.py
+# generated_at: 2026-11-30T18:26:29-05:00
+arm,test,circle_cm,uneven_cm,crashed_pct,jitter,crash_free_checkpoints,arrive5_pct,arrive5_s,arrive10_pct,arrive10_s,overshoot_cm,final_error_cm,peak_speed
+moo4osnmfpga,plain_6ms,8.3,16.9,7.4,0.082,4/18,,,,,,,
+moo4osnmfpga_ctanh,plain_6ms,9.9,15.5,2.6,0.066,3/18,,,,,,,
+moo4sum,plain_6ms,5.3,10.2,0.6,0.098,11/18,,,,,,,
+moo4sum_ctanh,plain_6ms,5.0,8.9,0.1,0.081,13/18,,,,,,,
+moo4osnmfpga,plain_12ms,8.2,16.7,7.5,0.110,4/18,,,,,,,
+moo4osnmfpga_ctanh,plain_12ms,9.9,15.1,2.9,0.089,3/18,,,,,,,
+moo4sum,plain_12ms,5.2,10.3,0.6,0.142,10/18,,,,,,,
+moo4sum_ctanh,plain_12ms,4.9,8.9,0.1,0.119,13/18,,,,,,,
+moo4osnmfpga,simopts_6ms,8.7,17.9,8.1,0.084,2/18,,,,,,,
+moo4osnmfpga_ctanh,simopts_6ms,10.1,14.8,3.1,0.069,4/18,,,,,,,
+moo4sum,simopts_6ms,5.5,10.9,0.4,0.100,11/18,,,,,,,
+moo4sum_ctanh,simopts_6ms,5.4,9.8,0.3,0.083,9/18,,,,,,,
+moo4osnmfpga,simopts_12ms,8.6,17.6,8.2,0.110,2/18,,,,,,,
+moo4osnmfpga_ctanh,simopts_12ms,10.1,15.2,3.2,0.090,4/18,,,,,,,
+moo4sum,simopts_12ms,5.5,10.9,0.4,0.144,11/18,,,,,,,
+moo4sum_ctanh,simopts_12ms,5.3,9.9,0.4,0.119,9/18,,,,,,,
+moo4osnmfpga,wp05L,,,0.0,,,14.5,1.72,52.5,1.65,8.6,12.9,0.64
+moo4osnmfpga_ctanh,wp05L,,,0.0,,,14.5,1.86,45.0,1.65,8.6,13.1,0.72
+moo4sum,wp05L,,,0.0,,,26.5,1.72,76.5,1.61,8.8,9.5,0.70
+moo4sum_ctanh,wp05L,,,0.0,,,39.5,1.71,79.5,1.52,8.5,8.2,0.69
+moo4osnmfpga,wp08L,,,2.0,,,13.0,1.85,46.5,1.94,10.6,13.7,0.84
+moo4osnmfpga_ctanh,wp08L,,,0.0,,,11.0,1.87,44.5,1.79,10.2,13.9,0.95
+moo4sum,wp08L,,,0.0,,,20.5,1.92,65.5,1.71,10.9,10.8,0.96
+moo4sum_ctanh,wp08L,,,0.0,,,31.0,1.79,77.5,1.75,10.8,9.2,0.93

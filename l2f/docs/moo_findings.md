@@ -31,6 +31,7 @@ written to be read on its own. The detailed record of every study, with all tabl
 19. [Lessons about the process](#19-lessons-about-the-process)
 20. [Reproducing the results](#20-reproducing-the-results)
 21. [Glossary](#21-glossary)
+22. [Finding 12: tanh does not stop the shared critic collapsing](#22-finding-12-tanh-does-not-stop-the-shared-critic-collapsing-2026-11-30)
 22. [Task 2: per-state conflict](#22-task-2-per-state-conflict-2026-11-30)
 
 ---
@@ -816,6 +817,7 @@ python l2f/py/reward_check.py --build l2f/out/builds/py/E_nb200/src --actor <act
 | `l2f/sim/ablation_untuned.txt` | the untuned comparison: TD3 and 6 aggregators, equal group shares, crash 600 |
 | `l2f/sim/ablation_split.txt` | separate critics per group (`--split-critic`), `--total 0` and `1` |
 | `l2f/sim/ablation_split_agg.txt`, `ablation_split_agg_confirm.txt` | 5 aggregators and sum on separate critics, 8 seeds each (run `ablation_split_agg.txt` with `--seeds 70 ... 77`) |
+| `l2f/sim/ablation_shared_tanh.txt` | shared 4-head critic, FAST_TANH against `torch.tanh`, seeds 70–71 |
 
 Raw outputs (`l2f/out/runs/ablation_*`) and checkpoints are not in git; they are on the Mac
 that ran them. Gradient logs: `logs/train_moo_*.csv` (per-group norms, pairwise cosines, aggregator
@@ -844,6 +846,124 @@ weights every 50 actor updates).
 | jitter | spread of the motor commands in hover (lower is smoother) |
 | seed | one independent training run; results vary between seeds |
 
+## 22. Finding 12: tanh does not stop the shared critic collapsing (2026-11-30)
+
+Question: is FAST_TANH saturation a cause of the shared-critic collapse? The shared critic is one
+64-64 trunk with 4 heads. FAST_TANH (`l2f/py/networks.py`) clips its input to [-3, 3] and sets
+
+    y = z (27 + z^2) / (27 + 9 z^2).
+
+At |z| = 3, y = +-1 and the backward factor is 1 - y^2 = 0, so a unit past that threshold gets no
+further update. `--critic-act tanh` uses `torch.tanh`. Its backward factor is
+
+    d/dz tanh(z) = 1 - tanh(z)^2 = sech^2(z),
+
+which is never 0. At |z| = 3 it equals 0.00987, about 1/100 of the gradient at z = 0, and it is
+smaller for |z| > 3.
+
+### What was run
+
+Study file `l2f/sim/ablation_shared_tanh.txt`, seeds 70 and 71, old-path build
+`l2f/out/builds/py/E_nb200`, output `l2f/out/runs/ablation_shared_tanh_20261130`. The `common`,
+`test` and `wtest` lines are copied from `l2f/sim/ablation_critic_arch.txt` (the recipe in section
+14). Every arm is a shared 4-head critic: `--moo parts --parts 4 --total 1`, no `--split-critic`.
+`--total 1` keeps the total-value loss. The four arms are OS-NMF-PGA and sum, each with the default
+FAST_TANH and with `--critic-act tanh`. `l2f/sim/critic_snapshot.py` retrains seed 70 of the two
+OS-NMF-PGA arms and writes steps 200000, 1200000 and 2000000 to `snap_fasttanh_s70.json` and
+`snap_tanh_s70.json`.
+
+`l2f/sim/study_stats.py` wrote `l2f/docs/results/shared_tanh/stats.csv` with 0 comparisons: it skips
+an arm with fewer than 3 seeds (`len(seeds) < 3` in `study_stats.py`). `l2f/sim/study_export.py`
+wrote `summary.csv`, `per_seed.csv` and `curves.csv` in the same folder.
+
+On this machine the FAST_TANH run is the baseline for the tanh run. Section 14's dead-unit rate
+(39%) and srank (11/64) are an earlier snapshot from another machine. The comparison below is
+FAST_TANH and tanh in this study.
+
+### What the critic numbers are
+
+All of these are on N = 1024 replay states, in `l2f/sim/critic_snapshot.py`. Heads are in the order
+time, precision, efficiency, safety. Q_k is head k's value (discounted return, in the reward's
+units). z is a pre-activation: the linear layer's output before the nonlinearity, dimensionless.
+Layer 2 is the second hidden layer, 64 units.
+
+- Head correlation: Pearson correlation of Q_k(s, pi(s)) and Q_l(s, pi(s)). The table is the
+  minimum and maximum over the 6 pairs.
+- Top share: lambda_max / (lambda_1 + lambda_2 + lambda_3 + lambda_4), where lambda_i are the
+  eigenvalues of the covariance of the 4 head values. It is a fraction of variance. A value of 1
+  means the four heads lie on one line.
+- R^2 for head k, on the buffer action: R^2_k = 1 - Var(y_k - Q_k) / Var(y_k), where y_k is the
+  TD target, in the same units as Q_k. A value of 1 is a perfect fit to that target.
+- Saturated, layer 2: the fraction of pre-activations with |z| >= 3. Dead units: the fraction of
+  the 64 units with |z| >= 3 on at least 99% of the 1024 states.
+- srank (Kumar et al. 2021, delta = 0.01): the smallest r such that the r largest singular values
+  of the centered layer-2 features (1024 x 64) sum to at least 99% of the sum of all 64 singular
+  values.
+
+Worked values at 2M, FAST_TANH: top share 0.947 means 94.7% of the head-value variance sits on one
+axis. srank 15 means 15 singular values already hold that 99%, and the other 49 directions are the
+remaining 1%. On a unit with |z| >= 3, FAST_TANH multiplies the gradient by 0, and tanh multiplies
+it by at most 0.00987.
+
+`mlp_stats` builds layer 2's input as `fast_tanh(z1)` for both arms. The tanh critic's own forward
+uses `torch.tanh` there. On [-3, 3], fast_tanh stays within 0.024 of tanh. The head correlations,
+top share and R^2 use the critic's own forward. Layer 1 does not pass through that bridge: at 2M
+its |z| >= 3 fraction is 0.012 for FAST_TANH and 0.0006 for tanh, and its dead-unit fraction is 0
+for both.
+
+### Critic at 2M, OS-NMF-PGA, seed 70
+
+| | Shared FAST_TANH | Shared tanh |
+| --- | --- | --- |
+| Head correlation (min..max) | 0.885..0.998 | 0.875..0.983 |
+| Top share | 0.947 | 0.942 |
+| R^2 (time, precision, efficiency, safety) | 0.998, 0.997, 0.989, 0.998 | 0.998, 0.997, 0.990, 0.999 |
+| abs(z) >= 3 fraction, layer 2 | 0.386 | 0.416 |
+| Dead units, layer 2 | 0.266 (17/64) | 0.328 (21/64) |
+| srank | 15 / 64 | 16 / 64 |
+| Monte Carlo return correlation | -0.24..+0.12 | -0.05..+0.23 |
+
+Steps 200000 and 1200000 give the same answer. At 200000 the minimum correlation is still negative
+(FAST_TANH -0.45, tanh -0.49) and the top share is already 0.996 (FAST_TANH) and 0.998 (tanh). At 1200000 both are
+collapsed: FAST_TANH correlation 0.148..0.979, top share 0.915, layer-2 |z| >= 3 fraction 0.354,
+srank 20; tanh correlation 0.564..0.996, top share 0.817, layer-2 fraction 0.648, srank 12.
+That is the same collapse.
+
+### Flight, seeds 70 and 71
+
+Medians over seeds and the checkpoints from 1.2M to 2.0M, simopts, 12 ms, the ALL line in
+`ablation_log.txt`. Waypoints are the share of legs that come within 10 cm: wp05L is the 0.5 m
+test, wp08L the 0.8 m test.
+
+| Arm | Circle | Crashes | Jitter | 10 cm, 0.5 m | 10 cm, 0.8 m |
+| --- | --- | --- | --- | --- | --- |
+| OS-NMF-PGA, FAST_TANH | 8.6 cm | 8.2% | 0.110 | 52.5% | 46.5% |
+| OS-NMF-PGA, tanh | 10.1 cm | 3.2% | 0.090 | 45.0% | 44.5% |
+| Sum, FAST_TANH | 5.5 cm | 0.4% | 0.144 | 76.5% | 65.5% |
+| Sum, tanh | 5.3 cm | 0.4% | 0.119 | 79.5% | 77.5% |
+
+### The collapse stayed
+
+The collapse stayed. At 2M steps the four heads of the shared OS-NMF-PGA critic still move
+together: correlation 0.885..0.998 with FAST_TANH and 0.875..0.983 with tanh, top share 0.947 and
+0.942. The Monte Carlo group returns on the same runs correlate -0.24..+0.12 and -0.05..+0.23.
+The heads are copies of one estimated value, and the groups' own returns are weakly related. The
+layer-2 fraction with |z| >= 3 is 0.386 for FAST_TANH and 0.416 for tanh, and the units past that
+threshold on at least 99% of states are 17/64 and 21/64. FAST_TANH's gradient on that set is 0.
+Tanh's gradient there is at most sech^2(3) = 0.00987, so the dead units became nearly dead, and
+the feature rank stayed at 15 and 16 out of 64. The sum pair, same shared critic and the other
+actor aggregator, finishes within 0.2 cm (5.5 cm and 5.3 cm) at the same 0.4% crash rate. The
+shared trunk still forces the four heads onto one value, under both activations and both
+aggregators.
+
+Seeds 72-77 were left unstarted. Two seeds answer the collapse question: the critic measurement
+agrees across the two activations, and the sum pair agrees on the flight. On simopts at 12 ms,
+OS-NMF-PGA FAST_TANH crashes 13.1% on seed 70 and 3.2% on seed 71, so the 8.2% ALL rate is one
+seed. Circle on the same test is 8.1 cm and 9.1 cm for FAST_TANH (seeds 70 and 71) and
+10.7 cm and 7.5 cm for tanh. The largest flight
+gap is sum on the 0.8 m waypoint: 65.5% within 10 cm for FAST_TANH and 77.5% for tanh.
+That is a two-seed waypoint difference. Eight seeds would be the next step only for a flight
+claim of that size. They were not started.
 ## 22. Task 2: per-state conflict (2026-11-30)
 
 **Averaging can hide conflict between objectives at individual replay states.** Four runs used

@@ -1,0 +1,37 @@
+2026-11-30 17:34:59 | critic_snapshot.py | INFO | run started (script=critic_snapshot.py, started_at=2026-11-30T17:34:59-05:00)
+2026-11-30 17:34:59 | train.py | INFO | run started (script=train.py, started_at=2026-11-30T17:34:59-05:00)
+2026-11-30 17:35:02 | train.py | INFO | run 2026_11_30_17_34_59_py_E_moo4_osnmf_pga_tot1_ctanh_s70_6789: variant E, seed 70, 2000101 steps, obs 25 / critic 31, MOO parts (time, precision, efficiency, safety), aggregator osnmf_pga, env L2F_CRASH_PENALTY_OVERRIDE=400 L2F_DELAY_MAX_MS=20 L2F_DR=1 L2F_DRAG_MAX=0.03 L2F_DR_MOTOR_TAU=0.25 L2F_DR_SCALE=0.3 L2F_GAIN_WALK=0.03 L2F_GLITCH_P=0.003 L2F_GYRO_CLIP=34.9 L2F_MISSION_RAMP=800000 L2F_MOTOR_GAIN=0.05 L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500 L2F_MOTOR_OFFSET=500 L2F_MOTOR_TAU_MAX=0.09 L2F_MOTOR_TAU_MIN=0.045 L2F_OMEGA_CRASH=34.9 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_W_TIME=0.5
+2026-11-30 17:37:00 | train.py | INFO | step 100000: mean training return -514.9 over 2651 episodes (118 s)
+2026-11-30 17:39:13 | train.py | INFO | step 200000: mean training return -527.9 over 4070 episodes (250 s)
+2026-11-30 17:39:13 | critic_snapshot.py | INFO | step 200000: group-value correlation -0.49..0.90, top share 0.998, fit R2 [0.862, 0.901, 0.619, 0.994]
+2026-11-30 17:39:13 | critic_snapshot.py | INFO | step 200000: saturated [0.049346923828125, 0.4853668212890625], dead units [0.0, 0.34375], srank 31, twin slope agreement [0.601, 0.609, 0.584, 0.738] (total 0.71)
+2026-11-30 17:39:13 | critic_snapshot.py | INFO | step 200000: Monte Carlo group-return correlation -0.74..0.53 (critic on the same states [[1.0, 0.8989999890327454, 0.2680000066757202, 0.6489999890327454], [0.8989999890327454, 1.0, -0.17299999296665192, 0.9169999957084656], [0.2680000066757202, -0.17299999296665192, 1.0, -0.5379999876022339], [0.6489999890327454, 0.9169999957084656, -0.5379999876022339, 1.0]]), value vs return R2 [-0.531, -0.408, 0.03, -0.449]
+2026-11-30 17:39:13 | critic_snapshot.py | INFO | step 200000: dense future cost per group: mean [6.800000190734863, 18.079999923706055, 20.219999313354492, 12.739999771118164], 95th percentile [17.290000915527344, 43.16999816894531, 55.720001220703125, 38.529998779296875]
+2026-11-30 17:41:31 | train.py | INFO | step 300000: mean training return -684.2 over 4830 episodes (389 s)
+2026-11-30 17:43:47 | train.py | INFO | step 400000: mean training return -684.0 over 5416 episodes (525 s)
+2026-11-30 17:46:03 | train.py | INFO | step 500000: mean training return -974.7 over 5800 episodes (661 s)
+2026-11-30 17:48:21 | train.py | INFO | step 600000: mean training return -833.4 over 6092 episodes (799 s)
+2026-11-30 17:50:39 | train.py | INFO | step 700000: mean training return -909.9 over 6370 episodes (936 s)
+2026-11-30 17:52:54 | train.py | INFO | step 800000: mean training return -1237.8 over 6649 episodes (1071 s)
+2026-11-30 17:55:08 | train.py | INFO | step 900000: mean training return -1020.0 over 6961 episodes (1206 s)
+2026-11-30 17:57:24 | train.py | INFO | step 1000000: mean training return -1242.6 over 7227 episodes (1342 s)
+2026-11-30 17:59:40 | train.py | INFO | step 1100000: mean training return -1218.8 over 7474 episodes (1478 s)
+2026-11-30 18:05:33 | train.py | INFO | step 1200000: mean training return -1075.3 over 7692 episodes (1830 s)
+2026-11-30 18:05:33 | critic_snapshot.py | INFO | step 1200000: group-value correlation 0.56..1.00, top share 0.817, fit R2 [0.998, 0.996, 0.986, 0.998]
+2026-11-30 18:05:33 | critic_snapshot.py | INFO | step 1200000: saturated [0.02264404296875, 0.6479644775390625], dead units [0.0, 0.453125], srank 12, twin slope agreement [0.687, 0.688, 0.69, 0.651] (total 0.69)
+2026-11-30 18:05:33 | critic_snapshot.py | INFO | step 1200000: Monte Carlo group-return correlation -0.19..0.16 (critic on the same states [[1.0, 0.8529999852180481, 0.7770000100135803, 0.8930000066757202], [0.8529999852180481, 1.0, 0.9900000095367432, 0.527999997138977], [0.7770000100135803, 0.9900000095367432, 1.0, 0.41200000047683716], [0.8930000066757202, 0.527999997138977, 0.41200000047683716, 1.0]]), value vs return R2 [-0.377, 0.291, -0.015, 0.558]
+2026-11-30 18:05:33 | critic_snapshot.py | INFO | step 1200000: dense future cost per group: mean [12.970000267028809, 152.89999389648438, 52.45000076293945, 10.25], 95th percentile [24.670000076293945, 317.1199951171875, 114.48999786376953, 44.22999954223633]
+2026-11-30 18:07:49 | train.py | INFO | step 1300000: mean training return -750.9 over 7896 episodes (1967 s)
+2026-11-30 18:10:04 | train.py | INFO | step 1400000: mean training return -802.6 over 8106 episodes (2102 s)
+2026-11-30 18:12:22 | train.py | INFO | step 1500000: mean training return -1028.8 over 8322 episodes (2240 s)
+2026-11-30 18:14:45 | train.py | INFO | step 1600000: mean training return -1048.6 over 8539 episodes (2383 s)
+2026-11-30 18:17:07 | train.py | INFO | step 1700000: mean training return -938.3 over 8756 episodes (2525 s)
+2026-11-30 18:19:40 | train.py | INFO | step 1800000: mean training return -726.1 over 8974 episodes (2678 s)
+2026-11-30 18:22:01 | train.py | INFO | step 1900000: mean training return -682.1 over 9245 episodes (2819 s)
+2026-11-30 18:24:15 | train.py | INFO | step 2000000: mean training return -808.8 over 9455 episodes (2953 s)
+2026-11-30 18:24:15 | critic_snapshot.py | INFO | step 2000000: group-value correlation 0.87..0.98, top share 0.942, fit R2 [0.998, 0.997, 0.99, 0.999]
+2026-11-30 18:24:15 | critic_snapshot.py | INFO | step 2000000: saturated [0.000640869140625, 0.416229248046875], dead units [0.0, 0.328125], srank 16, twin slope agreement [0.846, 0.885, 0.843, 0.821] (total 0.86)
+2026-11-30 18:24:15 | critic_snapshot.py | INFO | step 2000000: Monte Carlo group-return correlation -0.05..0.23 (critic on the same states [[1.0, 0.9350000023841858, 0.9810000061988831, 0.984000027179718], [0.9350000023841858, 1.0, 0.984000027179718, 0.8579999804496765], [0.9810000061988831, 0.984000027179718, 1.0, 0.9319999814033508], [0.984000027179718, 0.8579999804496765, 0.9319999814033508, 1.0]]), value vs return R2 [-0.291, 0.288, 0.026, 0.57]
+2026-11-30 18:24:15 | critic_snapshot.py | INFO | step 2000000: dense future cost per group: mean [14.539999961853027, 101.41000366210938, 44.650001525878906, 12.100000381469727], 95th percentile [24.700000762939453, 215.3800048828125, 148.83999633789062, 35.13999938964844]
+2026-11-30 18:24:15 | train.py | INFO | Training took: 2953.2 s
+2026-11-30 18:24:15 | train.py | INFO | MOO gradient log: logs/train_moo_py_E_moo4_osnmf_pga_tot1_ctanh_s70_6789_20261130_173459.csv

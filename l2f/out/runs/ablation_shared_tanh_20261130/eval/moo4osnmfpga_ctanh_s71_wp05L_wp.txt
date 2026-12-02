@@ -1,0 +1,46 @@
+== actor_000000001200000
+waypoint episodes 50: crashed 2; legs 96 (mean 0.34 m), arrived 4 (4%)
+waypoint time to target 2.05 s, overshoot 10.0 cm, final error 18.2 cm, peak speed 0.84 m/s, power 0.1140
+waypoint final error along the leg 5.2 cm (> 0: past the target)
+waypoint 10 cm: arrived 13 (14%), time to target 2.16 s; legs 3.50 s each
+== actor_000000001300000
+waypoint episodes 50: crashed 0; legs 100 (mean 0.34 m), arrived 24 (24%)
+waypoint time to target 1.60 s, overshoot 8.8 cm, final error 12.1 cm, peak speed 0.68 m/s, power 0.0041
+waypoint final error along the leg 4.6 cm (> 0: past the target)
+waypoint 10 cm: arrived 59 (59%), time to target 1.51 s; legs 3.50 s each
+== actor_000000001400000
+waypoint episodes 50: crashed 0; legs 100 (mean 0.34 m), arrived 23 (23%)
+waypoint time to target 1.44 s, overshoot 6.6 cm, final error 10.0 cm, peak speed 0.72 m/s, power -0.0014
+waypoint final error along the leg 3.3 cm (> 0: past the target)
+waypoint 10 cm: arrived 68 (68%), time to target 1.36 s; legs 3.50 s each
+== actor_000000001500000
+waypoint episodes 50: crashed 0; legs 100 (mean 0.34 m), arrived 39 (39%)
+waypoint time to target 1.49 s, overshoot 6.1 cm, final error 8.7 cm, peak speed 0.68 m/s, power -0.0013
+waypoint final error along the leg 2.9 cm (> 0: past the target)
+waypoint 10 cm: arrived 81 (81%), time to target 1.36 s; legs 3.50 s each
+== actor_000000001600000
+waypoint episodes 50: crashed 0; legs 100 (mean 0.34 m), arrived 32 (32%)
+waypoint time to target 1.71 s, overshoot 6.3 cm, final error 9.8 cm, peak speed 0.68 m/s, power -0.0011
+waypoint final error along the leg 3.4 cm (> 0: past the target)
+waypoint 10 cm: arrived 72 (72%), time to target 1.47 s; legs 3.50 s each
+== actor_000000001700000
+waypoint episodes 50: crashed 0; legs 100 (mean 0.34 m), arrived 15 (15%)
+waypoint time to target 1.96 s, overshoot 7.0 cm, final error 13.1 cm, peak speed 0.75 m/s, power 0.0062
+waypoint final error along the leg 2.2 cm (> 0: past the target)
+waypoint 10 cm: arrived 45 (45%), time to target 1.65 s; legs 3.50 s each
+== actor_000000001800000
+waypoint episodes 50: crashed 0; legs 100 (mean 0.34 m), arrived 20 (20%)
+waypoint time to target 2.01 s, overshoot 8.4 cm, final error 12.3 cm, peak speed 0.67 m/s, power -0.0008
+waypoint final error along the leg 3.8 cm (> 0: past the target)
+waypoint 10 cm: arrived 53 (53%), time to target 1.72 s; legs 3.50 s each
+== actor_000000001900000
+waypoint episodes 50: crashed 2; legs 96 (mean 0.35 m), arrived 27 (28%)
+waypoint time to target 1.76 s, overshoot 10.2 cm, final error 9.1 cm, peak speed 0.73 m/s, power 0.0429
+waypoint final error along the leg 4.7 cm (> 0: past the target)
+waypoint 10 cm: arrived 72 (75%), time to target 1.71 s; legs 3.50 s each
+== actor_000000002000000
+waypoint episodes 50: crashed 3; legs 94 (mean 0.35 m), arrived 13 (14%)
+waypoint time to target 1.96 s, overshoot 15.1 cm, final error 16.3 cm, peak speed 0.95 m/s, power 0.0456
+waypoint final error along the leg 6.1 cm (> 0: past the target)
+waypoint 10 cm: arrived 35 (37%), time to target 1.64 s; legs 3.50 s each
+END
