@@ -19,6 +19,35 @@ dist/
 *.egg
 .eggs/
 
+# Generated builds and compiled artifacts
+builds/
+build_*/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+CTestTestfile.cmake
+build.ninja
+.ninja_deps
+.ninja_log
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.pyd
+*.pdb
+*.ilk
+
+# NumPy archives and HDF5 files
+*.npz
+*.h5
+
 # Test / coverage
 .coverage
 .coverage.*
