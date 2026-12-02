@@ -72,7 +72,8 @@ def csv_path(kind: str = 'flight', script: str | None = None,
 
 def write_csv(path: Path | str, fieldnames: list[str], rows,
               script: str | None = None,
-              generated_at: datetime | None = None) -> Path:
+              generated_at: datetime | None = None,
+              meta: dict | None = None) -> Path:
     """
     Write a CSV with metadata comment lines naming the script and time.
 
@@ -80,6 +81,8 @@ def write_csv(path: Path | str, fieldnames: list[str], rows,
 
         # script: flip.py
         # generated_at: 2026-10-09T12:11:00-04:00
+
+    followed by one ``# key: value`` line per entry of ``meta`` (e.g. the flight settings).
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -89,6 +92,8 @@ def write_csv(path: Path | str, fieldnames: list[str], rows,
     with path.open('w', newline='') as f:
         f.write(f'# script: {name}\n')
         f.write(f'# generated_at: {when.isoformat(timespec="seconds")}\n')
+        for key, value in (meta or {}).items():
+            f.write(f'# {key}: {value}\n')
         writer = csv.writer(f)
         writer.writerow(fieldnames)
         writer.writerows(rows)
