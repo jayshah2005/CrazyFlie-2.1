@@ -83,6 +83,9 @@ def main() -> None:
     ap.add_argument('--checkpoints', type=int, default=3, help='last N checkpoints per seed')
     ap.add_argument('--episodes', type=int, default=50, help='episodes per pattern and checkpoint')
     ap.add_argument('--speeds', type=float, nargs='+', default=[0.5, 1.0, 1.5])
+    ap.add_argument('--patterns', default='all',
+                    help="all (the 8 of the main test), gen (the generalisation set) or a comma list (L2F_PATTERN)")
+    ap.add_argument('--size', type=float, default=1.0, help='pattern size scale (L2F_PATTERN_SIZE; default 1)')
     ap.add_argument('--conditions', nargs='+', default=list(CONDITIONS), choices=list(CONDITIONS))
     ap.add_argument('--jobs', type=int, default=6)
     a = ap.parse_args()
@@ -91,18 +94,20 @@ def main() -> None:
     common = common_options(a.study_out / 'study.txt')
     out = a.study_out / 'eval_pattern'
     out.mkdir(exist_ok=True)
-    log.info('pattern test: arms %s, seeds %s, last %d checkpoints, %d episodes, speeds %s, conditions %s, output %s',
-             ', '.join(a.arms), a.seeds, a.checkpoints, a.episodes, a.speeds, a.conditions, out)
+    log.info('pattern test: arms %s, seeds %s, last %d checkpoints, %d episodes, speeds %s, size %g, patterns %s, conditions %s, '
+             'output %s', ', '.join(a.arms), a.seeds, a.checkpoints, a.episodes, a.speeds, a.size, a.patterns, a.conditions, out)
 
     def run(arm: str, seed: int, speed: float, cond: str) -> list[dict]:
         """Evaluate one run's last checkpoints; cached in eval_pattern/."""
-        dest = out / f'{arm}_s{seed}_{cond}_x{speed:g}.txt'
+        dest = out / (f'{arm}_s{seed}_{cond}_x{speed:g}' + (f'_size{a.size:g}' if a.size != 1 else '')
+                      + (f'_{a.patterns.replace(",", "-")}' if a.patterns != 'all' else '') + '.txt')
         if not (dest.exists() and dest.read_text().endswith('END\n')):
             folder = run_folder(a.study_out / f'{arm}_s{seed}.txt')
             if folder is None or not folder.exists():
                 log.error('%s s%d: no checkpoint folder', arm, seed)
                 return []
-            env = {**os.environ, **BASE, **common, **CONDITIONS[cond], 'L2F_PATTERN_SPEED': f'{speed:g}'}
+            env = {**os.environ, **BASE, **common, **CONDITIONS[cond], 'L2F_PATTERN_SPEED': f'{speed:g}',
+                   'L2F_PATTERN_SIZE': f'{a.size:g}', 'L2F_PATTERN': a.patterns}
             text = []
             for ck in sorted(folder.glob('actor_*.h5'))[-a.checkpoints:]:
                 res = subprocess.run([str(evaluator), str(ck), str(a.episodes), 'pattern'], env=env,
