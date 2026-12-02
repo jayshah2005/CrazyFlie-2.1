@@ -1,0 +1,61 @@
+{
+  "runs": [
+    {
+      "critic_width": 64,
+      "seed": 70,
+      "status": "complete",
+      "snapshots": [
+        600000,
+        1200000,
+        2000000
+      ],
+      "training_seconds": 3515.1,
+      "checkpoint_dir": "/mnt/c/Users/brenn/CrazyFlie_Brushless/CrazyFlie-2.1/l2f/out/checkpoints/multirotor_td3/2026_11_30_18_53_18_py_E_moo4_sum_tot1_split_s70_4",
+      "output": "l2f/out/runs/sample_conflict_wsl_20261130_2347/width64_s70"
+    },
+    {
+      "critic_width": 16,
+      "seed": 70,
+      "status": "complete",
+      "snapshots": [
+        600000,
+        1200000,
+        2000000
+      ],
+      "training_seconds": 2976.0,
+      "checkpoint_dir": "/mnt/c/Users/brenn/CrazyFlie_Brushless/CrazyFlie-2.1/l2f/out/checkpoints/multirotor_td3/2026_11_30_18_53_18_py_E_moo4_sum_tot1_split_ch16_s70_5",
+      "output": "l2f/out/runs/sample_conflict_wsl_20261130_2347/width16_s70"
+    },
+    {
+      "critic_width": 64,
+      "seed": 71,
+      "status": "complete",
+      "snapshots": [
+        600000,
+        1200000,
+        2000000
+      ],
+      "training_seconds": 3527.2,
+      "checkpoint_dir": "/mnt/c/Users/brenn/CrazyFlie_Brushless/CrazyFlie-2.1/l2f/out/checkpoints/multirotor_td3/2026_11_30_21_43_21_py_E_moo4_sum_tot1_split_s71_5",
+      "output": "l2f/out/runs/sample_conflict_wsl_20261130_2347/width64_s71"
+    },
+    {
+      "critic_width": 16,
+      "seed": 71,
+      "status": "complete",
+      "snapshots": [
+        600000,
+        1200000,
+        2000000
+      ],
+      "training_seconds": 2980.1,
+      "checkpoint_dir": "/mnt/c/Users/brenn/CrazyFlie_Brushless/CrazyFlie-2.1/l2f/out/checkpoints/multirotor_td3/2026_11_30_21_43_21_py_E_moo4_sum_tot1_split_ch16_s71_6",
+      "output": "l2f/out/runs/sample_conflict_wsl_20261130_2347/width16_s71"
+    }
+  ],
+  "minimum_available_gib": 5.458984375,
+  "maximum_observed_combined_rss_gib": 1.5138671875,
+  "maximum_swap_used_mib": 0.0,
+  "remaining_runs_require_user_instruction": false,
+  "seed71_status_file": "status_seed71.json"
+}

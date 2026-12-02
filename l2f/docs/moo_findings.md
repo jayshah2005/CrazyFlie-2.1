@@ -31,6 +31,7 @@ written to be read on its own. The detailed record of every study, with all tabl
 19. [Lessons about the process](#19-lessons-about-the-process)
 20. [Reproducing the results](#20-reproducing-the-results)
 21. [Glossary](#21-glossary)
+22. [Task 2: per-state conflict](#22-task-2-per-state-conflict-2026-11-30)
 
 ---
 
@@ -842,3 +843,66 @@ weights every 50 actor updates).
 | Huber cap | position cost quadratic near the target and linear beyond 0.2 m |
 | jitter | spread of the motor commands in hover (lower is smoother) |
 | seed | one independent training run; results vary between seeds |
+
+## 22. Task 2: per-state conflict (2026-11-30)
+
+**Averaging can hide conflict between objectives at individual replay states.** Four runs used
+split critics with hidden widths 64 and 16, seeds 70 and 71, `--agg sum --parts 4 --total 1`,
+and the unchanged spline-mix recipe in `ablation_agg16.txt`. The actor stayed 64-wide (6,084
+parameters). All runs used the same WSL build and Python package versions. At 600k, 1.2M and
+2M steps, `l2f/sim/sample_conflict.py` sampled 4,096 replay entries with replacement and measured
+all six objective pairs, task labels, position-error bins, and tilt/angular-rate risk bins.
+
+For state $i$ and objective $k$, the scaled motor slope and actor loss gradient are
+
+$$
+u_{i,k}=f_k\nabla_a Q_{1,k}(s_i^p,\pi_\theta(s_i)),\qquad
+g_{i,k}=-J_\pi(s_i)^\top u_{i,k},\qquad
+\bar g_k=\frac1N\sum_{i=1}^{N}g_{i,k}.
+$$
+
+Here $s_i$ and $s_i^p$ are the actor and privileged critic observations, $Q_{1,k}$ is the first
+twin's predicted return, $\pi_\theta$ is the actor, and $J_\pi$ its Jacobian with respect to
+parameters $\theta$. The factors $f_k$ are 1 in these runs. Motor commands are dimensionless;
+slopes and parameter gradients have reward-return units per action unit and parameter unit,
+respectively. The minus sign matches the actor's minimized negative-return loss. $N=4096$ is
+the pooled sample size; sixteen additional comparisons use the actual training batch size of 256.
+
+Cosine $c(u,v)=u^\top v/(\|u\|\|v\|)$ is dimensionless. Negative cosine denotes conflict;
+the state-conflict fraction is $F=\#\{i:c_i<0\}/N_{\rm valid}$, excluding undefined cosines.
+The table shows precision–efficiency at 1.2M. Per-state actor gradients were reconstructed
+from stored slopes and matching actor checkpoints, so the comparison uses the same parameter
+geometry as actor training.
+
+| Critic width | Seed | States in conflict: motor / actor | Pooled actor cosine | Positive actor cosines in 256-entry batches |
+| --- | --- | --- | --- | --- |
+| 64 | 70 | 86.2% / 79.1% | -0.412 | 0/16 |
+| 64 | 71 | 65.7% / 58.4% | +0.730 | 16/16 |
+| 16 | 70 | 74.4% / 70.8% | +0.287 | 16/16 |
+| 16 | 71 | 79.6% / 76.2% | -0.725 | 0/16 |
+
+- **The hidden-conflict example appears in both seeds, with different critic widths.** Most
+  individual actor gradients conflict in the 64-wide seed-71 and 16-wide seed-70 cases, while
+  all sixteen sampled update-sized batches look aligned. This does not establish a width-specific
+  failure. At 2M, actor-space precision–efficiency conflict affects 71.7–85.0% of entries across
+  the four runs; the 16-wide seed-70 pooled cosine is near zero (+0.019), and the other three are negative.
+- **The midpoint result survives twin-consistency checks.** Requiring both objectives' motor-space
+  twin cosines to exceed 0.9 leaves 547 entries for 64-wide seed 71 and 2,337 for 16-wide seed 70.
+  Valid actor gradients in those subsets conflict in 71.7% and 74.2% of entries, respectively
+  (the second subset has 2,336 valid actor entries). Coverage and undefined-gradient counts are
+  reported in the full analysis. Twin agreement measures consistency, not correctness.
+- **Situation matters, but simple context rules do not hold everywhere.** At 600k, the 16-wide
+  time–safety mean cosine changes sign between high-risk-proxy and normal states in both seeds,
+  including in actor space. Near/far precision–efficiency ordering at 2M changes between seeds.
+  Risk is a snapshot-relative tilt/angular-speed percentile proxy, not an observed crash label.
+- **The offline actor reconstruction was checked.** Maximum relative error against saved batch
+  gradients is 3.97e-8; explicit-autograd Gramian error is 6.50e-9. The detailed report defines
+  both checks and the project's custom FAST_TANH backward rule.
+
+**Verdict:** per-state aggregation merits a controlled pilot. Task 2 measured the mechanism;
+it did not implement a new aggregator or measure an improvement in tracking, crash rate, or flight.
+There are two independent training seeds per width, not twelve independent snapshot replicates.
+
+Canonical statistics: [results/task2](results/task2/README.md).
+Full study: [analysis of all four runs](../out/runs/sample_conflict_wsl_20261130_2347/analysis_all_seeds.md),
+with raw slopes, sampled observations, figures, checkpoint references, and numerical validation.
