@@ -1,0 +1,73 @@
+Build type: Release
+C++ Compiler: /usr/bin/c++
+Commit hash: 3a612e29582aa7b509bd4df8a04fb3a9dd2b2721
+CMake Warning (deprecated) at external/rl_tools/external/highfive/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning at external/rl_tools/external/highfive/CMakeLists.txt:117 (message):
+  Unit tests have been DISABLED.
+
+
+CMake Warning (deprecated) at external/rl_tools/external/json/CMakeLists.txt:1 (cmake_minimum_required):
+  Compatibility with CMake < 3.10 will be removed from a future version of
+  CMake.
+
+  Update the VERSION argument <min> value.  Or, use the <min>...<max> syntax
+  to tell CMake that the project requires at least <min> but has been updated
+  to work with policies introduced by <max> or earlier.
+This warning is for project developers.  Use -Wno-author or -Wno-deprecated
+to suppress it.
+
+CMake Warning (policy) at src/CMakeLists.txt:3 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  --help-policy CMP0167" for policy details.  Use the cmake_policy command to
+  set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+[ 89%] Built target tensorboard_logger
+[100%] Built target training_headless
+[ 89%] Built target tensorboard_logger
+[100%] Built target evaluate_robustness
+variant E, moo 0, seed 0, smoothing rate, runtime options: L2F_GYRO_CLIP=34.9 L2F_OMEGA_CRASH=34.9 L2F_POS_NOISE_MIN_X=0.003 L2F_POS_NOISE_MAX_X=0.010 L2F_POS_NOISE_MIN_Y=0.003 L2F_POS_NOISE_MAX_Y=0.010, run: checkpoints/multirotor_td3/2026_11_21_21_38_01_d+o+a+r+h+c+f+w+e+_000_mission_E_2000001_s0_gc_oc_pn_63933/
+Step: 100000 (mean return: -327.678, mean episode length: 164.603)
+Step: 200000 (mean return: -339.929, mean episode length: 102.571)
+Step: 300000 (mean return: -864.515, mean episode length: 226.411)
+Step: 400000 (mean return: -850.177, mean episode length: 276.494)
+Step: 500000 (mean return: -771.216, mean episode length: 430.592)
+Step: 600000 (mean return: -454.53, mean episode length: 465.967)
+Step: 700000 (mean return: -383.65, mean episode length: 376.53)
+Step: 800000 (mean return: 303.583, mean episode length: 471.389)
+Step: 900000 (mean return: 240.447, mean episode length: 478.976)
+Step: 1000000 (mean return: 375.826, mean episode length: 464.486)
+Step: 1100000 (mean return: 356.85, mean episode length: 441.847)
+Step: 1200000 (mean return: 478.328, mean episode length: 468.619)
+Step: 1300000 (mean return: 511.982, mean episode length: 458.106)
+Step: 1400000 (mean return: 595.584, mean episode length: 477.18)
+Step: 1500000 (mean return: 445.477, mean episode length: 438.168)
+Step: 1600000 (mean return: 419.733, mean episode length: 458.812)
+Step: 1700000 (mean return: 406.195, mean episode length: 437.305)
+Step: 1800000 (mean return: 430.328, mean episode length: 445.738)
+Step: 1900000 (mean return: 404.56, mean episode length: 469.518)
+Step: 2000000 (mean return: 261.824, mean episode length: 436.966)
+Training took: 242.253s
+checkpoint   clean                             | randomized                        | jumps 1%
+1000000  crash  0 circle   5.0 cm jitter 0.1166 | crash  3 circle  33.1 cm jitter 0.1714 | crash  0 circle   9.1 cm jitter 0.1589
+1100000  crash  0 circle   9.1 cm jitter 0.0822 | crash  1 circle  13.9 cm jitter 0.0970 | crash  0 circle  11.6 cm jitter 0.1081
+1200000  crash  0 circle   5.3 cm jitter 0.0744 | crash  0 circle  12.0 cm jitter 0.0730 | crash  0 circle   7.4 cm jitter 0.1006
+1300000  crash  0 circle   4.8 cm jitter 0.0796 | crash  0 circle   9.8 cm jitter 0.0797 | crash  0 circle   7.2 cm jitter 0.1046
+1400000  crash  0 circle   4.9 cm jitter 0.0664 | crash  0 circle  10.8 cm jitter 0.0612 | crash  0 circle   6.8 cm jitter 0.0904
+1500000  crash  0 circle   6.9 cm jitter 0.0545 | crash  1 circle  30.0 cm jitter 0.0584 | crash  0 circle   8.7 cm jitter 0.0776
+1600000  crash  0 circle   5.4 cm jitter 0.0602 | crash  0 circle   8.4 cm jitter 0.0600 | crash  0 circle   7.0 cm jitter 0.0848
+1700000  crash  0 circle   8.2 cm jitter 0.0800 | crash  0 circle  10.0 cm jitter 0.0699 | crash  1 circle  10.5 cm jitter 0.0876
+1800000  crash  0 circle   7.6 cm jitter 0.0709 | crash  2 circle  21.5 cm jitter 0.0871 | crash  0 circle   8.5 cm jitter 0.0956
+1900000  crash  0 circle  10.5 cm jitter 0.0875 | crash  1 circle  11.7 cm jitter 0.0818 | crash  0 circle  10.9 cm jitter 0.1038
+2000000  crash  0 circle   7.7 cm jitter 0.1093 | crash  0 circle   9.8 cm jitter 0.1160 | crash  0 circle   9.2 cm jitter 0.1236
+firmware: ACTOR=<chosen checkpoint>.h bash /Users/jay/Developer/brockUniversity/4F90/crazyflie/l2f/sim/../firmware/build_firmware.sh

@@ -1,0 +1,12 @@
+/cmake-build-debug*
+/cmake-build-release*
+/checkpoints
+/build
+/logs
+/.idea
+/**/*.h5
+*.bin
+# Legacy local outs (now under ../out/); keep ignoring leftovers
+/build_*
+/compare_*
+/ablation_*

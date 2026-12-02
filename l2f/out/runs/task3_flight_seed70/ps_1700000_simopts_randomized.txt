@@ -1,0 +1,16 @@
+# per-sample step 1700000 simopts randomized episodes 100 delay_ms 12
+mission: H 0.75 m, circle R 0.60 m in 10.0 s, 24.9 s total, domain randomization on, delay 12 ms
+episodes 100: crashed 96, landed on the floor 2
+  idle      tracking error mean   0.2 cm, max   2.0 cm
+  take-off  tracking error mean  48.7 cm, max 262.0 cm
+  hover     tracking error mean  80.3 cm, max 277.9 cm
+  move      tracking error mean  99.4 cm, max 301.0 cm
+  circle    tracking error mean 145.6 cm, max 479.1 cm
+  back      tracking error mean 174.4 cm, max 488.6 cm
+  hover     tracking error mean 173.6 cm, max 507.4 cm
+  landing   tracking error mean 166.5 cm, max 568.6 cm
+  ground    tracking error mean 165.6 cm, max 599.7 cm
+  hover jitter (paper metric) 0.3063, max tilt 179.8 deg
+  landing: touchdown speed 0.68 m/s, final horizontal error 4.7 cm, bounce after touchdown mean 2.1 cm / max 3.7 cm
+
+# exit 0 seconds 1.404

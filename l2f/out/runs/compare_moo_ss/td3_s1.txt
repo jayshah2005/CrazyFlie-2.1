@@ -1,0 +1,36 @@
+2026-11-22 15:49:12 | train.py | INFO | run started (script=train.py, started_at=2026-11-22T15:49:12-05:00)
+2026-11-22 15:49:13 | train.py | INFO | run 2026_11_22_15_49_12_py_E_s1_ss_21791: variant E, seed 1, 2000001 steps, obs 25 / critic 31, TD3, env L2F_DR=1 L2F_DR_SCALE=0.3 L2F_GLITCH_P=0.003 L2F_MISSION_RAMP=800000 L2F_MOTOR_GAIN=0.05 L2F_MOTOR_OFFSET=500 L2F_OMEGA_CRASH=34.9
+2026-11-22 15:49:58 | train.py | INFO | step 100000: mean training return -258.3 over 2333 episodes (45 s)
+2026-11-22 15:50:42 | train.py | INFO | step 200000: mean training return -316.5 over 3558 episodes (89 s)
+2026-11-22 15:51:19 | train.py | INFO | step 300000: mean training return -389.5 over 3962 episodes (126 s)
+2026-11-22 15:51:55 | train.py | INFO | step 400000: mean training return -274.7 over 4228 episodes (162 s)
+2026-11-22 15:52:33 | train.py | INFO | step 500000: mean training return -392.6 over 4480 episodes (200 s)
+2026-11-22 15:53:12 | train.py | INFO | step 600000: mean training return -398.4 over 4720 episodes (239 s)
+2026-11-22 15:53:52 | train.py | INFO | step 700000: mean training return -445.3 over 4949 episodes (279 s)
+2026-11-22 15:54:31 | train.py | INFO | step 800000: mean training return -405.7 over 5167 episodes (318 s)
+cf_estimator: firmware assert failed: !isnan(HPHR) (/Users/jay/crazyflie-firmware-2026.08/src/modules/src/kalman_core/kalman_core.c:249) during range 0.6760 m sd 0.0025; z 0.6770 R22 1.000000119 Pzz 4e-06; episode ends
+2026-11-22 15:55:09 | train.py | INFO | step 900000: mean training return -584.4 over 5383 episodes (356 s)
+2026-11-22 15:56:02 | train.py | INFO | step 1000000: mean training return -414.0 over 5595 episodes (408 s)
+2026-11-22 15:56:43 | train.py | INFO | step 1100000: mean training return -466.0 over 5802 episodes (450 s)
+2026-11-22 15:57:23 | train.py | INFO | step 1200000: mean training return -471.5 over 6013 episodes (489 s)
+2026-11-22 15:58:01 | train.py | INFO | step 1300000: mean training return -602.2 over 6233 episodes (528 s)
+2026-11-22 15:58:42 | train.py | INFO | step 1400000: mean training return -481.9 over 6445 episodes (568 s)
+2026-11-22 15:59:23 | train.py | INFO | step 1500000: mean training return -437.1 over 6652 episodes (609 s)
+2026-11-22 16:00:05 | train.py | INFO | step 1600000: mean training return -776.5 over 6863 episodes (651 s)
+2026-11-22 16:00:43 | train.py | INFO | step 1700000: mean training return -475.9 over 7074 episodes (690 s)
+2026-11-22 16:01:23 | train.py | INFO | step 1800000: mean training return -407.7 over 7279 episodes (730 s)
+2026-11-22 16:02:03 | train.py | INFO | step 1900000: mean training return -437.2 over 7484 episodes (770 s)
+2026-11-22 16:02:43 | train.py | INFO | step 2000000: mean training return -438.5 over 7691 episodes (810 s)
+2026-11-22 16:02:43 | train.py | INFO | Training took: 809.8 s
+2026-11-22 16:02:43 | train.py | INFO | checkpoint   clean                             | randomized                        | jumps 1%
+2026-11-22 16:02:45 | train.py | INFO | 1000000  crash  0 circle   6.9 cm jitter 0.1780 | crash  0 circle  14.9 cm jitter 0.1712 | crash  0 circle   6.6 cm jitter 0.1745
+2026-11-22 16:02:47 | train.py | INFO | 1100000  crash  0 circle   4.5 cm jitter 0.1818 | crash  0 circle  12.1 cm jitter 0.1854 | crash  0 circle   4.4 cm jitter 0.1774
+2026-11-22 16:02:50 | train.py | INFO | 1200000  crash  0 circle   4.2 cm jitter 0.1508 | crash  0 circle  12.7 cm jitter 0.1495 | crash  0 circle   4.4 cm jitter 0.1469
+2026-11-22 16:02:52 | train.py | INFO | 1300000  crash  0 circle   4.4 cm jitter 0.1428 | crash  0 circle  12.6 cm jitter 0.1393 | crash  0 circle   4.4 cm jitter 0.1375
+2026-11-22 16:02:54 | train.py | INFO | 1400000  crash  0 circle   5.6 cm jitter 0.1280 | crash  0 circle  11.2 cm jitter 0.1234 | crash  0 circle   5.7 cm jitter 0.1245
+2026-11-22 16:02:56 | train.py | INFO | 1500000  crash  0 circle   3.7 cm jitter 0.1085 | crash  0 circle   9.6 cm jitter 0.0997 | crash  0 circle   3.6 cm jitter 0.1063
+2026-11-22 16:02:58 | train.py | INFO | 1600000  crash  0 circle   5.7 cm jitter 0.1135 | crash  1 circle  18.5 cm jitter 0.1131 | crash  0 circle   5.3 cm jitter 0.1082
+2026-11-22 16:03:00 | train.py | INFO | 1700000  crash  0 circle   4.1 cm jitter 0.1207 | crash  0 circle   9.2 cm jitter 0.1183 | crash  0 circle   4.2 cm jitter 0.1201
+2026-11-22 16:03:02 | train.py | INFO | 1800000  crash  0 circle   3.7 cm jitter 0.1475 | crash  0 circle   7.7 cm jitter 0.1313 | crash  0 circle   3.5 cm jitter 0.1432
+2026-11-22 16:03:04 | train.py | INFO | 1900000  crash  0 circle   3.4 cm jitter 0.1483 | crash  0 circle   7.0 cm jitter 0.1355 | crash  0 circle   3.5 cm jitter 0.1453
+2026-11-22 16:03:07 | train.py | INFO | 2000000  crash  0 circle   4.6 cm jitter 0.1339 | crash  0 circle   7.2 cm jitter 0.1271 | crash  0 circle   4.7 cm jitter 0.1308

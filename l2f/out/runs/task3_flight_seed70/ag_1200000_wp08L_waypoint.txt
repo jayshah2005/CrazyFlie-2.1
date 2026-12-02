@@ -1,0 +1,7 @@
+# autogram step 1200000 wp08L episodes 50 eval_delay unset
+waypoint episodes 50: crashed 2; legs 96 (mean 0.45 m), arrived 3 (3%)
+waypoint time to target 1.80 s, overshoot 6.1 cm, final error 14.4 cm, peak speed 1.06 m/s, power 0.0087
+waypoint final error along the leg 1.7 cm (> 0: past the target)
+waypoint 10 cm: arrived 31 (32%), time to target 1.78 s; legs 3.50 s each
+
+# exit 0 seconds 0.478

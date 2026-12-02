@@ -1,0 +1,7 @@
+# per-sample step 1300000 wp08L episodes 50 eval_delay unset
+waypoint episodes 50: crashed 5; legs 90 (mean 0.46 m), arrived 18 (20%)
+waypoint time to target 1.88 s, overshoot 7.7 cm, final error 12.1 cm, peak speed 0.77 m/s, power 0.0681
+waypoint final error along the leg 4.1 cm (> 0: past the target)
+waypoint 10 cm: arrived 60 (67%), time to target 1.62 s; legs 3.50 s each
+
+# exit 0 seconds 0.269

@@ -1,0 +1,16 @@
+# autogram step 1600000 plain jumps episodes 100 delay_ms 12
+mission: H 0.75 m, circle R 0.60 m in 10.0 s, 24.9 s total, domain randomization off, delay 12 ms
+episodes 100: crashed 0, landed on the floor 25
+  idle      tracking error mean   0.6 cm, max   9.0 cm
+  take-off  tracking error mean   7.2 cm, max  29.1 cm
+  hover     tracking error mean   6.2 cm, max  20.5 cm
+  move      tracking error mean   6.1 cm, max  23.6 cm
+  circle    tracking error mean   6.1 cm, max  23.8 cm
+  back      tracking error mean   7.2 cm, max  26.1 cm
+  hover     tracking error mean   7.0 cm, max  29.5 cm
+  landing   tracking error mean   5.8 cm, max  23.9 cm
+  ground    tracking error mean   5.7 cm, max  21.1 cm
+  hover jitter (paper metric) 0.1396, max tilt 30.9 deg
+  landing: touchdown speed 0.25 m/s, final horizontal error 3.3 cm, bounce after touchdown mean 1.6 cm / max 6.1 cm
+
+# exit 0 seconds 1.243

@@ -1,0 +1,30 @@
+# Shared critic with torch.tanh instead of FAST_TANH (2026-11-30). The shared 4-head critic
+# collapses: its heads correlate 0.89-0.99 while the groups' Monte Carlo returns correlate
+# -0.19 to +0.19. At 2M steps, 41% of its layer-2 pre-activations are saturated and 39% of
+# its units are dead (FAST_TANH passes zero gradient for |z| >= 3), with feature srank 11/64.
+# --critic-act tanh uses torch.tanh, which never has exactly zero gradient. It helped variant
+# E's single critic and did nothing or hurt on split critics; the shared critic was never
+# tested. No --split-critic, so every arm is a shared 4-head critic. --total 1 keeps the
+# total-value loss (without it every critic crashes about 40% of the time). The sum pair
+# checks that the effect does not depend on the actor aggregator. The flag already exists
+# and defaults to fast_tanh, so the arms without it are the recipe the collapse was measured
+# on. common, test and wtest are copied unchanged from ablation_critic_arch.txt.
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_shared_tanh.txt \
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 --jobs 8 \
+#        --out l2f/out/runs/ablation_shared_tanh_20261130
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+
+arm  moo4osnmfpga                   --moo parts --parts 4 --total 1 --agg osnmf_pga
+arm  moo4osnmfpga_ctanh             --moo parts --parts 4 --total 1 --agg osnmf_pga --critic-act tanh
+arm  moo4sum                        --moo parts --parts 4 --total 1 --agg sum
+arm  moo4sum_ctanh                  --moo parts --parts 4 --total 1 --agg sum --critic-act tanh
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

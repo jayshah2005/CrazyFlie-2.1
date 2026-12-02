@@ -1,0 +1,15 @@
+# autogram step 2000000 plain randomized episodes 100 delay_ms 12
+mission: H 0.75 m, circle R 0.60 m in 10.0 s, 24.9 s total, domain randomization on, delay 12 ms
+episodes 100: crashed 0, landed on the floor 0
+  idle      tracking error mean   1.8 cm, max  13.4 cm
+  take-off  tracking error mean  21.9 cm, max  46.0 cm
+  hover     tracking error mean  13.9 cm, max  35.4 cm
+  move      tracking error mean  10.4 cm, max  20.9 cm
+  circle    tracking error mean  10.7 cm, max  21.7 cm
+  back      tracking error mean  11.1 cm, max  22.5 cm
+  hover     tracking error mean  12.2 cm, max  22.3 cm
+  landing   tracking error mean  10.5 cm, max  19.5 cm
+  ground    tracking error mean  10.4 cm, max  18.1 cm
+  hover jitter (paper metric) 0.0573, max tilt 24.5 deg
+
+# exit 0 seconds 1.476

@@ -1,0 +1,11 @@
+# training_took_s and final_mean_training_return are the train.py console lines. A blank cell means that line was not saved. The gradient CSV does not store the return.
+# final_mean_training_return is the mean of the last 200 finished episode returns at step 2000000, in the simulator reward's units. It is not a flight score.
+# checkpoint_span_s is mtime(actor_000000002000000.h5) minus mtime(actor_000000000000000.h5), in seconds. It is not the Training took line.
+# Flight columns are seed 70, checkpoints 1200000 through 2000000 (9 files). Per-checkpoint rows are flight_scores.csv. The definitions are in section 23 of moo_findings.md.
+# plain12 and simopts12 are the mission test at L2F_EVAL_DELAY_MS=12, 100 episodes, three worlds (clean, randomized, jumps).
+# circle_cm and jitter are medians of the clean world. uneven_cm is the median circle error of the randomized world, in cm. jitter is the hover motor-command standard deviation, dimensionless.
+# crashed_n is the sum of crash counts over the 9 checkpoints and the 3 worlds. The denominator is 2700 episodes. It is not a median.
+# wp05_arrived10_pct and wp08_arrived10_pct are medians, over the 9 checkpoints, of 100 * (legs within 10 cm) / (legs of episodes that did not crash). 50 episodes. The waypoint test does not set L2F_EVAL_DELAY_MS.
+run,flag,seed,critic_hidden,aggregator,steps,training_took_s,final_mean_training_return,checkpoint_span_s,plain12_circle_cm,plain12_uneven_cm,plain12_crashed_n,plain12_jitter,simopts12_circle_cm,simopts12_uneven_cm,simopts12_crashed_n,simopts12_jitter,wp05_arrived10_pct,wp08_arrived10_pct
+2026_12_01_15_54_58_py_E_moo4_svd_pga_tot1_split_ch16_ag_s70_9468,autogram,70,16,svd_pga,2000001,5875.5,-373.3,5875.166,6.7,13.9,119,0.0935,6.9,18.3,172,0.0942,65.1515,65.0000
+2026_12_01_17_35_51_py_E_moo4_svd_pga_tot1_split_ch16_ag_ps_s70_9894,per-sample,70,16,svd_pga,2000001,,,26600.163,6.7,19.8,409,0.3404,7.3,21.2,442,0.3389,61.6279,51.1111

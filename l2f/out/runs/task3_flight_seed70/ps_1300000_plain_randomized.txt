@@ -1,0 +1,16 @@
+# per-sample step 1300000 plain randomized episodes 100 delay_ms 12
+mission: H 0.75 m, circle R 0.60 m in 10.0 s, 24.9 s total, domain randomization on, delay 12 ms
+episodes 100: crashed 3, landed on the floor 77
+  idle      tracking error mean   0.2 cm, max   5.4 cm
+  take-off  tracking error mean  18.2 cm, max  60.8 cm
+  hover     tracking error mean  15.1 cm, max  82.0 cm
+  move      tracking error mean  12.7 cm, max  83.1 cm
+  circle    tracking error mean  12.1 cm, max  63.5 cm
+  back      tracking error mean  12.5 cm, max  45.6 cm
+  hover     tracking error mean  11.4 cm, max  36.7 cm
+  landing   tracking error mean  11.4 cm, max  60.4 cm
+  ground    tracking error mean  10.6 cm, max  43.0 cm
+  hover jitter (paper metric) 0.4628, max tilt 104.3 deg
+  landing: touchdown speed 0.31 m/s, final horizontal error 8.7 cm, bounce after touchdown mean 0.8 cm / max 2.7 cm
+
+# exit 0 seconds 1.554

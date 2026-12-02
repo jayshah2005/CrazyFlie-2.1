@@ -1,0 +1,16 @@
+# autogram step 1900000 simopts clean episodes 100 delay_ms 12
+mission: H 0.75 m, circle R 0.60 m in 10.0 s, 24.9 s total, domain randomization off, delay 12 ms
+episodes 100: crashed 0, landed on the floor 1
+  idle      tracking error mean   1.0 cm, max   6.1 cm
+  take-off  tracking error mean  10.6 cm, max  22.6 cm
+  hover     tracking error mean   9.0 cm, max  22.1 cm
+  move      tracking error mean   7.9 cm, max  18.0 cm
+  circle    tracking error mean   6.9 cm, max  15.8 cm
+  back      tracking error mean   6.4 cm, max  14.6 cm
+  hover     tracking error mean   8.2 cm, max  17.8 cm
+  landing   tracking error mean   6.8 cm, max  14.3 cm
+  ground    tracking error mean   6.2 cm, max  12.9 cm
+  hover jitter (paper metric) 0.1519, max tilt 28.4 deg
+  landing: touchdown speed 0.04 m/s, final horizontal error 2.2 cm, bounce after touchdown mean 0.5 cm / max 0.5 cm
+
+# exit 0 seconds 1.442

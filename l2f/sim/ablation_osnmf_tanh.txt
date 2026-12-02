@@ -1,0 +1,22 @@
+# Quick check (2026-11-30) before the 16-wide all-aggregator study: OS-NMF-PGA with tanh critics at
+# 64 and 16 wide, spline mix, seeds 70-73. Reference: moo4osnmfpga_split_spl (64 wide, FAST_TANH) from
+# ablation_generalize_20261129, same recipe and seeds.
+# Follow-up: 16-wide FAST_TANH arm (separates width from activation) and seeds 74-77 for all arms.
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_osnmf_tanh.txt \
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 8 \
+#        --out l2f/out/runs/ablation_osnmf_tanh_20261130
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+
+arm  moo4osnmfpga_split_spl_ctanh     --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-act tanh
+arm  moo4osnmfpga_split16_spl         --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16
+arm  moo4osnmfpga_split16_spl_ctanh   --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --critic-act tanh
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

@@ -1,0 +1,13 @@
+2026-11-30 17:33:28 | train.py | INFO | run started (script=train.py, started_at=2026-11-30T17:33:28-05:00)
+2026-11-30 17:33:28 | train.py | INFO | checkpoint   clean                             | randomized                        | jumps 1%
+2026-11-30 17:33:31 | train.py | INFO | 1000000  crash  1 circle  10.8 cm jitter 0.4958 | crash 38 circle  21.1 cm jitter 0.4605 | crash  1 circle  12.9 cm jitter 0.4955
+2026-11-30 17:33:34 | train.py | INFO | 1100000  crash  0 circle   6.6 cm jitter 0.4075 | crash 13 circle  14.0 cm jitter 0.3936 | crash  0 circle   8.7 cm jitter 0.4180
+2026-11-30 17:33:36 | train.py | INFO | 1200000  crash  0 circle   5.8 cm jitter 0.3740 | crash  4 circle  13.6 cm jitter 0.3583 | crash  0 circle   7.5 cm jitter 0.3911
+2026-11-30 17:33:39 | train.py | INFO | 1300000  crash  0 circle   4.3 cm jitter 0.2721 | crash  1 circle  11.4 cm jitter 0.2731 | crash  0 circle   6.6 cm jitter 0.3091
+2026-11-30 17:33:42 | train.py | INFO | 1400000  crash  0 circle   4.2 cm jitter 0.1497 | crash  1 circle   9.9 cm jitter 0.1515 | crash  0 circle   7.0 cm jitter 0.1861
+2026-11-30 17:33:44 | train.py | INFO | 1500000  crash  0 circle   6.2 cm jitter 0.0827 | crash  1 circle  10.0 cm jitter 0.0842 | crash  0 circle   8.2 cm jitter 0.1136
+2026-11-30 17:33:47 | train.py | INFO | 1600000  crash  0 circle   3.5 cm jitter 0.0641 | crash  0 circle   8.1 cm jitter 0.0630 | crash  0 circle   5.8 cm jitter 0.0915
+2026-11-30 17:33:49 | train.py | INFO | 1700000  crash  0 circle   5.1 cm jitter 0.0600 | crash  0 circle   8.6 cm jitter 0.0615 | crash  1 circle   7.9 cm jitter 0.0921
+2026-11-30 17:33:52 | train.py | INFO | 1800000  crash  0 circle   4.2 cm jitter 0.0712 | crash  0 circle   7.6 cm jitter 0.0699 | crash  0 circle   6.4 cm jitter 0.0993
+2026-11-30 17:33:55 | train.py | INFO | 1900000  crash  0 circle   4.0 cm jitter 0.0739 | crash  0 circle   7.3 cm jitter 0.0705 | crash  0 circle   6.0 cm jitter 0.1038
+2026-11-30 17:33:57 | train.py | INFO | 2000000  crash  0 circle   4.2 cm jitter 0.0687 | crash  0 circle   7.5 cm jitter 0.0652 | crash  0 circle   5.9 cm jitter 0.0966
