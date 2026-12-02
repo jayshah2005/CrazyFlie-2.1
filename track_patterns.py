@@ -15,15 +15,35 @@ point and the target velocity is given as well (the policy observes v - v_target
   triangle  0.6 m sides at 0.3 m/s
   diamond   rhombus with 1.0 x 0.6 m diagonals at 0.3 m/s
 
+Generalisation set (2026-11-30; never in training, nor used to pick seeds): curves only, some
+leaving the horizontal plane. Each moves at about 0.3 m/s along the path at speed 1:
+  spiral    out from r 0.1 m to r 0.5 m in 1.5 turns, then back in (constant path speed)
+  lissa32   Lissajous 3:2, 0.8 x 0.6 m, peak 0.5 m/s
+  trefoil   3-petal rose r = 0.4 cos 3t
+  clover    4-petal rose r = 0.4 cos 2t
+  cardioid  r = 0.3 (1 - cos t): one cusp where the target stops
+  spiro     epitrochoid: 5 small loops riding on a 0.35 m circle
+  ellipse   1.0 x 0.33 m: tight ends, gentle sides
+  helix     circle r 0.4 m whose height waves +-0.15 m once per lap
+  vcircle   vertical circle r 0.25 m in the x-z plane
+  dhelix    descending helix: circle r 0.4 m, one turn down 0.5 m, one turn back up (starts high)
+  vsine     forward 0.3 m/s, height 0.15 sin(2 pi x / 0.8 m)
+Their velocities are central differences of the positions (h = 1 ms), as in the C++ port.
+
 Speeds scale with `speed`, lengths with `size`. One lap: the closed shapes once round, sine and
-isine one 0.8 m wavelength of travel, swave one 4 s period (two jumps).
+isine one 0.8 m wavelength of travel, swave one 4 s period (two jumps), vsine one wavelength,
+dhelix one turn down and one up.
 """
 from __future__ import annotations
 
 import math
 import random
 
-NAMES = ['circle', 'eight', 'sine', 'isine', 'swave', 'square', 'triangle', 'diamond']
+NAMES = ['circle', 'eight', 'sine', 'isine', 'swave', 'square', 'triangle', 'diamond',
+         'spiral', 'lissa32', 'trefoil', 'clover', 'cardioid', 'spiro', 'ellipse',
+         'helix', 'vcircle', 'dhelix', 'vsine']
+GENERALISE = NAMES[8:]   # the generalisation set
+H_DIFF = 1e-3            # central-difference step for the generalisation set's velocities
 
 
 class TrackPattern:
@@ -61,10 +81,89 @@ class TrackPattern:
             return 0.8 * self.size / v
         if self.id == 4:
             return 4.0
+        if self.id >= 8:
+            return self._gen_lap()
         return sum(self.edge(i) for i in range(len(self.verts))) / v
 
+    # --- generalisation set: positions in the local frame, (x, y, z) before heading and mirror ---
+    def _spiral_consts(self):
+        sz = self.size
+        r0, R, turns = 0.1 * sz, 0.5 * sz, 1.5
+        th1 = 2 * math.pi * turns
+        k = (R - r0) / th1
+        return r0, k, th1, r0 * th1 + k * th1 * th1 / 2
+
+    def _gen_w(self):
+        """Angular rate of the parametric patterns (rad/s)."""
+        sp, sz = self.speed, self.size
+        v0 = 0.3 * sp
+        return {9: 0.5 * sp / (sz * math.hypot(3 * 0.4, 2 * 0.3)), 10: v0 / (2.2 * 0.4 * sz), 11: v0 / (1.54 * 0.4 * sz),
+                12: v0 / (1.27 * 0.3 * sz), 13: 0.6 * sp / sz, 14: 0.8 * sp / sz, 15: v0 / (0.4 * sz),
+                16: v0 / (0.25 * sz), 17: v0 / (0.4 * sz)}.get(self.id, 0.0)
+
+    def _gen_lap(self) -> float:
+        w = self._gen_w()
+        if self.id == 8:
+            return 2 * self._spiral_consts()[3] / (0.3 * self.speed)
+        if self.id == 10:
+            return math.pi / w
+        if self.id == 17:
+            return 2 * 2 * math.pi / w
+        if self.id == 18:
+            return 0.8 * self.size / (0.3 * self.speed)
+        return 2 * math.pi / w
+
+    def _gen_base(self, t: float) -> tuple[float, float, float]:
+        sz, a0, i = self.size, self.a0, self.id
+        w = self._gen_w()
+        if i == 8:
+            r0, k, th1, S1 = self._spiral_consts()
+            s_ = math.fmod(0.3 * self.speed * t, 2 * S1)
+            if s_ < 0:
+                s_ += 2 * S1
+            th = lambda arc: (-r0 + math.sqrt(r0 * r0 + 2 * k * arc)) / k
+            if s_ <= S1:
+                a = th(s_)
+                r, ang = r0 + k * a, a
+            else:
+                a = th(2 * S1 - s_)
+                r, ang = r0 + k * a, 2 * th1 - a
+            return r * math.cos(ang), r * math.sin(ang), 0.0
+        a = w * t + a0
+        if i == 9:
+            return 0.4 * sz * math.sin(3 * a), 0.3 * sz * math.sin(2 * a), 0.0
+        if i in (10, 11, 12):
+            r = 0.4 * sz * math.cos(3 * a) if i == 10 else (0.4 * sz * math.cos(2 * a) if i == 11 else 0.3 * sz * (1 - math.cos(a)))
+            return r * math.cos(a), r * math.sin(a), 0.0
+        if i == 13:
+            R1, d = 0.35 * sz, 0.1 * sz
+            return R1 * math.cos(a) - d * math.cos(5 * a), R1 * math.sin(a) - d * math.sin(5 * a), 0.0
+        if i == 14:
+            return 0.5 * sz * math.cos(a), 0.5 / 3 * sz * math.sin(a), 0.0
+        if i == 15:
+            R = 0.4 * sz
+            return R * math.cos(a), R * math.sin(a), 0.15 * sz * math.sin(a)
+        if i == 16:
+            R = 0.25 * sz
+            return R * math.cos(a), 0.0, R * math.sin(a)
+        if i == 17:
+            R, lap = 0.4 * sz, self._gen_lap()
+            b = w * t   # always starts at the top: no phase
+            return R * math.cos(b), R * math.sin(b), 0.25 * sz * math.cos(2 * math.pi * t / lap)
+        # 18 vsine
+        v = 0.3 * self.speed
+        k_ = 2 * math.pi / (0.8 * sz)
+        return v * t, 0.0, 0.15 * sz * math.sin(k_ * v * t + a0)
+
     def at(self, t: float) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
-        """(position, velocity) at time t, world frame, z = 0."""
+        """(position, velocity) at time t, world frame (z = 0 except vertical patterns)."""
+        if self.id >= 8:
+            b0, b, bp, bm = self._gen_base(0.0), self._gen_base(t), self._gen_base(t + H_DIFF), self._gen_base(t - H_DIFF)
+            x, y, z = (b[k] - b0[k] for k in range(3))
+            dx, dy, dz = ((bp[k] - bm[k]) / (2 * H_DIFF) for k in range(3))
+            y, dy = y * self.mirror, dy * self.mirror
+            return ((self.c * x - self.s * y, self.s * x + self.c * y, z),
+                    (self.c * dx - self.s * dy, self.s * dx + self.c * dy, dz))
         x = y = dx = dy = 0.0
         sp, sz = self.speed, self.size
         if self.id == 0:
@@ -114,3 +213,8 @@ class TrackPattern:
         pts = [self.at(i * dt)[0] for i in range(int(duration / dt) + 1)]
         xs, ys = [p[0] for p in pts], [p[1] for p in pts]
         return min(xs), max(xs), min(ys), max(ys)
+
+    def z_extent(self, duration: float, dt: float = 0.01) -> tuple[float, float]:
+        """(z min, z max) of the path over [0, duration] (0, 0 for the horizontal patterns)."""
+        zs = [self.at(i * dt)[0][2] for i in range(int(duration / dt) + 1)]
+        return min(zs), max(zs)

@@ -295,9 +295,9 @@ class Telemetry:
         else:
             self.gyro_run = 0
 
-    def save(self, path):
+    def save(self, path, meta=None):
         written = run_log.write_csv(path, COLUMNS, self.rows, script=__file__,
-                                    generated_at=datetime.now().astimezone())
+                                    generated_at=datetime.now().astimezone(), meta=meta)
         log.info('Flight log written to %s (%s samples)', written, len(self.rows))
 
     def summarize(self):
@@ -463,14 +463,18 @@ class MissionProfile:
             self.pattern = TrackPattern(args.pattern, speed=args.pattern_speed, size=args.pattern_size,
                                         heading_deg=args.pattern_heading, mirror=args.pattern_mirror,
                                         seed=args.pattern_seed)
-            laps = args.pattern_laps if args.pattern_laps else (2.0 if args.pattern in ('sine', 'isine') else 1.0)
+            laps = args.pattern_laps if args.pattern_laps else default_pattern_laps(args.pattern)
             self.t_pattern = laps * self.pattern.lap_time()
             x0, x1, y0, y1 = self.pattern.extent(self.t_pattern)
+            z0, z1 = self.pattern.z_extent(self.t_pattern)
             self.box = (x1 - x0, y1 - y0)
-            self.start = (-(x0 + x1) / 2, -(y0 + y1) / 2)  # pattern centred on the take-off point
-            (ex, ey, _), _ = self.pattern.at(self.t_pattern)
-            self.end = (self.start[0] + ex, self.start[1] + ey)
-            self.t_back_p = max(2.0, math.hypot(*self.end) / 0.25)
+            self.z_span = z1 - z0
+            # pattern centred on the take-off point, and vertically on --height
+            self.start = (-(x0 + x1) / 2, -(y0 + y1) / 2, -(z0 + z1) / 2)
+            self.z_low = args.height + self.start[2] + z0
+            (ex, ey, ez), _ = self.pattern.at(self.t_pattern)
+            self.end = (self.start[0] + ex, self.start[1] + ey, self.start[2] + ez)
+            self.t_back_p = max(2.0, math.hypot(self.end[0], self.end[1], self.end[2]) / 0.25)
 
     def middle(self):
         """Duration of the part between the first hover and the second."""
@@ -514,18 +518,19 @@ class MissionProfile:
             return 'ground', (0.0, 0.0, -self.below), (0.0, 0.0, 0.0)
         if self.pattern:
             if t < self.middle():
-                sx, sy = self.start
+                sx, sy, sz = self.start
                 if t < self.t_move:
                     f = t / self.t_move
-                    return 'move', (sx * f, sy * f, H), (sx / self.t_move, sy / self.t_move, 0.0)
+                    return 'move', (sx * f, sy * f, H + sz * f), (sx / self.t_move, sy / self.t_move, sz / self.t_move)
                 t -= self.t_move
                 if t < self.t_pattern:
-                    (px, py, _), (vx, vy, _) = self.pattern.at(t)
-                    return 'pattern', (sx + px, sy + py, H), (vx, vy, 0.0)
+                    (px, py, pz), (vx, vy, vz) = self.pattern.at(t)
+                    return 'pattern', (sx + px, sy + py, H + sz + pz), (vx, vy, vz)
                 t -= self.t_pattern
-                ex, ey = self.end
+                ex, ey, ez = self.end
                 f = t / self.t_back_p
-                return 'back', (ex * (1 - f), ey * (1 - f), H), (-ex / self.t_back_p, -ey / self.t_back_p, 0.0)
+                return ('back', (ex * (1 - f), ey * (1 - f), H + ez * (1 - f)),
+                        (-ex / self.t_back_p, -ey / self.t_back_p, -ez / self.t_back_p))
             t -= self.middle()
             if t < self.t_hover2:
                 return 'hover2', (0.0, 0.0, H), (0.0, 0.0, 0.0)
@@ -691,11 +696,12 @@ def fly_mission(scf, args, pose, tele):
                  profile.dwell, profile.v_down, profile.duration())
     elif profile.pattern:
         log.info('Mission: climb to %.2f m at %.2f m/s, pattern %s (speed x%g, size x%g, heading %.0f deg%s, '
-                 '%.1f s) in a %.2f x %.2f m box centred on the take-off point (starts at (%+.2f, %+.2f), '
-                 'ends at (%+.2f, %+.2f)), back to the centre, land at %.2f m/s (%.0f s). No PID: the '
-                 'policy flies from the floor.', profile.H, profile.v_up, args.pattern, args.pattern_speed,
-                 args.pattern_size, args.pattern_heading, ', mirrored' if args.pattern_mirror else '',
-                 profile.t_pattern, *profile.box, *profile.start, *profile.end, profile.v_down, profile.duration())
+                 '%.1f s) in a %.2f x %.2f m box centred on the take-off point, height %.2f-%.2f m (starts '
+                 'at (%+.2f, %+.2f, %+.2f), ends at (%+.2f, %+.2f, %+.2f)), back to the centre, land at %.2f '
+                 'm/s (%.0f s). No PID: the policy flies from the floor.', profile.H, profile.v_up, args.pattern,
+                 args.pattern_speed, args.pattern_size, args.pattern_heading,
+                 ', mirrored' if args.pattern_mirror else '', profile.t_pattern, *profile.box, profile.z_low,
+                 profile.z_low + profile.z_span, *profile.start, *profile.end, profile.v_down, profile.duration())
     else:
         log.info('Mission: climb to %.2f m at %.2f m/s, circle r=%.2f m in %.1f s x%g, land at '
                  '%.2f m/s (%.0f s). No PID: the policy flies from the floor.',
@@ -928,6 +934,32 @@ def fly(scf, args, pose, tele):
     log.info('Q pressed: quitting.')
 
 
+PATTERN_MIN_Z = 0.35  # m: lowest target height a pattern may reach (keeps clear of the floor)
+
+
+def default_pattern_laps(name):
+    """Laps when --pattern-laps is not given: 2 for the short forward and vertical patterns."""
+    return 2.0 if name in ('sine', 'isine', 'vsine', 'vcircle') else 1.0
+
+
+def flight_meta(args):
+    """Header lines for the flight log: what was flown, so a log identifies its flight on its own."""
+    meta = {'policy': args.policy or '(not given)', 'uri': URI, 'mode': args.mode,
+            'command': ' '.join(['rl_trigger.py'] + sys.argv[1:])}
+    if args.mode == 'mission':
+        if args.pattern:
+            meta.update(pattern=args.pattern, pattern_speed=args.pattern_speed, pattern_size=args.pattern_size,
+                        pattern_laps=args.pattern_laps or default_pattern_laps(args.pattern),
+                        pattern_heading=args.pattern_heading, pattern_mirror=args.pattern_mirror,
+                        pattern_seed=args.pattern_seed)
+        elif args.waypoints:
+            meta.update(waypoints=args.waypoints, dwell=args.dwell)
+        else:
+            meta.update(pattern='mission circle', radius=args.radius, period=args.period, laps=args.laps)
+        meta.update(height=args.height)
+    return meta
+
+
 def main(args):
     """Connect, run the pre-flight checks, configure, fly, then save and summarise the log."""
     if key_down is None:
@@ -942,6 +974,12 @@ def main(args):
     if args.pattern and (args.mode != 'mission' or args.waypoints):
         log.error('--pattern needs --mode mission and no --waypoints.')
         return
+    if args.pattern:
+        p = MissionProfile(args)
+        if p.z_low < PATTERN_MIN_Z:
+            log.error('Pattern %s at --height %.2f would go down to %.2f m (minimum %.2f m): raise --height.',
+                      args.pattern, args.height, p.z_low, PATTERN_MIN_Z)
+            return
     cflib.crtp.init_drivers()
     log.info('Connecting to %s ...', URI)
     with SyncCrazyflie(URI, cf=Crazyflie(rw_cache='./cache')) as scf:
@@ -981,7 +1019,7 @@ def main(args):
             cf.supervisor.send_arming_request(False)
             for conf in confs:
                 conf.stop()
-            tele.save(LOG_FILE)
+            tele.save(LOG_FILE, flight_meta(args))
             tele.summarize()
             # Enter is read from the keyboard directly, so the presses also queued
             # up in the console; drop them so they don't reach the shell.
@@ -1012,13 +1050,16 @@ if __name__ == '__main__':
     parser.add_argument('--pattern-size', type=float, default=1.0,
                         help='mission --pattern: size scale (default 1)')
     parser.add_argument('--pattern-laps', type=float, default=0.0,
-                        help='mission --pattern: laps (default 1; sine and isine 2 wavelengths)')
+                        help='mission --pattern: laps (default 1; sine, isine, vsine and vcircle 2)')
     parser.add_argument('--pattern-heading', type=float, default=0.0,
                         help='mission --pattern: rotate the pattern by this many degrees (default 0)')
     parser.add_argument('--pattern-mirror', action='store_true',
                         help='mission --pattern: mirror the pattern (turns the other way)')
     parser.add_argument('--pattern-seed', type=int, default=0,
                         help='mission --pattern isine: seed of the random phases (default 0)')
+    parser.add_argument('--policy', default='',
+                        help='label of the flashed policy, written to the flight log header '
+                        '(e.g. E_spl_td3_ctanh_s77); the firmware cannot report it')
     parser.add_argument('--climb-rate', type=float, default=0.25,
                         help='mission: take-off climb speed in m/s (default 0.25)')
     parser.add_argument('--ki', type=float, default=0.0,

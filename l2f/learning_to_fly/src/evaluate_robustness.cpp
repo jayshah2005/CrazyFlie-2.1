@@ -669,14 +669,71 @@ int run_waypoint(DEVICE& dev, ACTOR& actor, BUFFER& buffer, TI episodes, RNG& rn
 // behind), error peak within 1.5 s after each corner or jump (polygons, square wave), mean
 // |motor command change| per step (u in [0, 1]), crashes (training's termination).
 struct TrackPattern{
-    int id = 0;  // 0 circle, 1 eight, 2 sine, 3 isine, 4 swave, 5 square, 6 triangle, 7 diamond
+    int id = 0;  // 0 circle, 1 eight, 2 sine, 3 isine, 4 swave, 5 square, 6 triangle, 7 diamond;
+                 // generalisation set (track_patterns.py): 8 spiral, 9 lissa32, 10 trefoil, 11 clover,
+                 // 12 cardioid, 13 spiro, 14 ellipse, 15 helix, 16 vcircle, 17 dhelix, 18 vsine
     T size = 1, speed = 1;
     T c = 1, s = 0, mirror = 1;  // heading and mirror
     T a0 = 0;                    // phase (circle, eight, sine)
     T ph[3] = {0, 0, 0}, kf[3] = {1, 1, 1};  // isine phases and wavelength factors
     T vx[4] = {}, vy[4] = {};    // polygon vertices (local frame)
     int nv = 0;
-    static constexpr const char* NAMES[8] = {"circle", "eight", "sine", "isine", "swave", "square", "triangle", "diamond"};
+    static constexpr int N = 19, N_HELD_OUT = 8;  // "all" = the first 8, "gen" = the generalisation set
+    static constexpr const char* NAMES[N] = {"circle", "eight", "sine", "isine", "swave", "square", "triangle", "diamond",
+                                             "spiral", "lissa32", "trefoil", "clover", "cardioid", "spiro", "ellipse",
+                                             "helix", "vcircle", "dhelix", "vsine"};
+    // generalisation set: angular rate (rad/s), spiral constants, lap time, base position (local frame)
+    T gen_w() const {
+        const double sp = speed, sz = size, v0 = 0.3 * sp;
+        switch(id){
+            case 9: return (T)(0.5 * sp / (sz * std::hypot(3 * 0.4, 2 * 0.3)));
+            case 10: return (T)(v0 / (2.2 * 0.4 * sz));
+            case 11: return (T)(v0 / (1.54 * 0.4 * sz));
+            case 12: return (T)(v0 / (1.27 * 0.3 * sz));
+            case 13: return (T)(0.6 * sp / sz);
+            case 14: return (T)(0.8 * sp / sz);
+            case 15: return (T)(v0 / (0.4 * sz));
+            case 16: return (T)(v0 / (0.25 * sz));
+            case 17: return (T)(v0 / (0.4 * sz));
+            default: return 0;
+        }
+    }
+    void spiral_consts(double& r0, double& k, double& th1, double& S1) const {
+        r0 = 0.1 * size; const double R = 0.5 * size; th1 = 2 * M_PI * 1.5; k = (R - r0) / th1; S1 = r0 * th1 + k * th1 * th1 / 2;
+    }
+    T lap_time() const {
+        const double w = gen_w();
+        if(id == 8){ double r0, k, th1, S1; spiral_consts(r0, k, th1, S1); return (T)(2 * S1 / (0.3 * speed)); }
+        if(id == 10) return (T)(M_PI / w);
+        if(id == 17) return (T)(2 * 2 * M_PI / w);
+        if(id == 18) return (T)(0.8 * size / (0.3 * speed));
+        return (T)(2 * M_PI / w);
+    }
+    void gen_base(double t, double* b) const {
+        const double sz = size, w = gen_w();
+        b[0] = b[1] = b[2] = 0;
+        if(id == 8){
+            double r0, k, th1, S1; spiral_consts(r0, k, th1, S1);
+            double s_ = std::fmod(0.3 * speed * t, 2 * S1); if(s_ < 0) s_ += 2 * S1;
+            auto th = [&](double arc){ return (-r0 + std::sqrt(r0 * r0 + 2 * k * arc)) / k; };
+            double r, ang;
+            if(s_ <= S1){ const double a = th(s_); r = r0 + k * a; ang = a; }
+            else{ const double a = th(2 * S1 - s_); r = r0 + k * a; ang = 2 * th1 - a; }
+            b[0] = r * std::cos(ang); b[1] = r * std::sin(ang); return;
+        }
+        const double a = w * t + a0;
+        if(id == 9){ b[0] = 0.4 * sz * std::sin(3 * a); b[1] = 0.3 * sz * std::sin(2 * a); return; }
+        if(id == 10 || id == 11 || id == 12){
+            const double r = id == 10 ? 0.4 * sz * std::cos(3 * a) : (id == 11 ? 0.4 * sz * std::cos(2 * a) : 0.3 * sz * (1 - std::cos(a)));
+            b[0] = r * std::cos(a); b[1] = r * std::sin(a); return;
+        }
+        if(id == 13){ const double R1 = 0.35 * sz, d = 0.1 * sz; b[0] = R1 * std::cos(a) - d * std::cos(5 * a); b[1] = R1 * std::sin(a) - d * std::sin(5 * a); return; }
+        if(id == 14){ b[0] = 0.5 * sz * std::cos(a); b[1] = 0.5 / 3 * sz * std::sin(a); return; }
+        if(id == 15){ const double R = 0.4 * sz; b[0] = R * std::cos(a); b[1] = R * std::sin(a); b[2] = 0.15 * sz * std::sin(a); return; }
+        if(id == 16){ const double R = 0.25 * sz; b[0] = R * std::cos(a); b[2] = R * std::sin(a); return; }
+        if(id == 17){ const double R = 0.4 * sz, bb = w * t; b[0] = R * std::cos(bb); b[1] = R * std::sin(bb); b[2] = 0.25 * sz * std::cos(2 * M_PI * t / lap_time()); return; }
+        if(id == 18){ const double v = 0.3 * speed, k_ = 2 * M_PI / (0.8 * sz); b[0] = v * t; b[2] = 0.15 * sz * std::sin(k_ * v * t + a0); return; }
+    }
     void setup(){
         const T L = 0.6 * size;
         if(id == 5){ nv = 4; T x[4] = {0, L, L, 0}, y[4] = {0, 0, L, L}; for(int i = 0; i < 4; i++){ vx[i] = x[i]; vy[i] = y[i]; } }
@@ -696,6 +753,16 @@ struct TrackPattern{
     }
     // target position (relative to the start) and velocity at time t, world frame
     void at(T t, T* p, T* v) const {
+        if(id >= 8){  // positions relative to the start; velocities by central difference (h = 1 ms)
+            const double h = 1e-3;
+            double b0[3], b[3], bp[3], bm[3];
+            gen_base(0, b0); gen_base(t, b); gen_base(t + h, bp); gen_base(t - h, bm);
+            const double x = b[0] - b0[0], y = (b[1] - b0[1]) * mirror, z = b[2] - b0[2];
+            const double dx = (bp[0] - bm[0]) / (2 * h), dy = (bp[1] - bm[1]) / (2 * h) * mirror, dz = (bp[2] - bm[2]) / (2 * h);
+            p[0] = (T)(c * x - s * y); p[1] = (T)(s * x + c * y); p[2] = (T)z;
+            v[0] = (T)(c * dx - s * dy); v[1] = (T)(s * dx + c * dy); v[2] = (T)dz;
+            return;
+        }
         T x = 0, y = 0, dx = 0, dy = 0;
         if(id == 0){
             const T R = 0.4 * size, w = 0.3 * speed / R, a = w * t + a0;
@@ -761,9 +828,11 @@ int run_pattern(DEVICE& dev, ACTOR& actor, BUFFER& buffer, TI episodes, RNG& rng
     rlt::MatrixDynamic<rlt::matrix::Specification<T, TI, 1, ENVIRONMENT::ACTION_DIM>> action;
     rlt::malloc(dev, observation);
     rlt::malloc(dev, action);
-    for(int id = 0; id < 8; id++){
+    for(int id = 0; id < TrackPattern::N; id++){
         const std::string name = TrackPattern::NAMES[id];
-        if(want != "all" && ("," + want + ",").find("," + name + ",") == std::string::npos) continue;
+        if(want == "all"){ if(id >= TrackPattern::N_HELD_OUT) continue; }
+        else if(want == "gen"){ if(id < TrackPattern::N_HELD_OUT) continue; }
+        else if(("," + want + ",").find("," + name + ",") == std::string::npos) continue;
         // a random stream per pattern: its results do not depend on which other patterns ran
         rng = rlt::random::default_engine(DEVICE::SPEC::RANDOM(), 12345 + id);
         ENVIRONMENT env;
@@ -777,7 +846,9 @@ int run_pattern(DEVICE& dev, ACTOR& actor, BUFFER& buffer, TI episodes, RNG& rng
         env.mission.p_line = 1;
         rlt::malloc(dev, env);
         const T dt = env.parameters.integration.dt;
-        const TI steps = (TI)std::ceil(duration / dt);
+        T dur = duration;
+        if(id >= TrackPattern::N_HELD_OUT){ TrackPattern q; q.id = id; q.size = size; q.speed = speed; dur = std::max(duration, q.lap_time() + 1); }
+        const TI steps = (TI)std::ceil(dur / dt);
         TI crashed = 0, ok = 0;
         T err_sum = 0, err_n = 0, max_sum = 0, lag_sum = 0, lag_n = 0, ev_sum = 0, ev_n = 0, du_sum = 0, du_n = 0, worst = 0;
         std::vector<T> ev;
