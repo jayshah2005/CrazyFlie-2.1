@@ -1,0 +1,40 @@
+{
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "executable": "/tmp/team_task_2_venv/bin/python",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.15.0+cpu",
+    "torchjd": "0.18.1",
+    "numpy": "2.5.5",
+    "h5py": "3.16.0",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pybind11": "3.1.0",
+    "quadprog": "0.1.14"
+  },
+  "build": "l2f/out/builds/py/E_nb200_wsl/src",
+  "seed": 71,
+  "started_at": "2026-11-30T21:43:17.454143-05:00",
+  "thread_limits": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "source_sha256": {
+    "l2f/sim/sample_conflict.py": "5494f51888696b976841b1a1daf628d71a3fbccfe7eb3cc8636a25abfce35d6f",
+    "l2f/sim/ablation_sample_conflict.txt": "4f078f9f0df9e5db104299f8ce4ff13e075c748b054aaafc36203c59982ffb0d",
+    "l2f/py/train.py": "68cc3aa79e728df42480afc51e292290f7b2bc2966fa5aaa0aebad584246338c",
+    "l2f/py/moo.py": "5ce1f0c75d4d3aad2a2061c2c97f373e35c35713d737d061e4e1c998e8b8ace1"
+  },
+  "memory_stop_policy": {
+    "minimum_available_gib": 1.0,
+    "maximum_additional_swap_mib": 256
+  },
+  "build_configuration": {
+    "build_type": "Release",
+    "cxx_flags": "-DL2F_BRUSHLESS -DL2F_REAL_NOISE -DL2F_ANG_ACC_WEIGHT=2e-4 -DL2F_LANDING_SPEED_WEIGHT=5 -DL2F_POS_INTEGRAL -DL2F_MISSION -DL2F_STEP_LIMIT=2000001 -DL2F_REPLAY_CAP=700000 -DL2F_RPM_OBS -DL2F_HISTORY=0 -DL2F_CRASH_PENALTY=200 -DL2F_SURVIVAL_BONUS=0 -DL2F_ACTION_RATE_WEIGHT=1",
+    "openblas": "ON",
+    "python_executable_used": "/tmp/team_task_2_venv/bin/python",
+    "generated_build_files_in_pr": false
+  }
+}

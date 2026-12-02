@@ -45,3 +45,11 @@ is in `split_agg/summary_4seeds.csv`.
 `circle`, `jitter`); and the MOO gradient log averaged per 50k steps (`cos_<a>_<b>`, `weight_<g>`,
 `norm_<g>`, `step_norm`). Regenerate with
 `python l2f/sim/study_export.py --study-dir <ablation output folder> --out <folder>`.
+
+## Task 2: per-state conflict (2026-11-30)
+
+[Task 2 statistics and review guide](task2/README.md) cover split critics at widths 64 and 16,
+seeds 70 and 71, with measurements at 600k, 1.2M and 2M training steps. The CSVs include all
+six objective pairs, situation breakdowns, twin checks, and actor-space reconstruction.
+The independent unit is the training seed. See [moo_findings.md, section 22](../moo_findings.md#22-task-2-per-state-conflict-2026-11-30)
+for the verdict and links to the archived study.
