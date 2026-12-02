@@ -1,0 +1,26 @@
+{
+  "completed_at": "2026-11-30T23:18:32.264048-05:00",
+  "checks": [
+    {
+      "command": "python l2f/py/test_sim.py --build l2f/out/builds/py/E_nb200_wsl/src --steps 3000",
+      "result": "passed; exact reference observations, rewards and terminations"
+    },
+    {
+      "command": "python l2f/py/test_networks.py --build l2f/out/builds/py/E_nb200_wsl/src --checkpoint <width64_seed70_actor_2M.h5>",
+      "result": "passed; PyTorch vs C++ action error 4.5e-7, exact H5 round trip, matching generated headers, activation and optimizer checks"
+    },
+    {
+      "command": "python l2f/py/test_moo.py --build l2f/out/builds/py/E_nb200_wsl/src",
+      "result": "passed; grouping, Sum/UPGrad gradients, parts=1 TD3 identity, task sampling"
+    },
+    {
+      "command": "python l2f/out/runs/sample_conflict_wsl_20261130_2347/task2_analyze.py",
+      "result": "all 12 reconstructions passed; report tables independently checked against source snapshots"
+    }
+  ],
+  "test_environment_note": "qpsolvers 4.13.0 was installed after training for the existing UPGrad regression check. Completed training used sum aggregation and the package versions recorded in environment.json/environment_seed71.json.",
+  "csv_exports": [
+    "task2_analyze_combined_summary_20261130_224306.csv",
+    "task2_analyze_combined_batches_20261130_224306.csv"
+  ]
+}

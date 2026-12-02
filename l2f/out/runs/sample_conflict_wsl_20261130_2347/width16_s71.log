@@ -1,0 +1,30 @@
+2026-11-30 21:43:20 | sample_conflict.py | INFO | run started (script=sample_conflict.py, started_at=2026-11-30T21:43:20-05:00)
+2026-11-30 21:43:20 | ablation.py | INFO | run started (script=ablation.py, started_at=2026-11-30T21:43:20-05:00)
+2026-11-30 21:43:21 | train.py | INFO | run started (script=train.py, started_at=2026-11-30T21:43:21-05:00)
+2026-11-30 21:43:23 | train.py | INFO | run 2026_11_30_21_43_21_py_E_moo4_sum_tot1_split_ch16_s71_6: variant E, seed 71, 2000101 steps, obs 25 / critic 31, MOO parts (time, precision, efficiency, safety), aggregator sum, env L2F_CRASH_PENALTY_OVERRIDE=400 L2F_DELAY_MAX_MS=20 L2F_DR=1 L2F_DRAG_MAX=0.03 L2F_DR_MOTOR_TAU=0.25 L2F_DR_SCALE=0.3 L2F_GAIN_WALK=0.03 L2F_GLITCH_P=0.003 L2F_GYRO_CLIP=34.9 L2F_MISSION_RAMP=800000 L2F_MOTOR_GAIN=0.05 L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500 L2F_MOTOR_OFFSET=500 L2F_MOTOR_TAU_MAX=0.09 L2F_MOTOR_TAU_MIN=0.045 L2F_OMEGA_CRASH=34.9 L2F_POS_CAP=0.2 L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_W_TIME=0.5
+2026-11-30 21:45:25 | train.py | INFO | step 100000: mean training return -484.6 over 2233 episodes (123 s)
+2026-11-30 21:47:55 | train.py | INFO | step 200000: mean training return -504.1 over 3680 episodes (273 s)
+2026-11-30 21:50:16 | train.py | INFO | step 300000: mean training return -714.2 over 4222 episodes (414 s)
+2026-11-30 21:52:45 | train.py | INFO | step 400000: mean training return -719.8 over 4496 episodes (562 s)
+2026-11-30 21:55:12 | train.py | INFO | step 500000: mean training return -743.6 over 4754 episodes (709 s)
+2026-11-30 21:57:38 | train.py | INFO | step 600000: mean training return -773.1 over 5001 episodes (855 s)
+2026-11-30 21:57:39 | sample_conflict.py | INFO | step 600000: saved 4096 states, 16 batches and 96 pair/situation rows to l2f/out/runs/sample_conflict_wsl_20261130_2347/width16_s71
+2026-11-30 22:00:10 | train.py | INFO | step 700000: mean training return -866.7 over 5239 episodes (1007 s)
+2026-11-30 22:02:38 | train.py | INFO | step 800000: mean training return -991.8 over 5520 episodes (1156 s)
+2026-11-30 22:05:08 | train.py | INFO | step 900000: mean training return -1019.2 over 5737 episodes (1305 s)
+2026-11-30 22:07:38 | train.py | INFO | step 1000000: mean training return -801.8 over 5959 episodes (1456 s)
+2026-11-30 22:10:06 | train.py | INFO | step 1100000: mean training return -766.7 over 6162 episodes (1603 s)
+2026-11-30 22:12:37 | train.py | INFO | step 1200000: mean training return -853.7 over 6375 episodes (1755 s)
+2026-11-30 22:12:38 | sample_conflict.py | INFO | step 1200000: saved 4096 states, 16 batches and 96 pair/situation rows to l2f/out/runs/sample_conflict_wsl_20261130_2347/width16_s71
+2026-11-30 22:15:08 | train.py | INFO | step 1300000: mean training return -808.4 over 6581 episodes (1906 s)
+2026-11-30 22:17:39 | train.py | INFO | step 1400000: mean training return -723.8 over 6782 episodes (2056 s)
+2026-11-30 22:20:12 | train.py | INFO | step 1500000: mean training return -687.5 over 6983 episodes (2209 s)
+2026-11-30 22:22:46 | train.py | INFO | step 1600000: mean training return -728.7 over 7186 episodes (2364 s)
+2026-11-30 22:25:26 | train.py | INFO | step 1700000: mean training return -724.1 over 7393 episodes (2523 s)
+2026-11-30 22:27:57 | train.py | INFO | step 1800000: mean training return -606.1 over 7597 episodes (2674 s)
+2026-11-30 22:30:28 | train.py | INFO | step 1900000: mean training return -474.6 over 7800 episodes (2825 s)
+2026-11-30 22:33:01 | train.py | INFO | step 2000000: mean training return -460.8 over 8006 episodes (2979 s)
+2026-11-30 22:33:02 | sample_conflict.py | INFO | step 2000000: saved 4096 states, 16 batches and 96 pair/situation rows to l2f/out/runs/sample_conflict_wsl_20261130_2347/width16_s71
+2026-11-30 22:33:03 | train.py | INFO | Training took: 2980.1 s
+2026-11-30 22:33:03 | train.py | INFO | MOO gradient log: logs/train_moo_py_E_moo4_sum_tot1_split_ch16_s71_6_20261130_214321.csv
+2026-11-30 22:33:03 | sample_conflict.py | INFO | completed all 3 requested snapshots
