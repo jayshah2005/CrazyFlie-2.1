@@ -69,7 +69,7 @@ def make_agent(args, cfg, info, weights=None):
                   critic_agg=args.critic_agg, critic_norm=args.critic_norm, critic_hidden=args.critic_hidden,
                   critic_towers=args.critic_towers, critic_norm_by=args.critic_norm_by,
                   critic_layer_norm=args.critic_layer_norm, crash_split=crash_split_of(args),
-                  critic_agg_params=args.critic_agg_params)
+                  critic_agg_params=args.critic_agg_params, osnmf_max_iters=args.osnmf_max_iters)
 
 
 def crash_split_of(args):
@@ -95,6 +95,8 @@ def run_tag(args):
             ('_ln' if args.critic_layer_norm else '') + ('_csplit' if args.crash_split else '')
     elif args.moo == 'tasks':
         tag += f'_tasks{args.tasks}_{args.agg}'
+    if args.osnmf_max_iters is not None:
+        tag += f'_iters{args.osnmf_max_iters}'
     if args.critic_act != 'fast_tanh':
         tag += f'_c{args.critic_act}'
     if args.no_weight_curriculum:
@@ -162,6 +164,8 @@ def train(args, extra_env):
              args.seed, cfg.steps, info['obs_dim'], info['obs_dim_privileged'],
              f'MOO {args.moo} ({", ".join(agent.names)}), aggregator {args.agg}' if args.moo else 'TD3',
              ' '.join(f'{k}={v}' for k, v in sorted(env.items())))
+    if args.osnmf_max_iters is not None:
+        log.info('actor aggregator configuration: %r', agent.aggregator)
     episode_step, episode_return, returns = 0, 0.0, []
     done = np.array([True])
     t0 = time.time()
@@ -191,6 +195,9 @@ def train(args, extra_env):
             sim.reset(done)
             if t:
                 returns.append(episode_return)
+                if len(returns) % 500 == 0:
+                    log.info('step %d: completed %d episodes; mean training return %.1f (%.0f s)',
+                             t, len(returns), np.mean(returns[-200:]), time.time() - t0)
             episode_step, episode_return = 0, 0.0
         obs, obs_p = sim.observe()
         act = agent.act(obs, rng)
@@ -257,6 +264,8 @@ def main():
     parser.add_argument('--evaluate-run', type=Path, help='only score the checkpoints of this run folder')
     parser.add_argument('--moo', choices=['parts', 'tasks'], help='multi-objective TD3 (moo.py): framing A or B')
     parser.add_argument('--agg', default='sum', choices=AGGREGATORS, help='TorchJD aggregator (--moo)')
+    parser.add_argument('--osnmf-max-iters', type=int,
+                        help='maximum factorization iterations for the actor OS-NMF-PGA aggregator (library default: 30)')
     parser.add_argument('--group-scale', default='',
                         help='factors on the reward groups, "time=a,precision=b,efficiency=c,safety=d" (the crash '
                         'penalty is not scaled); reward_check.py prints the factors that equalise the groups')
@@ -304,6 +313,11 @@ def main():
     parser.add_argument('--hard', action='store_true', help='the harder episode mix of --tasks 9 (HARD=1)')
     parser.add_argument('--episodes', type=int, default=15, help='evaluation episodes per condition')
     args = parser.parse_args()
+    if args.osnmf_max_iters is not None:
+        if not args.moo or args.agg != 'osnmf_pga':
+            parser.error('--osnmf-max-iters requires --moo and --agg osnmf_pga')
+        if args.osnmf_max_iters < 1:
+            parser.error('--osnmf-max-iters must be a positive integer')
     if (args.critic_agg or args.critic_norm or args.critic_hidden or args.critic_towers or args.critic_layer_norm
             or args.crash_split) and args.moo != 'parts':
         parser.error('the --critic-* options and --crash-split need --moo parts')

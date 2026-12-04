@@ -87,7 +87,7 @@ def part_factors(group_scale, part_names):
     return f
 
 
-def make_aggregator(name, m):
+def make_aggregator(name, m, osnmf_max_iters=None):
     """TorchJD aggregator `name` for m objectives (preference vectors all ones)."""
     ones = torch.ones(m)
     makers = {'sum': aggregation.Sum, 'mean': aggregation.Mean,
@@ -100,6 +100,10 @@ def make_aggregator(name, m):
               'cagrad': lambda: aggregation.CAGrad(c=0.5)}
     if name not in makers:
         raise ValueError(f'unknown aggregator {name} ({", ".join(AGGREGATORS)})')
+    if osnmf_max_iters is not None:
+        if name != 'osnmf_pga':
+            raise ValueError('osnmf_max_iters requires the osnmf_pga aggregator')
+        return aggregation.OSNMFPGA(max_iters=osnmf_max_iters)
     return makers[name]()
 
 
@@ -146,7 +150,7 @@ class MooTD3(TD3):
     def __init__(self, cfg, obs_dim, obs_dim_p, act_dim, agg='sum', parts=8, tasks=0, total=None, norm=False,
                  log_every=50, objectives=None, grouping='default', agg_start=0, head_scale=False, split_critic=False,
                  critic_agg=None, critic_norm=False, critic_hidden=None, critic_towers=False, critic_norm_by='error',
-                 critic_layer_norm=False, crash_split=None, critic_agg_params='shared'):
+                 critic_layer_norm=False, crash_split=None, critic_agg_params='shared', osnmf_max_iters=None):
         self.tasks = tasks
         if grouping == 'regroup' and parts not in REGROUP_OF:
             raise ValueError('--grouping regroup needs parts 4 or 5')
@@ -236,7 +240,7 @@ class MooTD3(TD3):
         self.agg_name = agg
         if agg == 'task_share' and not tasks:
             raise ValueError('task_share needs tasks')
-        self.aggregator = None if agg == 'task_share' else make_aggregator(agg, self.n_obj)
+        self.aggregator = None if agg == 'task_share' else make_aggregator(agg, self.n_obj, osnmf_max_iters)
         # agg_start > 0: the plain sum until that step, then `agg` (the aggregators act mostly during
         # the curriculum ramp, when the crash term dominates; ablation_aggregators, 2026-11-23)
         self.agg_start = agg_start
