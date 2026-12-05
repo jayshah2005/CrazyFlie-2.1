@@ -65,6 +65,7 @@ from cflib.crtp.crtpstack import CRTPPacket, CRTPPort
 from cflib.utils import uri_helper
 from cflib.utils.reset_estimator import reset_estimator
 
+import mocap
 import run_log
 from track_patterns import NAMES as PATTERNS, TrackPattern
 
@@ -99,7 +100,10 @@ COLUMNS = ['drone_ms', 'phase', 'x', 'y', 'z', 'yaw_deg', 'vbat',
            'out1', 'out2', 'out3', 'out4', 'rpm1', 'rpm2', 'rpm3', 'rpm4',
            'comp_x', 'comp_y', 'comp_z',  # mission: target correction (err_* is w.r.t. the corrected target)
            'lh_status', 'lh_receive', 'lh_active',  # Lighthouse: 2 = estimating; base-station bit masks
-           'rin1', 'rin2', 'rin3', 'rin4']
+           'rin1', 'rin2', 'rin3', 'rin4',
+           # --mocap: newest motion-capture pose when the row arrived (ground truth; age = how old
+           # it was), and the laptop clock, to line rows up with logs/rl_trigger_mocap_*.csv
+           'mocap_x', 'mocap_y', 'mocap_z', 'mocap_yaw', 'mocap_age_ms', 'wall_s']
 
 
 LH_VARS = ['lighthouse.status', 'lighthouse.bsReceive', 'lighthouse.bsActive']
@@ -258,6 +262,7 @@ class Telemetry:
         self.phase = 'idle'
         self.latest = {}  # newest values from the other log blocks
         self.comp = (0.0, 0.0, 0.0)  # mission target correction currently applied
+        self.mocap = None  # mocap.MocapStream with --mocap
         # gyro saturation (every 10 ms sample, not only the 20 ms CSV rows)
         self.gyro_samples = 0
         self.gyro_saturated = 0
@@ -276,7 +281,15 @@ class Telemetry:
             b.get('rltm.m1'), b.get('rltm.m2'), b.get('rltm.m3'), b.get('rltm.m4'),
         ] + [b.get(name) for name in EXTRA] + list(self.comp)
             + [b.get(name) for name in LH_VARS]
-            + [b.get(name) for name in RPM_IN_VARS])
+            + [b.get(name) for name in RPM_IN_VARS]
+            + self.mocap_cells())
+
+    def mocap_cells(self):
+        """mocap_x .. wall_s for one row."""
+        m = self.mocap.latest() if self.mocap is not None else None
+        cells = [None] * 5 if m is None else [round(m[0], 4), round(m[1], 4), round(m[2], 4),
+                                              round(m[3], 2), round(1000 * m[4], 1)]
+        return cells + [round(time.time(), 4)]
 
     def other_cb(self, timestamp, data, logconf):
         """Remember the newest values of a secondary log block."""
@@ -584,7 +597,81 @@ def configure(cf, args):
         set_param(cf, 'rlt.motor_warmup', 0)
 
 
-def preflight(scf, args):
+def start_mocap(scf, args):
+    """--mocap: set up the Kalman estimator for external pose, start streaming the rigid body to the
+    drone and wait for the first pose. Returns the MocapStream, or None to abort."""
+    cf = scf.cf
+    log.info('Motion capture: %s, body %r, sending the pose at up to %.0f Hz.', args.mocap,
+             args.mocap_body, args.mocap_rate)
+    set_param(cf, 'stabilizer.estimator', 2)  # Kalman: fuses the external pose
+    if cf.param.toc.get_element_by_complete_name('locSrv.extQuatStdDev') is not None:
+        set_param(cf, 'locSrv.extQuatStdDev', args.ext_quat_std)
+    try:
+        if args.mocap == 'vicon':
+            source = mocap.ViconSource(args.mocap_host, args.mocap_body)
+        elif args.mocap == 'udp':
+            source = mocap.UdpSource(args.mocap_port)
+        else:
+            source = mocap.FakeSource()
+    except Exception as exc:  # noqa: BLE001 - connection problems end here with a clear message
+        log.error('Motion capture: could not connect (%s).', exc)
+        return None
+    stream = mocap.MocapStream(cf, source, rate_hz=args.mocap_rate, log=log)
+    stream.start()
+    if not stream.wait_for_pose(3.0):
+        log.error('Motion capture: no pose of %r within 3 s (bodies seen: %s). Check the body name, '
+                  'that its markers are visible, and the network path.', args.mocap_body,
+                  ', '.join(source.names()) or 'none')
+        stream.stop()
+        return None
+    return stream
+
+
+def check_mocap_agrees(pose, stream, args):
+    """After the estimator reset: the onboard estimate must agree with the motion-capture pose, else
+    the axes or the rigid body's orientation are off (the policy would fly in the wrong frame)."""
+    m = stream.latest()
+    if m is None:
+        log.error('Motion capture: no pose.')
+        return False
+    dist = math.dist((pose['x'], pose['y'], pose['z']), m[:3])
+    dyaw = (pose['yaw'] - m[3] + 180) % 360 - 180
+    log.info('Motion capture: (%.3f, %.3f, %.3f) yaw %.1f deg; estimate differs by %.1f cm, yaw %.1f deg.',
+             *m[:4], 100 * dist, dyaw)
+    if dist > args.mocap_agree_m or abs(dyaw) > 5:
+        log.error('The estimate does not follow the motion capture (%.1f cm, %.1f deg apart): check '
+                  'stabilizer.estimator, the radio link, and that the rigid body has x = drone forward, '
+                  'z = up.', 100 * dist, dyaw)
+        return False
+    return True
+
+
+def mocap_check(scf, stream, seconds):
+    """--mocap-check: no motors. Print the motion-capture pose next to the onboard estimate every
+    0.5 s for `seconds` s, to check by hand that position, axes and yaw follow."""
+    est = {}
+    lg = LogConfig(name='MocapCheck', period_in_ms=50)
+    for name in ('stateEstimate.x', 'stateEstimate.y', 'stateEstimate.z', 'stateEstimate.yaw'):
+        lg.add_variable(name, 'float')
+    lg.data_received_cb.add_callback(lambda t, d, c: est.update(d))
+    scf.cf.log.add_config(lg)
+    lg.start()
+    log.info('Mocap check for %.0f s: move the drone by hand (forward = +x, left = +y, up = +z, turn left '
+             '= +yaw). Motors stay off.', seconds)
+    end = time.time() + seconds
+    while time.time() < end:
+        time.sleep(0.5)
+        m = stream.latest()
+        if m is None or not est:
+            log.info('waiting for data (mocap %s, estimate %s)', m is not None, bool(est))
+            continue
+        e = [est[f'stateEstimate.{k}'] for k in ('x', 'y', 'z', 'yaw')]
+        log.info('mocap (%+.3f, %+.3f, %+.3f) yaw %+6.1f | estimate (%+.3f, %+.3f, %+.3f) yaw %+6.1f | '
+                 'diff %.1f cm | mocap age %.0f ms', *m[:4], *e, 100 * math.dist(m[:3], e[:3]), 1000 * m[4])
+    lg.stop()
+
+
+def preflight(scf, args, stream=None):
     """Check firmware, estimator, battery, yaw and the emergency-stop lock. Returns the start pose, or None to abort.
 
     Arming is checked later, by wait_armed().
@@ -608,10 +695,12 @@ def preflight(scf, args):
         log.error('Battery %.2f V is below %.2f V. Charge it: the policy does '
                   'not model battery sag.', pose['vbat'], args.min_vbat)
         return None
+    if stream is not None and not check_mocap_agrees(pose, stream, args):
+        return None
     if abs(pose['yaw']) > args.max_yaw_deg:
-        log.error('Yaw is %.1f deg. The policy turns to yaw 0 of the Lighthouse '
-                  'frame: rotate the drone to face +X (within %.0f deg) and retry.',
-                  pose['yaw'], args.max_yaw_deg)
+        log.error('Yaw is %.1f deg. The policy turns to yaw 0 of the position frame (%s): '
+                  'rotate the drone to face +X (within %.0f deg) and retry.',
+                  pose['yaw'], 'motion capture' if stream is not None else 'Lighthouse', args.max_yaw_deg)
         return None
     if supervisor_locked(scf):
         log.error('The drone is locked (emergency stop from the previous run). '
@@ -796,6 +885,18 @@ def fly_mission(scf, args, pose, tele):
                                 'LANDING.', vbat, args.land_vbat, height)
             else:
                 low_vbat_since = None
+        # Safety 3 (--mocap): the motion capture lost the drone (markers hidden, stream stopped).
+        # Without poses the estimate only integrates the IMU and drifts; land while it is fresh.
+        if tele.mocap is not None and abort_start is None and tele.mocap.age() > args.mocap_timeout:
+            if last_cmd is None or height < args.cut_height:
+                log.error('Motion capture lost the drone for %.2f s on the floor: mission stopped.',
+                          tele.mocap.age())
+                tele.phase = 'mocap_lost'
+                done = True
+                continue
+            abort_start = now
+            log.warning('Motion capture lost the drone for %.2f s at %.2f m: AUTOMATIC LANDING on the '
+                        'IMU estimate (Ctrl+C cuts the motors).', tele.mocap.age(), height)
         if abort_start is None and not flying:
             if last_phase == 'sit' or last_cmd is None or height < args.cut_height:
                 log.warning('Stopped (Enter) on the floor: motors cut, mission aborted.')
@@ -957,7 +1058,24 @@ def flight_meta(args):
         else:
             meta.update(pattern='mission circle', radius=args.radius, period=args.period, laps=args.laps)
         meta.update(height=args.height)
+    if args.mocap != 'none':
+        meta.update(mocap=args.mocap, mocap_body=args.mocap_body, mocap_host=args.mocap_host,
+                    mocap_log=MOCAP_LOG_FILE.name)
     return meta
+
+
+MOCAP_LOG_FILE = run_log.csv_path('mocap', script=__file__, when=STARTED_AT)
+
+
+def save_mocap(stream, args):
+    """Write every motion-capture sample (ground truth) and log the stream quality."""
+    run_log.write_csv(MOCAP_LOG_FILE, mocap.COLUMNS, stream.samples, script=__file__,
+                      generated_at=datetime.now().astimezone(),
+                      meta={'source': args.mocap, 'body': args.mocap_body, 'host': args.mocap_host,
+                            'flight_log': LOG_FILE.name})
+    s = stream.summary()
+    log.info('Motion capture: %d frames at %.0f Hz, %.1f%% without the body, longest gap %.0f ms '
+             '(%s).', s['frames'], s['rate_hz'], s['lost_pct'], 1000 * s['longest_gap_s'], MOCAP_LOG_FILE)
 
 
 def main(args):
@@ -980,50 +1098,74 @@ def main(args):
             log.error('Pattern %s at --height %.2f would go down to %.2f m (minimum %.2f m): raise --height.',
                       args.pattern, args.height, p.z_low, PATTERN_MIN_Z)
             return
+    if args.mocap_check and args.mocap == 'none':
+        log.error('--mocap-check needs --mocap vicon, udp or fake.')
+        return
     cflib.crtp.init_drivers()
     log.info('Connecting to %s ...', URI)
     with SyncCrazyflie(URI, cf=Crazyflie(rw_cache='./cache')) as scf:
-        pose = preflight(scf, args)
-        if pose is None:
-            return
-        configure(scf.cf, args)
-
-        cf = scf.cf
-        tele = Telemetry()
-        tele.flow = FlowSwitch(cf, args.flow_off_below)
-        confs = start_telemetry(scf, tele, slow=args.slow_telemetry)
-        watch_console(cf)
-
-        # Emergency-stop watchdog: the firmware cuts the motors if these
-        # keep-alives stop for 1 s (script crash, frozen laptop, lost radio).
-        alive = threading.Event()
-        alive.set()
-
-        def keep_alive():
-            while alive.is_set():
-                cf.supervisor.send_emergency_stop_watchdog()
-                time.sleep(0.2)
-
-        threading.Thread(target=keep_alive, daemon=True).start()
-        cf.supervisor.send_arming_request(True)  # the brushless firmware requires arming
+        stream = None
+        if args.mocap != 'none':
+            stream = start_mocap(scf, args)
+            if stream is None:
+                return
         try:
-            if wait_armed(tele):
-                fly(scf, args, pose, tele)
-        except KeyboardInterrupt:
-            log.warning('Ctrl+C: EMERGENCY STOP, cutting motors.')
-            cf.supervisor.send_emergency_stop()
+            if args.mocap_check:
+                log.info('Resetting the estimator on the motion-capture pose ...')
+                reset_estimator(scf)
+                mocap_check(scf, stream, args.mocap_check)
+            else:
+                fly_session(scf, args, stream)
         finally:
-            alive.clear()
-            cf.commander.send_stop_setpoint()
-            tele.flow.restore()
-            cf.supervisor.send_arming_request(False)
-            for conf in confs:
-                conf.stop()
-            tele.save(LOG_FILE, flight_meta(args))
-            tele.summarize()
-            # Enter is read from the keyboard directly, so the presses also queued
-            # up in the console; drop them so they don't reach the shell.
-            flush_keyboard()
+            if stream is not None:
+                stream.stop()
+                save_mocap(stream, args)
+
+
+def fly_session(scf, args, stream):
+    """Pre-flight checks, configure, arm, fly, then save and summarise the flight log."""
+    pose = preflight(scf, args, stream)
+    if pose is None:
+        return
+    configure(scf.cf, args)
+
+    cf = scf.cf
+    tele = Telemetry()
+    tele.mocap = stream
+    tele.flow = FlowSwitch(cf, args.flow_off_below)
+    confs = start_telemetry(scf, tele, slow=args.slow_telemetry)
+    watch_console(cf)
+
+    # Emergency-stop watchdog: the firmware cuts the motors if these
+    # keep-alives stop for 1 s (script crash, frozen laptop, lost radio).
+    alive = threading.Event()
+    alive.set()
+
+    def keep_alive():
+        while alive.is_set():
+            cf.supervisor.send_emergency_stop_watchdog()
+            time.sleep(0.2)
+
+    threading.Thread(target=keep_alive, daemon=True).start()
+    cf.supervisor.send_arming_request(True)  # the brushless firmware requires arming
+    try:
+        if wait_armed(tele):
+            fly(scf, args, pose, tele)
+    except KeyboardInterrupt:
+        log.warning('Ctrl+C: EMERGENCY STOP, cutting motors.')
+        cf.supervisor.send_emergency_stop()
+    finally:
+        alive.clear()
+        cf.commander.send_stop_setpoint()
+        tele.flow.restore()
+        cf.supervisor.send_arming_request(False)
+        for conf in confs:
+            conf.stop()
+        tele.save(LOG_FILE, flight_meta(args))
+        tele.summarize()
+        # Enter is read from the keyboard directly, so the presses also queued
+        # up in the console; drop them so they don't reach the shell.
+        flush_keyboard()
 
 
 if __name__ == '__main__':
@@ -1113,6 +1255,31 @@ if __name__ == '__main__':
                              'e.g. 0.1 (0 = never, as before)')
     parser.add_argument('--hold', action='store_true',
                         help='fly only while Enter is held (dead-man switch) instead of press to start / press to stop')
+    parser.add_argument('--mocap', default='none', choices=['none', 'vicon', 'udp', 'fake'],
+                        help='position from motion capture instead of the Lighthouse: vicon = Vicon '
+                             'DataStream directly (pip install motioncapture), udp = poses relayed by '
+                             'tools/vicon_relay.py on the computer wired to Vicon, fake = a fixed pose '
+                             'for testing (never fly with it)')
+    parser.add_argument('--mocap-host', default='localhost',
+                        help='--mocap vicon: Vicon DataStream host (IP of the Vicon computer)')
+    parser.add_argument('--mocap-body', default='crazyflie',
+                        help='--mocap: rigid body (object) name in Vicon Tracker (default crazyflie)')
+    parser.add_argument('--mocap-port', type=int, default=51001,
+                        help='--mocap udp: port the relay sends to (default 51001)')
+    parser.add_argument('--mocap-rate', type=float, default=100.0,
+                        help='--mocap: highest rate the pose is sent to the drone, Hz (default 100)')
+    parser.add_argument('--mocap-timeout', type=float, default=0.25,
+                        help='--mocap: land automatically when no pose arrived for this long, s '
+                             '(default 0.25)')
+    parser.add_argument('--mocap-agree-m', type=float, default=0.05,
+                        help='--mocap: refuse to fly when the onboard estimate and the motion capture '
+                             'differ by more than this after the reset, m (default 0.05)')
+    parser.add_argument('--ext-quat-std', type=float, default=0.008,
+                        help='--mocap: locSrv.extQuatStdDev, trust in the orientation (default 0.008, '
+                             'as in the Bitcraze mocap examples)')
+    parser.add_argument('--mocap-check', type=float, default=0, metavar='SECONDS',
+                        help='--mocap: no flight; print the motion-capture pose next to the onboard '
+                             'estimate for SECONDS s (hand test of axes and yaw)')
     parser.add_argument('--key-test', type=float, default=0, metavar='SECONDS',
                         help='no radio: log Enter and Q changes for SECONDS s, to check the dead-man switch')
     main(parser.parse_args())
