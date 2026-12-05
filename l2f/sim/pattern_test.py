@@ -16,7 +16,7 @@ pattern, speed and condition. All rows go to a CSV (logs/pattern_test_patterns_*
 study_stats-style per-seed tests.
 
 Usage:
-  python l2f/sim/pattern_test.py --study-out l2f/learning_to_fly/ablation_critic_arch_20261126 \
+  python l2f/sim/pattern_test.py --study-out l2f/out/runs/ablation_critic_arch_20261126 \
       --arms td3 moo4osnmfpga_split moo4osnmfpga_split_ch16 --seeds 70 71 72 73 74 75 76 77
 """
 from __future__ import annotations
@@ -33,11 +33,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'l2f'))
 import run_log  # noqa: E402
+import paths as l2f_paths  # noqa: E402
 
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
-CHECKPOINTS = ROOT / 'l2f' / 'learning_to_fly' / 'checkpoints' / 'multirotor_td3'
+CHECKPOINTS = l2f_paths.CHECKPOINTS
 # the waypoint test's settings on top of the study's common options (ablation.py)
 BASE = {'L2F_MISSION_RAMP': '800000', 'L2F_GLITCH_P': '0', 'L2F_DR': '1', 'L2F_DR_SCALE': '0.3',
         'L2F_MOTOR_GAIN': '0.05', 'L2F_MOTOR_OFFSET': '500', 'L2F_EVAL_NOISE': '1'}
@@ -79,7 +81,7 @@ def main() -> None:
     ap.add_argument('--study-out', type=Path, required=True, help='ablation output folder (training outputs, study.txt)')
     ap.add_argument('--arms', nargs='+', required=True)
     ap.add_argument('--seeds', type=int, nargs='+', required=True)
-    ap.add_argument('--build', type=Path, default=ROOT / 'l2f' / 'learning_to_fly' / 'build_py_E_nb200' / 'src')
+    ap.add_argument('--build', type=Path, default=l2f_paths.build_py_src('E_nb200'))
     ap.add_argument('--checkpoints', type=int, default=3, help='last N checkpoints per seed')
     ap.add_argument('--episodes', type=int, default=50, help='episodes per pattern and checkpoint')
     ap.add_argument('--speeds', type=float, nargs='+', default=[0.5, 1.0, 1.5])

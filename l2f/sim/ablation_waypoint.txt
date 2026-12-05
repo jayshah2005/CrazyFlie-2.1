@@ -7,7 +7,7 @@
 # first (L2F_WAYPOINT_S_MIN/MAX 0 / 0.5), no time cost; re-gate with the trained policies before
 # growing the jumps.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_waypoint.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 12
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 12
 # (the crash400 arm is bit-identical to ablation_progress' crash400 arm, seeds 70-73)
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25

@@ -1,0 +1,38 @@
+{
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "executable": "/tmp/team_task_2_venv/bin/python",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "packages": {
+    "torch": "2.15.0+cpu",
+    "torchjd": "0.18.1",
+    "numpy": "2.5.5",
+    "h5py": "3.16.0",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pybind11": "3.1.0",
+    "quadprog": "0.1.14"
+  },
+  "build": "l2f/out/builds/py/E_nb200_wsl/src",
+  "torchjd_commit": "3ea6b0a50f7607966ef31c8bd46f46b22b9f4dd6",
+  "arms": [
+    "moo4sum_split64_spl",
+    "moo4sum_split16_spl"
+  ],
+  "seed": 70,
+  "thread_limits": {
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "memory_stop_policy": {
+    "minimum_available_gib": 1.0,
+    "maximum_additional_swap_mib": 256
+  },
+  "build_configuration": {
+    "build_type": "Release",
+    "cxx_flags": "-DL2F_BRUSHLESS -DL2F_REAL_NOISE -DL2F_ANG_ACC_WEIGHT=2e-4 -DL2F_LANDING_SPEED_WEIGHT=5 -DL2F_POS_INTEGRAL -DL2F_MISSION -DL2F_STEP_LIMIT=2000001 -DL2F_REPLAY_CAP=700000 -DL2F_RPM_OBS -DL2F_HISTORY=0 -DL2F_CRASH_PENALTY=200 -DL2F_SURVIVAL_BONUS=0 -DL2F_ACTION_RATE_WEIGHT=1",
+    "openblas": "ON",
+    "python_executable_used": "/tmp/team_task_2_venv/bin/python",
+    "generated_build_files_in_pr": false
+  }
+}

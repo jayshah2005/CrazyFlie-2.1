@@ -1,0 +1,11 @@
+build build_mission_E_2000001_crash200_bonus0, run checkpoints/multirotor_td3/2026_11_22_15_12_14_d+o+a+r+h+c+f+w+e+_000_mission_E_2000001_crash200_bonus0_s0_gc_oc_fs1_68290/, test options: L2F_GYRO_CLIP=34.9 L2F_OMEGA_CRASH=34.9 L2F_FORCE_SCALE=0.5
+checkpoint   clean                             | randomized                        | jumps 1%
+1200000  crash  0 circle   5.7 cm jitter 0.0819 | crash  0 circle   9.7 cm jitter 0.0796 | crash  0 circle   7.1 cm jitter 0.1067
+1300000  crash  0 circle   6.2 cm jitter 0.0718 | crash  0 circle  10.1 cm jitter 0.0712 | crash  0 circle   7.5 cm jitter 0.0923
+1400000  crash  0 circle   4.3 cm jitter 0.0766 | crash  0 circle   7.8 cm jitter 0.0758 | crash  0 circle   5.7 cm jitter 0.0969
+1500000  crash  0 circle   8.2 cm jitter 0.0648 | crash  1 circle   9.9 cm jitter 0.0667 | crash  0 circle   9.0 cm jitter 0.0824
+1600000  crash  0 circle   4.9 cm jitter 0.0721 | crash  0 circle   7.4 cm jitter 0.0689 | crash  0 circle   5.8 cm jitter 0.0928
+1700000  crash  0 circle   6.6 cm jitter 0.0583 | crash  0 circle   8.7 cm jitter 0.0576 | crash  0 circle   7.4 cm jitter 0.0756
+1800000  crash  0 circle   5.4 cm jitter 0.0776 | crash  1 circle   7.8 cm jitter 0.0747 | crash  0 circle   6.5 cm jitter 0.1008
+1900000  crash  0 circle   6.3 cm jitter 0.1173 | crash  0 circle   8.1 cm jitter 0.1063 | crash  0 circle   7.1 cm jitter 0.1281
+2000000  crash  0 circle   4.3 cm jitter 0.1033 | crash  0 circle   7.6 cm jitter 0.1087 | crash  1 circle   6.1 cm jitter 0.1321

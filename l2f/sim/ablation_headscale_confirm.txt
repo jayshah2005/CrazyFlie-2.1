@@ -11,7 +11,7 @@
 #  - moo4sum_tot0_hs: head scaling with the total-value loss only (against moo4sum_tot0).
 #  - moo4sum_hs: head scaling with the standard MOO critic loss (--total 1; against moo4sum).
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_headscale.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 12
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 12
 # (td3, moo4sum and moo4sum_tot0 are ablation_moo2's runs, seeds 70-73)
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25

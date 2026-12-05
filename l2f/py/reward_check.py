@@ -36,7 +36,7 @@ WITHOUT L2F_POS_CAP so the recorded position part is the plain d^2 (the cap is r
 Several may be combined with '+', e.g. progress=20+bonus=0.5.
 
 Usage (runtime options as in training, --env KEY=VALUE as train.py):
-  python l2f/py/reward_check.py --build l2f/learning_to_fly/build_py_E_nb200/src \
+  python l2f/py/reward_check.py --build l2f/out/builds/py/E_nb200/src \
       --actor l2f/policies/2026-11-22_old3_moosum3_s40_1800k/actor.h5 \
       --env L2F_OMEGA_CRASH=34.9 --env L2F_DELAY_MAX_MS=20 [--env L2F_P_WAYPOINT=0.2 ...] \
       [--candidate huber=0.2 --candidate progress=20 ...]

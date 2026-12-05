@@ -11,7 +11,7 @@
 #     the updates before 0.8M, 17% after 1.4M; UPGrad boosted safety and efficiency throughout).
 #     --agg-start 1200000: the plain sum until the ramp (0.8M) and the weight caps (~1.2M) are done.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_moo2.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 12
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 12
 # (td3 = ablation_time's huber_wp05_time05, seeds 70-77; moo4sum and moo4dualproj seeds 70-73 =
 # ablation_aggregators'). The new arms below run seeds 70-73 only; see the run notes in reward_studies.md.
 

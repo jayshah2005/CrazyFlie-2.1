@@ -1,0 +1,27 @@
+# OS-NMF-PGA iteration cap: 10, 30 (reference), 100, 200.
+# Fixed recipe: four reward groups, 16-wide split critics, tanh, spline mix.
+# Seeds 70-77, 2M training steps, four concurrent jobs.
+# All OS-NMF-PGA settings except max_iters retain their library defaults.
+# Run: /home/brenn/venvs/l2f/bin/python l2f/sim/ablation.py \
+#        --study l2f/sim/ablation_osnmf_iters.txt \
+#        --build l2f/out/builds/py/E_nb200_wsl/src \
+#        --seeds 70 71 72 73 74 75 76 77 --jobs 4 \
+#        --steps 2000001 --delays 6 12 --episodes 100 --wp-episodes 50 \
+#        --out l2f/out/runs/ablation_osnmf_iters_20261203
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+
+arm osnmf_i10  --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --critic-act tanh --osnmf-max-iters 10
+arm osnmf_i30  --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --critic-act tanh --osnmf-max-iters 30
+arm osnmf_i100 --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --critic-act tanh --osnmf-max-iters 100
+arm osnmf_i200 --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --critic-act tanh --osnmf-max-iters 200
+
+test plain L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+
+wtest wp05L L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

@@ -97,12 +97,16 @@ def part_factors(group_scale, part_names):
     return f
 
 
-def make_aggregator(name, m, rank=None):
+def make_aggregator(name, m, rank=None, osnmf_max_iters=None):
     """TorchJD aggregator `name` for m objectives (preference vectors all ones); rank (train.py
     --rank, 2026-12-04): the PGA aggregators' maximum number of directions (None: all directions
-    with a non-negligible eigenvalue, the default of every run before)."""
+    with a non-negligible eigenvalue, the default of every run before); osnmf_max_iters (train.py
+    --osnmf-max-iters): OS-NMF-PGA's maximum factorization iterations (None: the library's 30)."""
     if rank is not None and name not in ('svd_pga', 'osnmf_pga'):
         raise ValueError(f'rank applies to svd_pga and osnmf_pga, not {name}')
+    if osnmf_max_iters is not None and name != 'osnmf_pga':
+        raise ValueError('osnmf_max_iters requires the osnmf_pga aggregator')
+    osnmf_kw = {} if osnmf_max_iters is None else {'max_iters': osnmf_max_iters}
     ones = torch.ones(m)
     makers = {'sum': aggregation.Sum, 'mean': aggregation.Mean,
               'upgrad': lambda: aggregation.UPGrad(pref_vector=ones),
@@ -110,7 +114,7 @@ def make_aggregator(name, m, rank=None):
               'dualproj': lambda: aggregation.DualProj(pref_vector=ones),
               'pcgrad': aggregation.PCGrad,  # added 2026-11-22 (MOO round 2): stays near the sum
               'mgda': aggregation.MGDA, 'svd_pga': lambda: aggregation.SVDPGA(rank=rank),
-              'osnmf_pga': lambda: aggregation.OSNMFPGA(rank=rank),
+              'osnmf_pga': lambda: aggregation.OSNMFPGA(rank=rank, **osnmf_kw),
               # added 2026-11-27 (critic aggregation): c = 0.5, the CAGrad paper's default; needs cvxpy, clarabel
               'cagrad': lambda: aggregation.CAGrad(c=0.5)}
     if name not in makers:
@@ -163,7 +167,7 @@ class MooTD3(TD3):
                  critic_agg=None, critic_norm=False, critic_hidden=None, critic_towers=False, critic_norm_by='error',
                  critic_layer_norm=False, crash_split=None, critic_agg_params='shared', rank=None,
                  critic_rank=None, critic_length=None, critic_norm_total=False, safety_critic=None,
-                 critic_total_plain=False):
+                 critic_total_plain=False, osnmf_max_iters=None):
         self.tasks = tasks
         if grouping == 'regroup' and parts not in REGROUP_OF:
             raise ValueError('--grouping regroup needs parts 4 or 5')
@@ -267,7 +271,7 @@ class MooTD3(TD3):
         self.agg_name = agg
         if agg == 'task_share' and not tasks:
             raise ValueError('task_share needs tasks')
-        self.aggregator = None if agg == 'task_share' else make_aggregator(agg, self.n_obj, rank)
+        self.aggregator = None if agg == 'task_share' else make_aggregator(agg, self.n_obj, rank, osnmf_max_iters)
         # agg_start > 0: the plain sum until that step, then `agg` (the aggregators act mostly during
         # the curriculum ramp, when the crash term dominates; ablation_aggregators, 2026-11-23)
         self.agg_start = agg_start

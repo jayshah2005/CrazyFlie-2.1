@@ -9,7 +9,7 @@
 #                   blank lines and lines starting with # are skipped
 #   SEEDS="0 1 2"   seeds per set
 #   JOBS=2          trainings at the same time (WSL has ~8 GB: at most 2)
-#   OUT=<dir>       outputs (default ../learning_to_fly/compare_<time>)
+#   OUT=<dir>       outputs (default ../out/runs/compare_<time>)
 #
 #   CONFIGS=step1.txt bash l2f/sim/compare.sh
 set -euo pipefail
@@ -17,7 +17,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 CONFIGS=${CONFIGS:?set CONFIGS to a file of option sets}
 SEEDS=${SEEDS:-0 1 2}
 JOBS=${JOBS:-2}
-OUT=${OUT:-$HERE/../learning_to_fly/compare_$(date +%Y%m%d_%H%M%S)}
+OUT=${OUT:-$HERE/../out/runs/compare_$(date +%Y%m%d_%H%M%S)}
 mkdir -p "$OUT"
 cp "$CONFIGS" "$OUT/configs.txt"
 

@@ -8,14 +8,14 @@
 #   LEVELS="1 0.5 0.25 0"   force levels (default)
 #   JOBS=3                  tests at the same time
 #
-#   bash l2f/sim/cross_eval.sh l2f/learning_to_fly/compare_force
+#   bash l2f/sim/cross_eval.sh l2f/out/runs/compare_force
 #   -> <dir>/xeval/<name>_s<seed>_ev<level>.txt (train_mission.sh's row format)
 #
 # At a run's own level the rows equal train_mission.sh's (checked 2026-11-22). Crash shares
 # count the clean and uneven-motor tests only: the sensor path has no 1% jumps.
 set -euo pipefail
 SIM=$(cd "$(dirname "$0")" && pwd)
-L2F=$(cd "$SIM/../learning_to_fly" && pwd)
+OUT=$(cd "$SIM/../out" && pwd)
 source "$SIM/platform.sh"  # first_number
 EPISODES=15  # train_mission.sh's default
 
@@ -27,22 +27,28 @@ if [ "${1:-}" = one ]; then  # one run output file at one force level
   ENVW=()
   for w in $opts; do case $w in L2F_FORCE_SCALE=*|none) ;; *) ENVW+=("$w") ;; esac; done
   ENVW+=("L2F_FORCE_SCALE=$level")
-  # the run folder name holds the build: <time>_<ablation>_<seed>_<build without build_>_s<seed>_...
-  build=$(basename "$run" | sed -E 's#^.*_[0-9]{3}_(mission_.*)_s[0-9]+_.*$#build_\1#')
-  [ -x "$L2F/$build/src/evaluate_robustness" ] || { echo "no $build for $f" >&2; exit 1; }
+  # the run folder name holds the build: ..._mission_<recipe>_s<seed>_...
+  build=$(basename "$run" | sed -E 's#^.*_[0-9]{3}_(mission_.*)_s[0-9]+_.*$#\1#')
+  BUILD_DIR="$OUT/builds/mission/$build"
+  [ -x "$BUILD_DIR/src/evaluate_robustness" ] || { echo "no $BUILD_DIR for $f" >&2; exit 1; }
+  # run may be absolute (new) or relative to the old learning_to_fly tree
+  case "$run" in
+    /*) RUN_DIR=$run ;;
+    *) RUN_DIR=$OUT/$run ;;
+  esac
   ev(){
-    out=$(cd "$L2F" && L2F_GLITCH_P=$3 L2F_MISSION_H=0.75 L2F_MISSION_R=0.6 L2F_MISSION_P=10 L2F_MISSION_V_DOWN=0.25 \
+    out=$(L2F_GLITCH_P=$3 L2F_MISSION_H=0.75 L2F_MISSION_R=0.6 L2F_MISSION_P=10 L2F_MISSION_V_DOWN=0.25 \
           L2F_EVAL_GE=1 L2F_EVAL_NOISE=1 L2F_DR_SCALE=0.5 L2F_EVAL_DR=$2 L2F_EVAL_DELAY_MS=6 L2F_EVAL_KI=0 \
           L2F_MOTOR_GAIN=0.05 L2F_MOTOR_OFFSET=500 \
-          env "${ENVW[@]}" "./$build/src/evaluate_robustness" "$1" "$EPISODES" mission 2>/dev/null)
+          env "${ENVW[@]}" "$BUILD_DIR/src/evaluate_robustness" "$1" "$EPISODES" mission 2>/dev/null)
     printf "crash %2s circle %5s cm jitter %s" "$(first_number "$out" 'crashed ')" \
       "$(first_number "$out" 'circle +tracking error mean +')" "$(first_number "$out" 'metric\) ')"
   }
   dst="$(dirname "$f")/xeval/$(basename "$f" .txt)_ev$level.txt"
   {
-    echo "build $build, run $run, test options: ${ENVW[*]}"
+    echo "build $build, run $RUN_DIR, test options: ${ENVW[*]}"
     echo "checkpoint   clean                             | randomized                        | jumps 1%"
-    for ck in $(ls "$L2F/$run"actor_*.h5 | sort | tail -9); do
+    for ck in $(ls "$RUN_DIR"actor_*.h5 | sort | tail -9); do
       echo "$(basename "$ck" .h5 | sed 's/actor_0*//')  $(ev "$ck" 0 0) | $(ev "$ck" 1 0) | $(ev "$ck" 0 0.01)"
     done
   } > "$dst.tmp"

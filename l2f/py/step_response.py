@@ -15,8 +15,8 @@ The response window is the 2 s after the step. Results are medians over episodes
 checkpoint set. The action-rate penalty sum (a_t - a_t-1)^2 also taxes fast purposeful changes;
 zig-zag taxes only reversals, so if it matters anywhere it should be here.
 
-Usage: python l2f/py/step_response.py --build l2f/learning_to_fly/build_py_E/src \\
-         --set rate=l2f/learning_to_fly/compare_step1/base_s*.txt --set zigzag=l2f/learning_to_fly/compare_step1/zigzag_s*.txt
+Usage: python l2f/py/step_response.py --build l2f/out/builds/py/E/src \\
+         --set rate=l2f/out/runs/compare_step1/base_s*.txt --set zigzag=l2f/out/runs/compare_step1/zigzag_s*.txt
        (each --set: name=output files of train_mission.sh runs; their late checkpoints are used)
 """
 import argparse

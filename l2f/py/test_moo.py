@@ -8,7 +8,7 @@
    initialization, same batches, critic and actor parameters agree after 20 updates.
 4. The task batches hold only their task's transitions.
 
-Usage: python l2f/py/test_moo.py --build l2f/learning_to_fly/build_py_E/src
+Usage: python l2f/py/test_moo.py --build l2f/out/builds/py/E/src
 """
 import argparse
 import sys

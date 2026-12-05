@@ -15,8 +15,8 @@ reports how episodes end, for comparison. Both report simulator steps per second
 The priors in config/sensors.yaml are not measured yet: without --ideal these numbers show
 what the priors do, not what the drone does (Step 5 checks that against the survey).
 
-Usage: python l2f/py/test_sensor_sim.py --build l2f/learning_to_fly/build_py_E_ss/src --checkpoint <actor.h5> [--ideal --no-force]
-       python l2f/py/test_sensor_sim.py --build l2f/learning_to_fly/build_py_E/src --checkpoint <actor.h5>
+Usage: python l2f/py/test_sensor_sim.py --build l2f/out/builds/py/E_ss/src --checkpoint <actor.h5> [--ideal --no-force]
+       python l2f/py/test_sensor_sim.py --build l2f/out/builds/py/E/src --checkpoint <actor.h5>
 """
 import argparse
 import math

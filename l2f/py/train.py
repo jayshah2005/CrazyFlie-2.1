@@ -4,13 +4,13 @@ The simulator is the l2f_sim module of a build (same -D flags as l2f/sim/train_m
 built with -DL2F_BUILD_PYTHON=ON); this script sets the same runtime settings as
 train_mission.sh (curriculum ramp, Lighthouse jumps, randomization, per-motor mismatch for
 variants A-E) before creating it. Checkpoints go to
-l2f/learning_to_fly/checkpoints/multirotor_td3/<time>_py_<tag>/actor_<step>.h5, in rl_tools'
+l2f/out/checkpoints/multirotor_td3/<time>_py_<tag>/actor_<step>.h5, in rl_tools'
 format. With --evaluate, the late checkpoints are scored by evaluate_robustness exactly as
 train_mission.sh scores them, in the same table format (l2f/sim/summarize_checkpoints.py reads it).
 --moo parts|tasks trains the multi-objective version (moo.py, TorchJD aggregator --agg); its
 per-objective gradient log goes to logs/train_moo_<tag>_<pid>_<time>.csv.
 
-Usage: python l2f/py/train.py --build l2f/learning_to_fly/build_py_E/src --variant E --seed 0 --evaluate
+Usage: python l2f/py/train.py --build l2f/out/builds/py/E/src --variant E --seed 0 --evaluate
        python l2f/py/train.py ... --moo parts --agg upgrad [--parts 1] [--total 1] [--norm]
        python l2f/py/train.py ... --moo tasks --tasks 9 --agg task_share
        extra runtime options as KEY=VALUE, e.g. --env L2F_LANDING_CUT=1
@@ -29,8 +29,10 @@ import torch
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))  # run_log
+sys.path.insert(0, str(ROOT / 'l2f'))
 sys.path.insert(0, str(HERE))
 import run_log  # noqa: E402
+import paths as l2f_paths  # noqa: E402
 from export import save_actor_h5  # noqa: E402
 from networks import CRITIC_ACTIVATIONS, set_critic_activation  # noqa: E402
 from moo import AGGREGATORS, MooTD3, part_factors  # noqa: E402
@@ -39,7 +41,8 @@ from td3 import TD3, ReplayBuffer, TD3Config  # noqa: E402
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
 BASE_ENV = dict(os.environ)  # evaluation starts from this, without the training settings (as train_mission.sh)
-L2F = ROOT / 'l2f' / 'learning_to_fly'
+L2F = l2f_paths.L2F / 'learning_to_fly'
+CHECKPOINTS = l2f_paths.CHECKPOINTS
 MOTOR_GAIN, MOTOR_OFFSET = 0.05, 500  # per-motor mismatch of variants A-E (train_mission.sh)
 # train_mission.sh's runtime settings for training
 TRAIN_ENV = {'L2F_MISSION_RAMP': '800000', 'L2F_GLITCH_P': '0.003', 'L2F_DR': '1', 'L2F_DR_SCALE': '0.3'}
@@ -69,7 +72,7 @@ def make_agent(args, cfg, info, weights=None):
                   critic_agg_params=args.critic_agg_params, rank=args.rank,
                   critic_rank=args.critic_rank, critic_length=args.critic_length,
                   critic_norm_total=args.critic_norm_total, safety_critic=args.safety_critic,
-                  critic_total_plain=args.critic_total_plain)
+                  critic_total_plain=args.critic_total_plain, osnmf_max_iters=args.osnmf_max_iters)
 
 
 def crash_split_of(args):
@@ -114,6 +117,8 @@ def run_tag(args):
             (f'_r{args.rank}' if args.rank else '') + (f'_cr{args.critic_rank}' if args.critic_rank else '') + ('_lsum' if args.critic_length else '') + ('_ntot' if args.critic_norm_total else '') + (f'_safe{args.safety_critic}' if args.safety_critic else '') + ('_tplain' if args.critic_total_plain else '')
     elif args.moo == 'tasks':
         tag += f'_tasks{args.tasks}_{args.agg}'
+    if args.osnmf_max_iters is not None:
+        tag += f'_iters{args.osnmf_max_iters}'
     if args.critic_act != 'fast_tanh':
         tag += f'_c{args.critic_act}'
     if args.no_weight_curriculum:
@@ -174,7 +179,7 @@ def train(args, extra_env):
                  ', '.join(f'{k} {float(raw_weights()[weight_index[k]]):.4g}' for k in cfg.weight_caps))
         weight_curriculum = False
     tag = run_tag(args) + ('' if info.get('weight_curriculum', True) else '_uniform') + ('_ss' if info.get('sensor_sim') else '')
-    run = L2F / 'checkpoints' / 'multirotor_td3' / (STARTED_AT.strftime('%Y_%m_%d_%H_%M_%S') + f'_{tag}_{os.getpid()}')
+    run = CHECKPOINTS / (STARTED_AT.strftime('%Y_%m_%d_%H_%M_%S') + f'_{tag}_{os.getpid()}')
     moo_log = run_log.csv_path(f'moo_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) if args.moo else None
     critic_log = run_log.csv_path(f'moo_critic_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) \
         if args.moo and args.critic_agg else None
@@ -184,6 +189,8 @@ def train(args, extra_env):
              'scaled with lr' if cfg.decay_ref_lr else 'fixed per update', info['obs_dim'], info['obs_dim_privileged'],
              f'MOO {args.moo} ({", ".join(agent.names)}), aggregator {args.agg}' if args.moo else 'TD3',
              ' '.join(f'{k}={v}' for k, v in sorted(env.items())))
+    if args.osnmf_max_iters is not None:
+        log.info('actor aggregator configuration: %r', agent.aggregator)
     episode_step, episode_return, returns = 0, 0.0, []
     done = np.array([True])
     t0 = time.time()
@@ -213,6 +220,9 @@ def train(args, extra_env):
             sim.reset(done)
             if t:
                 returns.append(episode_return)
+                if len(returns) % 500 == 0:
+                    log.info('step %d: completed %d episodes; mean training return %.1f (%.0f s)',
+                             t, len(returns), np.mean(returns[-200:]), time.time() - t0)
             episode_step, episode_return = 0, 0.0
         obs, obs_p = sim.observe()
         act = agent.act(obs, rng)
@@ -290,6 +300,8 @@ def main():
                         'principal directions on the critic\'s shared layers (default: all)')
     parser.add_argument('--critic-length', choices=['sum'], help='--critic-agg: keep the aggregated direction on '
                         'the shared layers but give the step the length of the plain sum of the gradients')
+    parser.add_argument('--osnmf-max-iters', type=int,
+                        help='maximum factorization iterations for the actor OS-NMF-PGA aggregator (library default: 30)')
     parser.add_argument('--group-scale', default='',
                         help='factors on the reward groups, "time=a,precision=b,efficiency=c,safety=d" (the crash '
                         'penalty is not scaled); reward_check.py prints the factors that equalise the groups')
@@ -344,6 +356,11 @@ def main():
     parser.add_argument('--hard', action='store_true', help='the harder episode mix of --tasks 9 (HARD=1)')
     parser.add_argument('--episodes', type=int, default=15, help='evaluation episodes per condition')
     args = parser.parse_args()
+    if args.osnmf_max_iters is not None:
+        if not args.moo or args.agg != 'osnmf_pga':
+            parser.error('--osnmf-max-iters requires --moo and --agg osnmf_pga')
+        if args.osnmf_max_iters < 1:
+            parser.error('--osnmf-max-iters must be a positive integer')
     if (args.critic_agg or args.critic_norm or args.critic_hidden or args.critic_towers or args.critic_layer_norm
             or args.crash_split or args.rank or args.critic_rank or args.critic_length or args.critic_norm_total or args.safety_critic or args.critic_total_plain) and args.moo != 'parts':
         parser.error('the --critic-* options, --crash-split and --rank need --moo parts')

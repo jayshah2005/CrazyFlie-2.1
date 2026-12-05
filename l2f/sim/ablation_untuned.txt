@@ -10,7 +10,7 @@
 # Baseline: TD3 on the untuned reward. MOO arms: head-scaled critic (--head-scale), --total 1; only the
 # aggregator changes. No tuned TD3 in this study.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_untuned.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 12
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 12
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
 common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500

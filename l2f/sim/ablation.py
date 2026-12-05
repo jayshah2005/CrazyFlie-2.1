@@ -23,7 +23,7 @@ legs that long (test only), so slow policies can settle before a leg ends. Finis
 
 Usage:
   python l2f/sim/ablation.py --study l2f/sim/ablation_simopts.txt \
-      --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 8
+      --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 8
 """
 from __future__ import annotations
 
@@ -40,13 +40,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / 'l2f'))
 import run_log  # noqa: E402
+import paths as l2f_paths  # noqa: E402
 
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
 TRAIN = ROOT / 'l2f' / 'py' / 'train.py'
 SUMMARIZE = ROOT / 'l2f' / 'sim' / 'summarize_checkpoints.py'
-CHECKPOINTS = ROOT / 'l2f' / 'learning_to_fly' / 'checkpoints' / 'multirotor_td3'
+CHECKPOINTS = l2f_paths.CHECKPOINTS
 OPTION = re.compile(r'^[A-Z][A-Z0-9_]*=')
 
 
@@ -108,11 +110,11 @@ def main() -> None:
     ap.add_argument('--delays', type=int, nargs='+', default=[6, 12], help='test estimate delays (ms)')
     ap.add_argument('--episodes', type=int, default=100, help='test episodes per checkpoint and test')
     ap.add_argument('--wp-episodes', type=int, default=50, help='waypoint test episodes per checkpoint')
-    ap.add_argument('--out', type=Path, help='output folder (default l2f/learning_to_fly/ablation_<study>_<time>)')
+    ap.add_argument('--out', type=Path, help='output folder (default l2f/out/runs/ablation_<study>_<time>)')
     a = ap.parse_args()
 
     common, arms, tests, wtests = read_study(a.study)
-    out = a.out or ROOT / 'l2f' / 'learning_to_fly' / f'ablation_{a.study.stem}_{STARTED_AT:%Y%m%d_%H%M%S}'
+    out = a.out or l2f_paths.run_dir(f'ablation_{a.study.stem}_{STARTED_AT:%Y%m%d_%H%M%S}')
     (out / 'eval').mkdir(parents=True, exist_ok=True)
     (out / 'study.txt').write_text(a.study.read_text())
     python = sys.executable

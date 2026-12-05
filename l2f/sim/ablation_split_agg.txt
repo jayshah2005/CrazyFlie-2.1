@@ -5,7 +5,7 @@
 # 0.8%). Can an aggregator turn the conflict into a better policy than the sum?
 # Baseline to beat: td3 = the original variant E (TD3, E's tuned reward) on this recipe.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_split_agg.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 10
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 10
 # (td3 and moo4sum_split are copied from ablation_split_20261124)
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25

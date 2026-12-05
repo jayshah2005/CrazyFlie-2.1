@@ -10,7 +10,7 @@ Metrics: mission test (--test, default plain_12ms) circle_cm, uneven_cm, crashed
 study's summary log; waypoint tests (wp05L, wp08L) arrival within 10 cm (%) and its time, from the
 eval files (median over the checkpoints in each file).
 
-Usage: python l2f/sim/study_stats.py --study-dir l2f/learning_to_fly/ablation_split_agg_20261124 \
+Usage: python l2f/sim/study_stats.py --study-dir l2f/out/runs/ablation_split_agg_20261124 \
          --baseline td3 --baseline moo4sum_split --out l2f/docs/results/split_agg/stats.csv
 """
 from __future__ import annotations

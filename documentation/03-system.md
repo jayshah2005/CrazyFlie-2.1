@@ -106,9 +106,11 @@ How to read it: each path (from the repository root) and what it holds.
 | `tools/flash_cold.py` | Flashes a firmware zip with a cold boot |
 | `run_log.py` | Shared console and CSV logging; every script uses it |
 | `config/` | Lighthouse geometry per room, `sensors.yaml` (sensor models), `landing.yaml` (landing values shared with training) |
-| `l2f/learning_to_fly/` | The simulator, the C++ trainer, `evaluate_robustness`, `h5_to_header` |
+| `l2f/learning_to_fly/` | The simulator source and C++ trainer sources (`evaluate_robustness`, `h5_to_header`); no local builds here |
+| `l2f/out/` | Tracked artifacts: `builds/py/`, `builds/mission/`, `checkpoints/`, `runs/` (ablation_*, compare_*) |
 | `l2f/py/` | PyTorch TD3 and MOO, the simulator module, `reward_check.py`, tests |
 | `l2f/sim/` | Study tools: `ablation.py` and its `ablation_*.txt` study files, `study_stats.py`, `study_export.py`, `critic_snapshot.py`, `flight_report.py`, the C++ scripts |
+| `l2f/paths.py` | Shared paths into `l2f/out/` for Python scripts |
 | `l2f/estimator/` | The drone's Kalman filter compiled from the firmware as a library (sensor path) |
 | `l2f/firmware/` | `build_firmware.sh`, `patch_firmware.py` |
 | `l2f/policies/` | Flight candidates |
@@ -118,8 +120,7 @@ How to read it: each path (from the repository root) and what it holds.
 | `documentation/` | These pages |
 
 Local-only (git-ignored): `logs/` (every flight and gradient log), `cache/`, clones of the
-Bitcraze repositories, study outputs (`l2f/learning_to_fly/ablation_*`, `compare_*`) and
-checkpoints.
+Bitcraze repositories.
 
 ## Conventions that apply everywhere
 

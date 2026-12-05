@@ -12,8 +12,8 @@
 # Then: python l2f/sim/pattern_test.py --study-out <out> --arms <all 6> --seeds 70..77, and
 # l2f/sim/pattern_stats.py on its CSV.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_generalize.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 3 \
-#        --out l2f/learning_to_fly/ablation_generalize_20261129
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 74 75 76 77 --jobs 3 \
+#        --out l2f/out/runs/ablation_generalize_20261129
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
 common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500

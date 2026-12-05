@@ -27,7 +27,7 @@ Background reading, in this order:
    (`git clone -b feat/pga-aggregators https://github.com/rkhosrowshahi/torchjd ../torchjd` then
    `pip install -e "../torchjd[quadprog_projector]"`), and `pip install cvxpy clarabel` for CAGrad.
 2. **Build** the simulator exactly as in `documentation/14-howto.md` into
-   `l2f/learning_to_fly/build_py_E_nb200` (targets `l2f_sim evaluate_robustness h5_to_header`). All MOO
+   `l2f/out/builds/py/E_nb200` (targets `l2f_sim evaluate_robustness h5_to_header`). All MOO
    studies use this build (the "old path", no `-DL2F_SENSOR_SIM`).
 3. **Branch.** Pull the latest `feat/moo` and work on your own branch, named by the git skill
    (`.agents/skills/git/SKILL.md`), for example `feat/moo-shared-tanh`.
@@ -110,8 +110,8 @@ other study files.
 
 ```
 python l2f/sim/ablation.py --study l2f/sim/ablation_shared_tanh.txt \
-    --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 --jobs 4 \
-    --out l2f/learning_to_fly/ablation_shared_tanh_<date>
+    --build l2f/out/builds/py/E_nb200/src --seeds 70 71 --jobs 4 \
+    --out l2f/out/runs/ablation_shared_tanh_<date>
 ```
 
 A run takes about 15–25 minutes at 8 in parallel on an M-series Mac; set `--jobs` to what your machine
@@ -133,19 +133,39 @@ Everything after `--` goes to `train.py`. Read the script's docstring for the ex
 
 ### What to report
 
+Shared OS-NMF-PGA critic. Critic rows are seed 70 at 2M steps (`snap_fasttanh_s70.json`,
+`snap_tanh_s70.json`). Flight rows are seeds 70 and 71, simopts 12 ms, the ALL line in
+`ablation_log.txt`. Waypoints are the share of legs within 10 cm on wp05L (0.5 m) and wp08L
+(0.8 m). R^2 heads are time, precision, efficiency, safety. The saturated number is the fraction
+of layer-2 pre-activations with |z| >= 3; dead units are the fraction of the 64 units with
+|z| >= 3 on at least 99% of states.
+
 | | Shared FAST_TANH | Shared tanh |
 |---|---|---|
-| Head correlation (min–max over pairs) | | |
-| Top share | | |
-| R² per head | | |
-| Saturated / dead units, layer 2 | | |
-| srank | | |
-| Circle error, crashes, jitter (simopts 12 ms) | | |
-| Waypoints within 10 cm | | |
+| Head correlation (min-max over pairs) | 0.885..0.998 | 0.875..0.983 |
+| Top share | 0.947 | 0.942 |
+| R^2 per head (time, precision, efficiency, safety) | 0.998, 0.997, 0.989, 0.998 | 0.998, 0.997, 0.990, 0.999 |
+| Saturated (abs(z) >= 3) / dead units, layer 2 | 0.386 / 0.266 (17/64) | 0.416 / 0.328 (21/64) |
+| srank | 15 / 64 | 16 / 64 |
+| Circle error, crashes, jitter (simopts 12 ms) | 8.6 cm, 8.2%, 0.110 | 10.1 cm, 3.2%, 0.090 |
+| Waypoints within 10 cm (0.5 m / 0.8 m) | 52.5% / 46.5% | 45.0% / 44.5% |
 
-Then answer in one paragraph: did the collapse go away, partly go away, or stay? Note that tanh has no
-hard zero but still saturates smoothly. Report the fraction of units with |pre-activation| ≥ 3 for both
-activations, so the reader can see whether "dead" became "nearly dead".
+Sum, same seeds and the same flight tests. The critic snapshot was the OS-NMF-PGA pair. This
+second table is the flight under the other actor aggregator.
+
+| | Sum FAST_TANH | Sum tanh |
+|---|---|---|
+| Circle error, crashes, jitter (simopts 12 ms) | 5.5 cm, 0.4%, 0.144 | 5.3 cm, 0.4%, 0.119 |
+| Waypoints within 10 cm (0.5 m / 0.8 m) | 76.5% / 65.5% | 79.5% / 77.5% |
+
+The collapse stayed. At 2M the shared OS-NMF-PGA heads correlate 0.885..0.998 (FAST_TANH) and
+0.875..0.983 (tanh), with top share 0.947 and 0.942, while the Monte Carlo group returns correlate
+-0.24..+0.12 and -0.05..+0.23. The layer-2 fraction with |pre-activation| >= 3 is 0.386 for
+FAST_TANH and 0.416 for tanh (dead units 17/64 and 21/64, srank 15/64 and 16/64). FAST_TANH's
+gradient is 0 on that set; tanh's gradient is at most sech^2(3) = 0.00987, so dead became nearly
+dead. Steps 200k and 1.2M give the same answer: at 1.2M tanh's layer-2 |z| >= 3 fraction is 0.648
+and its srank is 12, and both activations are already near-copies. Seeds 72-77 were left
+unstarted. The write-up is section 22 of `l2f/docs/moo_findings.md`.
 
 ---
 

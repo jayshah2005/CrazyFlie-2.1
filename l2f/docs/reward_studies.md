@@ -485,5 +485,5 @@ the previous build over 64,000 steps, training checked at 100k and 200k steps).
 The waypoint test also prints arrival within 10 cm with its time, and the signed final error along
 the leg; its first two lines are unchanged.
 
-Raw study outputs (`l2f/learning_to_fly/ablation_*`, ignored like `compare_*`) and checkpoints are on
+Raw study outputs (`l2f/out/runs/ablation_*`, ignored like `compare_*`) and checkpoints are on
 the Mac that ran them.

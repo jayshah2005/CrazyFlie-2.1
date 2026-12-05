@@ -7,7 +7,7 @@
 # within 5 cm and below 0.2 m/s: it mainly pays for closing the last 10 cm (the trained policies
 # settle 9-11 cm off after a jump).
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_time.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 12
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 12
 # (crash400 and huber_wp05 are bit-identical to ablation_waypoint's arms, seeds 70-73)
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
