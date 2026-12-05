@@ -107,7 +107,7 @@ class Critic(MLP):
 
 
 class SplitCritic(nn.Module):
-    """k separate critics (critic obs, action) -> 64 -> 64 -> 1, one per reward group, stacked into
+    """k separate critics (critic obs, action) -> hidden -> hidden -> 1 (64 or --critic-hidden), one per reward group, stacked into
     (batch, k) values: no shared hidden layers, so one group's error cannot reshape another group's
     features (MooTD3 --split-critic; the shared 4-head critic with head scaling collapsed the group
     values into copies of one, 2026-11-24 snapshots)."""
@@ -119,6 +119,25 @@ class SplitCritic(nn.Module):
     def forward(self, obs_privileged, action):
         """Values of `action`, one column per group."""
         return torch.cat([net(obs_privileged, action) for net in self.nets], dim=-1)
+
+
+class SafetyCritic(nn.Module):
+    """One objective (survival, the crash value) in its own network, the other k-1 as heads of one
+    shared network (MooTD3 --safety-critic, 2026-12-05): (critic obs, action) -> safety_hidden ->
+    safety_hidden -> 1 and -> hidden -> hidden -> k-1, stacked into (batch, k) values with the safety
+    value at column `index`. The crash value gets features no other objective (or aggregator) shapes;
+    the shared network is where an aggregator acts (moo.py --critic-agg: its hidden layers)."""
+
+    def __init__(self, obs_dim_privileged, action_dim=4, hidden=64, n_out=2, safety_hidden=16, index=0):
+        super().__init__()
+        self.index = index
+        self.safety = Critic(obs_dim_privileged, action_dim, safety_hidden, 1)
+        self.shared = Critic(obs_dim_privileged, action_dim, hidden, n_out - 1)
+
+    def forward(self, obs_privileged, action):
+        """Values of `action`, one column per objective (safety at `index`)."""
+        q = self.shared(obs_privileged, action)
+        return torch.cat([q[:, :self.index], self.safety(obs_privileged, action), q[:, self.index:]], dim=-1)
 
 
 class TowerCritic(nn.Module):
@@ -140,10 +159,15 @@ class TowerCritic(nn.Module):
         return torch.cat([head(self.act(tower(h))) for tower, head in zip(self.towers, self.heads)], dim=-1)
 
 
-def make_optimizer(module, lr=1e-3, weight_decay=1e-4, eps=1e-8):
+def make_optimizer(module, lr=1e-3, weight_decay=1e-4, eps=1e-8, decay_ref_lr=None):
     """rl_tools' Adam for `module` (see the module docstring): AdamW with the decoupled decay
-    wd / (2 lr) on weight tensors only."""
+    wd / (2 lr) on weight tensors only, i.e. a fixed shrink of wd / 2 per update at any lr.
+    decay_ref_lr (train.py --scaled-decay, 2026-12-03): AdamW coefficient wd / (2 decay_ref_lr)
+    instead, so the shrink per update is lr x wd / (2 decay_ref_lr): standard AdamW, scaling with
+    lr, and equal to rl_tools' at lr = decay_ref_lr (1e-3). Without it a learning-rate sweep also
+    changes the balance of steps and decay (at 1e-5 and below the decay erased the networks)."""
+    ref = lr if decay_ref_lr is None else decay_ref_lr
     weights = [p for name, p in module.named_parameters() if name.endswith('weight')]
     biases = [p for name, p in module.named_parameters() if not name.endswith('weight')]
-    return torch.optim.AdamW([{'params': weights, 'weight_decay': weight_decay / (2 * lr)},
+    return torch.optim.AdamW([{'params': weights, 'weight_decay': weight_decay / (2 * ref)},
                               {'params': biases, 'weight_decay': 0.0}], lr=lr, betas=(0.9, 0.999), eps=eps)

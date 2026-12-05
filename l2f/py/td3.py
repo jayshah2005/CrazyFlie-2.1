@@ -52,6 +52,9 @@ class TD3Config:
     checkpoint_interval: int = 100_000
     mission_ramp: int = 800_000
     hidden: int = 64
+    actor_lr: float = 1e-3   # Adam learning rates (rl_tools default 1e-3; --lr / --actor-lr / --critic-lr)
+    critic_lr: float = 1e-3
+    decay_ref_lr: float = None  # --scaled-decay: weight decay scales with lr (networks.make_optimizer)
     weight_caps: dict = field(default_factory=lambda: {'action': (1.4, 1.0), 'position': (1.2, 40.0),
                                                        'linear_velocity': (1.4, 1.0)})
 
@@ -124,8 +127,8 @@ class TD3:
         self.actor_target.load_state_dict(self.actor.state_dict())
         for c, ct in zip(self.critics, self.critic_targets):
             ct.load_state_dict(c.state_dict())
-        self.actor_opt = make_optimizer(self.actor)
-        self.critic_opts = [make_optimizer(c) for c in self.critics]
+        self.actor_opt = make_optimizer(self.actor, lr=cfg.actor_lr, decay_ref_lr=cfg.decay_ref_lr)
+        self.critic_opts = [make_optimizer(c, lr=cfg.critic_lr, decay_ref_lr=cfg.decay_ref_lr) for c in self.critics]
         self.explore_std = cfg.explore_std
         self.target_noise_std = cfg.target_noise_std
         self.target_noise_clip = cfg.target_noise_clip

@@ -66,7 +66,10 @@ def make_agent(args, cfg, info, weights=None):
                   critic_agg=args.critic_agg, critic_norm=args.critic_norm, critic_hidden=args.critic_hidden,
                   critic_towers=args.critic_towers, critic_norm_by=args.critic_norm_by,
                   critic_layer_norm=args.critic_layer_norm, crash_split=crash_split_of(args),
-                  critic_agg_params=args.critic_agg_params)
+                  critic_agg_params=args.critic_agg_params, rank=args.rank,
+                  critic_rank=args.critic_rank, critic_length=args.critic_length,
+                  critic_norm_total=args.critic_norm_total, safety_critic=args.safety_critic,
+                  critic_total_plain=args.critic_total_plain)
 
 
 def crash_split_of(args):
@@ -81,6 +84,24 @@ def crash_split_of(args):
     return [x / sum(v) for x in v]
 
 
+def actor_lr(args):
+    """Actor learning rate: --actor-lr, else --lr, else 1e-3."""
+    return args.actor_lr or args.lr or 1e-3
+
+
+def critic_lr(args):
+    """Critic learning rate: --critic-lr, else --lr, else 1e-3."""
+    return args.critic_lr or args.lr or 1e-3
+
+
+def lr_tag(args):
+    """'' at the default 1e-3 (old run names stay), else _lr<both> or _alr<actor>_clr<critic>."""
+    a, c = actor_lr(args), critic_lr(args)
+    if a == c == 1e-3:
+        return ''
+    return (f'_lr{a:g}' if a == c else f'_alr{a:g}_clr{c:g}') + ('_sd' if args.scaled_decay else '')
+
+
 def run_tag(args):
     """Run-folder tag: variant, MOO options, seed."""
     tag = f'py_{args.variant}'
@@ -89,7 +110,8 @@ def run_tag(args):
             ('_norm' if args.norm else '') + (f'_from{args.agg_start // 1000}k' if args.agg_start else '') + ('_hs' if args.head_scale else '') + \
             ('_split' if args.split_critic else '') + (f'_cagg-{args.critic_agg.replace("_", "")}' if args.critic_agg else '') + ('_all' if args.critic_agg_params == 'all' else '') + (('_cnt' if args.critic_norm_by == 'target' else '_cn') if args.critic_norm else '') + \
             (f'_ch{args.critic_hidden}' if args.critic_hidden else '') + ('_towers' if args.critic_towers else '') + \
-            ('_ln' if args.critic_layer_norm else '') + ('_csplit' if args.crash_split else '')
+            ('_ln' if args.critic_layer_norm else '') + ('_csplit' if args.crash_split else '') + \
+            (f'_r{args.rank}' if args.rank else '') + (f'_cr{args.critic_rank}' if args.critic_rank else '') + ('_lsum' if args.critic_length else '') + ('_ntot' if args.critic_norm_total else '') + (f'_safe{args.safety_critic}' if args.safety_critic else '') + ('_tplain' if args.critic_total_plain else '')
     elif args.moo == 'tasks':
         tag += f'_tasks{args.tasks}_{args.agg}'
     if args.critic_act != 'fast_tanh':
@@ -100,7 +122,7 @@ def run_tag(args):
         tag += '_hard'
     if args.group_scale:
         tag += '_gs'
-    return tag + f'_s{args.seed}'
+    return tag + lr_tag(args) + f'_s{args.seed}'
 
 
 def train(args, extra_env):
@@ -116,7 +138,8 @@ def train(args, extra_env):
     sys.path.insert(0, str(Path(args.build).resolve()))
     import l2f_sim
     info = l2f_sim.info()
-    cfg = TD3Config(steps=args.steps, mission_ramp=int(env['L2F_MISSION_RAMP']))
+    cfg = TD3Config(steps=args.steps, mission_ramp=int(env['L2F_MISSION_RAMP']), actor_lr=actor_lr(args), critic_lr=critic_lr(args),
+                    decay_ref_lr=1e-3 if args.scaled_decay else None)
     waypoint_ramp = int(float(env.get('L2F_WAYPOINT_RAMP', 0)))
     torch.manual_seed(args.seed)
     torch.set_num_threads(1)  # 64-unit networks: threads cost more than they save
@@ -125,7 +148,8 @@ def train(args, extra_env):
     # The progress reward's part (L2F_PROGRESS_K) stays out of the buffer while it is off: an
     # extra all-zero column changes the float32 summation order of parts @ weights, and older
     # recipes would no longer reproduce bit for bit.
-    keep = [i for i, (n, w) in enumerate(zip(info['part_names'], sim.weights())) if n != 'progress' or w != 0]
+    optional = ('progress', 'position_z', 'linear_velocity_z', 'angular_acceleration_yaw', 'orientation_yaw', 'thrust_headroom')
+    keep = [i for i, (n, w) in enumerate(zip(info['part_names'], sim.weights())) if n not in optional or w != 0]
     info = {**info, 'part_names': [info['part_names'][i] for i in keep]}
     # --group-scale: per-part factors on the weights the agent learns from (the weight curriculum
     # still reads and writes the simulator's own weights)
@@ -155,8 +179,9 @@ def train(args, extra_env):
     critic_log = run_log.csv_path(f'moo_critic_{tag}_{os.getpid()}', script=__file__, when=STARTED_AT) \
         if args.moo and args.critic_agg else None
     run.mkdir(parents=True, exist_ok=True)
-    log.info('run %s: variant %s, seed %d, %d steps, obs %d / critic %d, %s, env %s', run.name, args.variant,
-             args.seed, cfg.steps, info['obs_dim'], info['obs_dim_privileged'],
+    log.info('run %s: variant %s, seed %d, %d steps, lr actor %g critic %g, decay %s, obs %d / critic %d, %s, env %s', run.name,
+             args.variant, args.seed, cfg.steps, cfg.actor_lr, cfg.critic_lr,
+             'scaled with lr' if cfg.decay_ref_lr else 'fixed per update', info['obs_dim'], info['obs_dim_privileged'],
              f'MOO {args.moo} ({", ".join(agent.names)}), aggregator {args.agg}' if args.moo else 'TD3',
              ' '.join(f'{k}={v}' for k, v in sorted(env.items())))
     episode_step, episode_return, returns = 0, 0.0, []
@@ -249,11 +274,22 @@ def main():
     parser.add_argument('--variant', default='E', help='I1 (no motor mismatch) or A-E (mismatch), as train_mission.sh')
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--steps', type=int, default=2_000_001)
+    parser.add_argument('--lr', type=float, help='Adam learning rate of actor and critics (default 1e-3, as rl_tools)')
+    parser.add_argument('--actor-lr', type=float, help='actor learning rate (overrides --lr)')
+    parser.add_argument('--critic-lr', type=float, help='critic learning rate (overrides --lr)')
+    parser.add_argument('--scaled-decay', action='store_true',
+                        help='weight decay per update scales with the learning rate (standard AdamW; same as default at 1e-3)')
     parser.add_argument('--env', action='append', default=[], help='extra runtime option KEY=VALUE')
     parser.add_argument('--evaluate', action='store_true', help='score the late checkpoints afterwards')
     parser.add_argument('--evaluate-run', type=Path, help='only score the checkpoints of this run folder')
     parser.add_argument('--moo', choices=['parts', 'tasks'], help='multi-objective TD3 (moo.py): framing A or B')
     parser.add_argument('--agg', default='sum', choices=AGGREGATORS, help='TorchJD aggregator (--moo)')
+    parser.add_argument('--rank', type=int, help='--agg svd_pga / osnmf_pga: at most this many principal '
+                        'directions (default: all with a non-negligible eigenvalue)')
+    parser.add_argument('--critic-rank', type=int, help='--critic-agg svd_pga / osnmf_pga: at most this many '
+                        'principal directions on the critic\'s shared layers (default: all)')
+    parser.add_argument('--critic-length', choices=['sum'], help='--critic-agg: keep the aggregated direction on '
+                        'the shared layers but give the step the length of the plain sum of the gradients')
     parser.add_argument('--group-scale', default='',
                         help='factors on the reward groups, "time=a,precision=b,efficiency=c,safety=d" (the crash '
                         'penalty is not scaled); reward_check.py prints the factors that equalise the groups')
@@ -267,6 +303,13 @@ def main():
                         'shared hidden layers with this TorchJD aggregator (sum = the plain critic loss)')
     parser.add_argument('--critic-norm', action='store_true',
                         help='--critic-agg: divide each group\'s TD error by its running RMS (losses about 1)')
+    parser.add_argument('--safety-critic', type=int, metavar='WIDTH',
+                        help='--parts 0: survival in its own critic network of this width, the other objectives '
+                        'as heads of one shared network (--critic-hidden); --critic-agg acts on the shared one')
+    parser.add_argument('--critic-total-plain', action='store_true',
+                        help='--critic-agg with --total: add the total objective\'s gradient plainly instead of aggregating it')
+    parser.add_argument('--critic-norm-total', action='store_true',
+                        help='--critic-norm with --total: normalise the total objective too (default: real units)')
     parser.add_argument('--critic-norm-by', default='error', choices=['error', 'target'],
                         help='--critic-norm: divide by the running RMS of the TD error (error) or the running std '
                         'of the TD targets (target)')
@@ -302,8 +345,8 @@ def main():
     parser.add_argument('--episodes', type=int, default=15, help='evaluation episodes per condition')
     args = parser.parse_args()
     if (args.critic_agg or args.critic_norm or args.critic_hidden or args.critic_towers or args.critic_layer_norm
-            or args.crash_split) and args.moo != 'parts':
-        parser.error('the --critic-* options and --crash-split need --moo parts')
+            or args.crash_split or args.rank or args.critic_rank or args.critic_length or args.critic_norm_total or args.safety_critic or args.critic_total_plain) and args.moo != 'parts':
+        parser.error('the --critic-* options, --crash-split and --rank need --moo parts')
     extra = dict(kv.split('=', 1) for kv in args.env)
     if args.evaluate_run:
         evaluate(args.evaluate_run, Path(args.build) / 'evaluate_robustness', args.episodes, extra)

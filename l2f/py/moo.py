@@ -36,7 +36,7 @@ import torch
 from torchjd import aggregation
 from torchjd.autojac import backward, jac_to_grad
 
-from networks import Critic, SplitCritic, TowerCritic, make_optimizer
+from networks import Critic, SafetyCritic, SplitCritic, TowerCritic, make_optimizer
 from td3 import TD3
 
 OBJECTIVES = ['survival', 'position', 'orientation', 'linear_velocity', 'action', 'smoothing',
@@ -44,24 +44,34 @@ OBJECTIVES = ['survival', 'position', 'orientation', 'linear_velocity', 'action'
 # the progress reward (L2F_PROGRESS_K) goes with position everywhere: it is the far-field position term
 GROUP_OF = {'survival': 0, 'position': 1, 'orientation': 2, 'linear_velocity': 3, 'action': 4,
             'action_rate': 5, 'zigzag': 5, 'angular_acceleration': 6, 'landing_speed': 7,
-            'time': 1, 'power': 4, 'speed_limit': 7, 'energy': 4, 'progress': 1}
+            'time': 1, 'power': 4, 'speed_limit': 7, 'energy': 4, 'progress': 1,
+            # 2026-12-05 parts (splits follow their parent; angular velocity and linear acceleration had
+            # weight 0 in every recipe before, so they had no group)
+            'position_z': 1, 'linear_velocity_z': 3, 'angular_acceleration_yaw': 6, 'orientation_yaw': 2,
+            'thrust_headroom': 4, 'angular_velocity': 6, 'linear_acceleration': 5}
 # parts=3: the groups tracking, smoothness, safety; untested before 2026-11-22
 GROUPS3 = ['tracking', 'smoothness', 'safety']
 GROUP3_OF = {'position': 0, 'linear_velocity': 0, 'action': 1, 'action_rate': 1, 'zigzag': 1,
              'angular_acceleration': 1, 'survival': 2, 'orientation': 2, 'landing_speed': 2,
-             'time': 0, 'power': 1, 'speed_limit': 2, 'energy': 1, 'progress': 0}
+             'time': 0, 'power': 1, 'speed_limit': 2, 'energy': 1, 'progress': 0,
+             'position_z': 0, 'linear_velocity_z': 0, 'angular_acceleration_yaw': 1, 'orientation_yaw': 2,
+             'thrust_headroom': 2, 'angular_velocity': 2, 'linear_acceleration': 1}
 # parts=4 (time-to-target study, 2026-11-22): time, precision, efficiency, safety
 GROUPS4 = ['time', 'precision', 'efficiency', 'safety']
 GROUP4_OF = {'time': 0, 'position': 1, 'linear_velocity': 1, 'action': 2, 'action_rate': 2, 'zigzag': 2,
              'angular_acceleration': 2, 'power': 2, 'survival': 3, 'orientation': 3, 'landing_speed': 3,
-             'speed_limit': 3, 'energy': 2, 'progress': 1}
+             'speed_limit': 3, 'energy': 2, 'progress': 1,
+             'position_z': 1, 'linear_velocity_z': 1, 'angular_acceleration_yaw': 2, 'orientation_yaw': 3,
+             'thrust_headroom': 3, 'angular_velocity': 3, 'linear_acceleration': 2}
 # regrouped by measured conflict (2026-11-23, ungrouped run: survival fights the dense costs,
 # time agrees with position): --grouping regroup with parts=4 (crash, progress, effort, limits)
 # or parts=5 (+ energy per leg as its own objective)
 REGROUPS = {4: ['crash', 'progress', 'effort', 'limits'], 5: ['crash', 'progress', 'effort', 'limits', 'energy']}
 REGROUP_OF = {4: {'survival': 0, 'position': 1, 'linear_velocity': 1, 'time': 1, 'energy': 1, 'progress': 1,
                   'action': 2, 'action_rate': 2, 'zigzag': 2, 'angular_acceleration': 2, 'power': 2,
-                  'orientation': 3, 'speed_limit': 3, 'landing_speed': 3}}
+                  'orientation': 3, 'speed_limit': 3, 'landing_speed': 3,
+                  'position_z': 1, 'linear_velocity_z': 1, 'angular_acceleration_yaw': 2, 'orientation_yaw': 3,
+                  'thrust_headroom': 3, 'angular_velocity': 3, 'linear_acceleration': 2}}
 REGROUP_OF[5] = {**REGROUP_OF[4], 'energy': 4}
 TASK_NAMES = ['free_flight', 'takeoff', 'landing', 'circle', 'line', 'eight', 'fast_circle', 'p2p', 'gust', 'waypoint', 'spline']
 AGGREGATORS = ['sum', 'mean', 'upgrad', 'aligned_mtl', 'dualproj', 'pcgrad', 'mgda', 'svd_pga', 'osnmf_pga', 'cagrad',
@@ -87,15 +97,20 @@ def part_factors(group_scale, part_names):
     return f
 
 
-def make_aggregator(name, m):
-    """TorchJD aggregator `name` for m objectives (preference vectors all ones)."""
+def make_aggregator(name, m, rank=None):
+    """TorchJD aggregator `name` for m objectives (preference vectors all ones); rank (train.py
+    --rank, 2026-12-04): the PGA aggregators' maximum number of directions (None: all directions
+    with a non-negligible eigenvalue, the default of every run before)."""
+    if rank is not None and name not in ('svd_pga', 'osnmf_pga'):
+        raise ValueError(f'rank applies to svd_pga and osnmf_pga, not {name}')
     ones = torch.ones(m)
     makers = {'sum': aggregation.Sum, 'mean': aggregation.Mean,
               'upgrad': lambda: aggregation.UPGrad(pref_vector=ones),
               'aligned_mtl': lambda: aggregation.AlignedMTL(pref_vector=ones),
               'dualproj': lambda: aggregation.DualProj(pref_vector=ones),
               'pcgrad': aggregation.PCGrad,  # added 2026-11-22 (MOO round 2): stays near the sum
-              'mgda': aggregation.MGDA, 'svd_pga': aggregation.SVDPGA, 'osnmf_pga': aggregation.OSNMFPGA,
+              'mgda': aggregation.MGDA, 'svd_pga': lambda: aggregation.SVDPGA(rank=rank),
+              'osnmf_pga': lambda: aggregation.OSNMFPGA(rank=rank),
               # added 2026-11-27 (critic aggregation): c = 0.5, the CAGrad paper's default; needs cvxpy, clarabel
               'cagrad': lambda: aggregation.CAGrad(c=0.5)}
     if name not in makers:
@@ -146,7 +161,9 @@ class MooTD3(TD3):
     def __init__(self, cfg, obs_dim, obs_dim_p, act_dim, agg='sum', parts=8, tasks=0, total=None, norm=False,
                  log_every=50, objectives=None, grouping='default', agg_start=0, head_scale=False, split_critic=False,
                  critic_agg=None, critic_norm=False, critic_hidden=None, critic_towers=False, critic_norm_by='error',
-                 critic_layer_norm=False, crash_split=None, critic_agg_params='shared'):
+                 critic_layer_norm=False, crash_split=None, critic_agg_params='shared', rank=None,
+                 critic_rank=None, critic_length=None, critic_norm_total=False, safety_critic=None,
+                 critic_total_plain=False):
         self.tasks = tasks
         if grouping == 'regroup' and parts not in REGROUP_OF:
             raise ValueError('--grouping regroup needs parts 4 or 5')
@@ -180,7 +197,7 @@ class MooTD3(TD3):
             self.critic_targets = [SplitCritic(obs_dim_p, act_dim, width, k) for _ in range(2)]
             for c, ct in zip(self.critics, self.critic_targets):
                 ct.load_state_dict(c.state_dict())
-            self.critic_opts = [make_optimizer(c) for c in self.critics]
+            self.critic_opts = [make_optimizer(c, lr=cfg.critic_lr, decay_ref_lr=cfg.decay_ref_lr) for c in self.critics]
         # critic_hidden: the shared critic's width (capacity control for the split critic, which has
         # 3.9x the shared critic's parameters at 64); critic_towers: a partly shared critic
         self.critic_towers = critic_towers and k > 1
@@ -195,13 +212,13 @@ class MooTD3(TD3):
                 c.nets = torch.nn.ModuleList([Critic(obs_dim_p, act_dim, cfg.hidden, 1, layer_norm=True) for _ in range(k)])
             for c, ct in zip(self.critics, self.critic_targets):
                 ct.load_state_dict(c.state_dict())
-            self.critic_opts = [make_optimizer(c) for c in self.critics]
+            self.critic_opts = [make_optimizer(c, lr=cfg.critic_lr, decay_ref_lr=cfg.decay_ref_lr) for c in self.critics]
         elif critic_layer_norm:
             self.critics = [Critic(obs_dim_p, act_dim, critic_hidden or cfg.hidden, k, layer_norm=True) for _ in range(2)]
             self.critic_targets = [Critic(obs_dim_p, act_dim, critic_hidden or cfg.hidden, k, layer_norm=True) for _ in range(2)]
             for c, ct in zip(self.critics, self.critic_targets):
                 ct.load_state_dict(c.state_dict())
-            self.critic_opts = [make_optimizer(c) for c in self.critics]
+            self.critic_opts = [make_optimizer(c, lr=cfg.critic_lr, decay_ref_lr=cfg.decay_ref_lr) for c in self.critics]
             critic_hidden = None  # built here
         # crash_split (2026-11-27): the terminal reward (crash penalty / landing payout, the
         # 'survival' part) is split across the groups in these shares (summing to 1) instead of all
@@ -223,7 +240,21 @@ class MooTD3(TD3):
             self.critic_targets = [make() for _ in range(2)]
             for c, ct in zip(self.critics, self.critic_targets):
                 ct.load_state_dict(c.state_dict())
-            self.critic_opts = [make_optimizer(c) for c in self.critics]
+            self.critic_opts = [make_optimizer(c, lr=cfg.critic_lr, decay_ref_lr=cfg.decay_ref_lr) for c in self.critics]
+        # safety_critic (train.py --safety-critic W, 2026-12-05): survival in its own W-wide network, the
+        # other objectives as heads of one shared network (width --critic-hidden or 64); see SafetyCritic
+        self.safety_critic = safety_critic
+        if safety_critic:
+            if self.split_critic or self.critic_towers or self.head_scale or critic_layer_norm or self.objectives is None \
+                    or 'survival' not in self.objectives:
+                raise ValueError('--safety-critic needs --parts 0 (survival among the objectives) and a plain shared critic')
+            index = self.objectives.index('survival')
+            make = lambda: SafetyCritic(obs_dim_p, act_dim, critic_hidden or cfg.hidden, k, safety_critic, index)
+            self.critics = [make() for _ in range(2)]
+            self.critic_targets = [make() for _ in range(2)]
+            for c, ct in zip(self.critics, self.critic_targets):
+                ct.load_state_dict(c.state_dict())
+            self.critic_opts = [make_optimizer(c, lr=cfg.critic_lr, decay_ref_lr=cfg.decay_ref_lr) for c in self.critics]
         if self.head_scale:
             with torch.no_grad():
                 for c in self.critics:
@@ -236,7 +267,7 @@ class MooTD3(TD3):
         self.agg_name = agg
         if agg == 'task_share' and not tasks:
             raise ValueError('task_share needs tasks')
-        self.aggregator = None if agg == 'task_share' else make_aggregator(agg, self.n_obj)
+        self.aggregator = None if agg == 'task_share' else make_aggregator(agg, self.n_obj, rank)
         # agg_start > 0: the plain sum until that step, then `agg` (the aggregators act mostly during
         # the curriculum ramp, when the crash term dominates; ablation_aggregators, 2026-11-23)
         self.agg_start = agg_start
@@ -245,13 +276,38 @@ class MooTD3(TD3):
         # critic_agg: the critic's per-objective gradients on its shared hidden layers are aggregated
         if critic_agg is not None and (tasks or k == 1 or self.split_critic or self.critic_towers):
             raise ValueError('--critic-agg needs --moo parts with several groups and a shared critic (no --split-critic)')
+        if critic_rank is not None and critic_agg is None:
+            raise ValueError('--critic-rank needs --critic-agg')
+        # critic_length 'sum' (train.py --critic-length, 2026-12-05): the aggregated step on the shared
+        # layers keeps the aggregator's direction but takes the length of the plain sum of the
+        # objectives' gradients (PGA's output length is fixed at 1/sqrt(rank), whatever the errors)
+        if critic_length not in (None, 'sum'):
+            raise ValueError('critic_length is None or sum')
+        if critic_length is not None and critic_agg is None:
+            raise ValueError('--critic-length needs --critic-agg')
+        self.critic_length = critic_length
         self.critic_agg = critic_agg
         self.critic_names = None
         if critic_agg is not None:
             groups = [] if total == 0 else self.names_for(k, grouping)
             self.critic_names = (['total'] if total is not None else []) + groups
+        # critic_total_plain (train.py --critic-total-plain, 2026-12-05): the total objective is not
+        # aggregated; its gradient is added plainly to the aggregated step on the shared layers (as in the
+        # plain critic), so the aggregator combines only the per-objective heads. With --safety-critic the
+        # survival head (zero gradient on the shared network) is left out of the aggregator too.
+        if critic_total_plain and (critic_agg is None or total is None):
+            raise ValueError('--critic-total-plain needs --critic-agg and --total')
+        self.critic_total_plain = critic_total_plain
+        if critic_agg is not None:
+            drop = set()
+            if critic_total_plain:
+                drop.add(0)
+                if self.safety_critic:
+                    drop.add(self.critic_names.index('survival'))
+            self.critic_agg_rows = [r for r in range(len(self.critic_names)) if r not in drop]
+            self.critic_agg_names = [self.critic_names[r] for r in self.critic_agg_rows]
             # one aggregator per twin (some aggregators keep state between steps)
-            self.critic_aggregators = [make_aggregator(critic_agg, len(self.critic_names)) for _ in range(2)]
+            self.critic_aggregators = [make_aggregator(critic_agg, len(self.critic_agg_rows), critic_rank) for _ in range(2)]
         self.critic_updates, self.critic_rows = 0, []
         # critic_agg_params: 'shared' aggregates on the shared hidden layers (the output layer gets the
         # plain sum); 'all' aggregates over every critic parameter, heads included, as SAC-D-CAGrad
@@ -269,6 +325,13 @@ class MooTD3(TD3):
             raise ValueError('critic_norm_by is error or target')
         self.critic_norm_by = critic_norm_by
         self.td_ms = [None, None]  # critic_norm: running mean e_k^2 per twin
+        # critic_norm_total (train.py --critic-norm-total, 2026-12-05): the total objective is normalised
+        # too, by the same rule applied to the total value (running RMS of its error, or running std of
+        # its TD targets); without it the total stays in real units
+        if critic_norm_total and not (critic_norm and total is not None):
+            raise ValueError('--critic-norm-total needs --critic-norm and --total')
+        self.critic_norm_total = critic_norm_total
+        self.td_ms_total = [None, None]
         self.t = 0
         self.scale = np.ones(k, np.float32)
         self.group_weights = np.ones(k, np.float32)
@@ -322,7 +385,13 @@ class MooTD3(TD3):
         RMS, or with critic_norm_by 'target' the std of the group's TD targets)."""
         e = q - y
         # the total objective is the error of the real total value (raw errors, real units)
-        losses = [torch.mean((e * self.factors).sum(1) ** 2)] if self.total is not None else []
+        e_total = (e * self.factors).sum(1)
+        if self.critic_norm_total:
+            y_total = (y.detach() * self.factors).sum(1)
+            ms = y_total.var() if self.critic_norm_by == 'target' else (e_total.detach() ** 2).mean()
+            self.td_ms_total[i] = ms if self.td_ms_total[i] is None else 0.99 * self.td_ms_total[i] + 0.01 * ms
+            e_total = e_total / self.td_ms_total[i].clamp_min(1e-12).sqrt()
+        losses = [torch.mean(e_total ** 2)] if self.total is not None else []
         if self.critic_norm:
             ms = y.detach().var(0) if self.critic_norm_by == 'target' else (e.detach() ** 2).mean(0)
             self.td_ms[i] = ms if self.td_ms[i] is None else 0.99 * self.td_ms[i] + 0.01 * ms
@@ -348,22 +417,44 @@ class MooTD3(TD3):
         losses = self.critic_objectives(critic(obs_p, act), y, i)
         if self.critic_agg_params == 'all':
             shared, head = list(critic.parameters()), []
+        elif self.safety_critic:
+            # the shared network's hidden layers; its heads and the whole safety network take plain sums
+            shared = [p for layer in critic.shared.layers[:-1] for p in layer.parameters()]
+            ids = {id(p) for p in shared}
+            head = [p for p in critic.parameters() if id(p) not in ids]
         else:
             shared = [p for layer in critic.layers[:-1] for p in layer.parameters()]
             head = list(critic.layers[-1].parameters())
         self.critic_opts[i].zero_grad(set_to_none=True)
         total_loss = sum(losses)
         head_grads = torch.autograd.grad(total_loss, head, retain_graph=True) if head else []
-        backward(losses, inputs=shared)
+        agg_losses = [losses[r] for r in self.critic_agg_rows]
+        plain_losses = [x for r, x in enumerate(losses) if r not in self.critic_agg_rows]
+        plain_grads = torch.autograd.grad(sum(plain_losses), shared, retain_graph=True, allow_unused=True) \
+            if plain_losses else []
+        backward(agg_losses, inputs=shared)
         if i == 0:
             self.critic_updates += 1
         log_now = i == 0 and self.critic_updates % self.log_every == 0
-        weights = jac_to_grad(shared, aggregator, retain_jac=log_now)
+        weights = jac_to_grad(shared, aggregator, retain_jac=log_now or self.critic_length is not None)
+        if self.critic_length == 'sum':
+            with torch.no_grad():
+                sum_norm = torch.sqrt(sum((p.jac.sum(0) ** 2).sum() for p in shared))
+                agg_norm = torch.sqrt(sum((p.grad ** 2).sum() for p in shared))
+                c = sum_norm / agg_norm.clamp_min(1e-30)
+                for p in shared:
+                    p.grad.mul_(c)
+                    if not log_now:
+                        del p.jac
+                weights = weights * c  # the logged weights give the step actually taken
+        if log_now:  # the aggregated part of the shared step (before any plain total is added)
+            self.critic_rows.append([self.critic_updates, self.critic_agg]
+                                    + self.gradient_stats(shared, weights, len(agg_losses)) + [float(x.detach()) for x in agg_losses])
+        for p, g in zip(shared, plain_grads):
+            if g is not None:
+                p.grad.add_(g)
         for p, g in zip(head, head_grads):
             p.grad = g
-        if log_now:
-            self.critic_rows.append([self.critic_updates, self.critic_agg]
-                                    + self.gradient_stats(shared, weights, len(losses)) + [float(x.detach()) for x in losses])
         self.critic_opts[i].step()
         return float(total_loss.detach())
 
@@ -374,7 +465,7 @@ class MooTD3(TD3):
 
     def critic_log_fields(self):
         """CSV header for the critic rows (critic 0, shared hidden layers)."""
-        n = self.critic_names
+        n = self.critic_agg_names
         return (['critic_update', 'aggregator'] + [f'norm_{x}' for x in n] + [f'weight_{x}' for x in n]
                 + [f'cos_{n[a]}_{n[b]}' for a in range(len(n)) for b in range(a + 1, len(n))]
                 + ['step_norm', 'check_rel_error'] + [f'loss_{x}' for x in n])

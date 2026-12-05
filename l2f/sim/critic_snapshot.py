@@ -72,13 +72,15 @@ def mlp_stats(net, x):
 def structure_stats(critic, obs_p, act):
     """Saturation and rank of the critic's hidden layers (shared critic, or each split network);
     cosine between the shared critic's output-layer rows (1 = heads read the features identically)."""
-    from networks import Critic, SplitCritic
+    from networks import Critic, SafetyCritic, SplitCritic
     x = torch.cat([obs_p, act], dim=-1)
     if isinstance(critic, SplitCritic):
         per = [mlp_stats(n, x) for n in critic.nets]
         return {'saturated': np.mean([p['saturated'] for p in per], 0).round(4).tolist(),
                 'dead_units': np.mean([p['dead_units'] for p in per], 0).round(4).tolist(),
                 'srank': [p['srank'] for p in per]}
+    if isinstance(critic, SafetyCritic):  # the shared network's stats (the safety network is separate)
+        critic = critic.shared
     if isinstance(critic, Critic):
         s = mlp_stats(critic, x)
         w = critic.layers[-1].weight.detach()
