@@ -1,0 +1,31 @@
+# 16 objectives (2026-12-05): the 9 active reward terms + 4 exact splits (L2F_SPLIT_PARTS=1: height,
+# vertical velocity, yaw angular acceleration, yaw orientation; reward unchanged by them) + 3 newly
+# weighted terms (angular velocity 0.03, linear acceleration 0.01, thrust headroom 20; ~2% of the cost
+# each). Ungrouped (--parts 0), original episode mix, total term on, critic 64 wide. Safety critic:
+# survival in its own 16-wide network, the other 15 heads shared; critic aggregation over the 15 heads
+# with the total term added plainly at the plain sum's length (--critic-total-plain --critic-length sum).
+# Copied reference: td3_spl_ctanh_r16 (variant E on this reward) from ablation_reward16_td3_20261205.
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_obj16.txt \
+#        --build l2f/learning_to_fly/build_py_E_nb200_throw/src --seeds 70 71 72 73 --jobs 8 \
+#        --out l2f/learning_to_fly/ablation_obj16_20261205
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+common L2F_SPLIT_PARTS=1 L2F_W_ANG_VEL=0.03 L2F_W_LIN_ACC=0.01 L2F_W_HEADROOM=20
+
+# copied
+arm  td3_spl_ctanh_r16                  --critic-act tanh
+# trained here
+arm  moo16sum_shared64                  --moo parts --parts 0 --total 1 --agg sum --critic-hidden 64
+arm  moo16osnmf_r3_safe16_ch64          --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --safety-critic 16 --critic-hidden 64
+arm  moo16osnmf_r4_safe16_ch64          --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 4 --safety-critic 16 --critic-hidden 64
+arm  moo16osnmf_r3_cr3_tplain_safe16    --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --critic-agg osnmf_pga --critic-rank 3 --critic-length sum --critic-total-plain --safety-critic 16 --critic-hidden 64
+arm  moo16osnmf_r4_cr4_tplain_safe16    --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 4 --critic-agg osnmf_pga --critic-rank 4 --critic-length sum --critic-total-plain --safety-critic 16 --critic-hidden 64
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

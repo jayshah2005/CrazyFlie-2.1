@@ -1,0 +1,27 @@
+# Separate critics, 16 ungrouped objectives, OS-NMF-PGA (2026-12-05, PI question: is OS-NMF-PGA best
+# with 16 split critics?). The 16-objective reward of ablation_obj16.txt (L2F_SPLIT_PARTS=1 + angular
+# velocity 0.03, linear acceleration 0.01, thrust headroom 20), --parts 0, one 16-wide critic network
+# per objective (--split-critic --critic-hidden 16, 16 x 865 = 13,840 parameters per twin), actor
+# gradients combined by OS-NMF-PGA at rank None or rank 4. Total term on. Other aggregators not run yet.
+# Copied reference: td3_spl_ctanh_r16 (variant E on this reward) from ablation_obj16_20261205.
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_split16.txt \
+#        --build l2f/learning_to_fly/build_py_E_nb200_throw/src --seeds 70 71 72 73 --jobs 8 \
+#        --out l2f/learning_to_fly/ablation_split16_20261205
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+common L2F_SPLIT_PARTS=1 L2F_W_ANG_VEL=0.03 L2F_W_LIN_ACC=0.01 L2F_W_HEADROOM=20
+
+# copied
+arm  td3_spl_ctanh_r16              --critic-act tanh
+# trained here
+arm  moo16osnmf_split16             --moo parts --parts 0 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16
+arm  moo16osnmf_r4_split16          --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 4 --split-critic --critic-hidden 16
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

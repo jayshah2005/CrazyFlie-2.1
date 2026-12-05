@@ -1,0 +1,28 @@
+# Shared critic, OS-NMF in critic and actor, step LENGTH restored (2026-12-05): as
+# moo9osnmf_r3_cr3_shared64 in ablation_shared9_cagg.txt (25.6% crashes, jitter 0.35), but the
+# critic's aggregated step on the shared layers takes the length of the plain sum of the 10 gradients
+# (--critic-length sum; PGA's own output length is fixed at 1/sqrt(rank)). Direction unchanged.
+# Copied references from ablation_shared9_cagg_20261204 (same recipe and seeds).
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_shared9_len.txt \
+#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 8 \
+#        --out l2f/learning_to_fly/ablation_shared9_len_20261205
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+
+# copied
+arm  td3_spl_ctanh                  --critic-act tanh
+arm  moo4osnmfpga_split16_spl       --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16
+arm  moo9sum_shared64               --moo parts --parts 0 --total 1 --agg sum --critic-hidden 64
+arm  moo9osnmf_r3_shared64          --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --critic-hidden 64
+arm  moo9osnmf_r3_cr3_shared64      --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --critic-agg osnmf_pga --critic-rank 3 --critic-hidden 64
+# trained here
+arm  moo9osnmf_r3_cr3_lsum_shared64 --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --critic-agg osnmf_pga --critic-rank 3 --critic-length sum --critic-hidden 64
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

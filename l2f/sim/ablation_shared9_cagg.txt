@@ -1,0 +1,33 @@
+# Shared critic WITH an aggregator inside (2026-12-04): 9 separate objectives (--parts 0, the 9
+# non-zero reward parts), one shared 64-wide critic (35 -> 64 -> 64 -> 9), total-value term on.
+# The critic's 10 loss gradients (total + 9 heads) on its shared hidden layers are combined by
+# OS-NMF-PGA at --critic-rank 3 or 4 (heads get their own plain gradients); the actor's 9 gradients by
+# sum or OS-NMF-PGA (--rank). Follows ablation_shared9.txt (aggregator on the actor only: the
+# shared values collapsed, corr 0.87-0.98 at 2M). Recipe, seeds and tests as ablation_shared9.txt.
+# Copied references from ablation_shared9_20261204: moo9sum_shared64, moo9osnmf_r3_shared64,
+# moo4osnmfpga_split16_spl (flown), td3_spl_ctanh (variant E).
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_shared9_cagg.txt \
+#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 8 \
+#        --out l2f/learning_to_fly/ablation_shared9_cagg_20261204
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+
+# copied
+arm  td3_spl_ctanh                  --critic-act tanh
+arm  moo4osnmfpga_split16_spl       --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16
+arm  moo9sum_shared64               --moo parts --parts 0 --total 1 --agg sum --critic-hidden 64
+arm  moo9osnmf_r3_shared64          --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --critic-hidden 64
+# trained here (A-D)
+arm  moo9sum_cosnmf_cr3_shared64    --moo parts --parts 0 --total 1 --agg sum --critic-agg osnmf_pga --critic-rank 3 --critic-hidden 64
+arm  moo9osnmf_r3_cr3_shared64      --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --critic-agg osnmf_pga --critic-rank 3 --critic-hidden 64
+arm  moo9osnmf_r4_cr4_shared64      --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 4 --critic-agg osnmf_pga --critic-rank 4 --critic-hidden 64
+arm  moo9osnmf_r3_cr4_shared64      --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --critic-agg osnmf_pga --critic-rank 4 --critic-hidden 64
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

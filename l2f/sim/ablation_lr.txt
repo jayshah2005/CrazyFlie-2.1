@@ -1,0 +1,76 @@
+# Learning-rate sweep (2026-12-03, for the paper): every flown method at Adam learning rates 1e-2 .. 1e-6,
+# actor and critics together (--lr; their 1:1 ratio as in rl_tools). Everything else as ablation_agg16.txt
+# (16-wide split critics, FAST_TANH, spline mix; variant E with critic tanh). Weight decay per step does not
+# change with the rate (networks.make_optimizer: AdamW decay wd / (2 lr)).
+# 1e-3 arms are copied from ablation_agg16_20261130 (same recipe and seeds; no --lr = 1e-3).
+# Arm names: <method>_lr<rate>. Primary metrics fixed before running: crash rate and tracking error in the
+# pattern test (pattern_test.py, held-out patterns, 1x and 1.5x) and the study tests below.
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_lr.txt \
+#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 8 \
+#        --out l2f/learning_to_fly/ablation_lr_20261203
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+
+# learning rate 1e-2
+arm  sum_lr1e-2   --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16 --lr 1e-2
+arm  osnmfpga_lr1e-2   --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --lr 1e-2
+arm  svdpga_lr1e-2   --moo parts --parts 4 --total 1 --agg svd_pga --split-critic --critic-hidden 16 --lr 1e-2
+arm  upgrad_lr1e-2   --moo parts --parts 4 --total 1 --agg upgrad --split-critic --critic-hidden 16 --lr 1e-2
+arm  alignedmtl_lr1e-2   --moo parts --parts 4 --total 1 --agg aligned_mtl --split-critic --critic-hidden 16 --lr 1e-2
+arm  dualproj_lr1e-2   --moo parts --parts 4 --total 1 --agg dualproj --split-critic --critic-hidden 16 --lr 1e-2
+arm  pcgrad_lr1e-2   --moo parts --parts 4 --total 1 --agg pcgrad --split-critic --critic-hidden 16 --lr 1e-2
+arm  cagrad_lr1e-2   --moo parts --parts 4 --total 1 --agg cagrad --split-critic --critic-hidden 16 --lr 1e-2
+arm  E_ctanh_lr1e-2   --critic-act tanh --lr 1e-2
+
+# learning rate 1e-3 (copied)
+arm  sum_lr1e-3   --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16
+arm  osnmfpga_lr1e-3   --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16
+arm  svdpga_lr1e-3   --moo parts --parts 4 --total 1 --agg svd_pga --split-critic --critic-hidden 16
+arm  upgrad_lr1e-3   --moo parts --parts 4 --total 1 --agg upgrad --split-critic --critic-hidden 16
+arm  alignedmtl_lr1e-3   --moo parts --parts 4 --total 1 --agg aligned_mtl --split-critic --critic-hidden 16
+arm  dualproj_lr1e-3   --moo parts --parts 4 --total 1 --agg dualproj --split-critic --critic-hidden 16
+arm  pcgrad_lr1e-3   --moo parts --parts 4 --total 1 --agg pcgrad --split-critic --critic-hidden 16
+arm  cagrad_lr1e-3   --moo parts --parts 4 --total 1 --agg cagrad --split-critic --critic-hidden 16
+arm  E_ctanh_lr1e-3   --critic-act tanh
+
+# learning rate 1e-4
+arm  sum_lr1e-4   --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16 --lr 1e-4
+arm  osnmfpga_lr1e-4   --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --lr 1e-4
+arm  svdpga_lr1e-4   --moo parts --parts 4 --total 1 --agg svd_pga --split-critic --critic-hidden 16 --lr 1e-4
+arm  upgrad_lr1e-4   --moo parts --parts 4 --total 1 --agg upgrad --split-critic --critic-hidden 16 --lr 1e-4
+arm  alignedmtl_lr1e-4   --moo parts --parts 4 --total 1 --agg aligned_mtl --split-critic --critic-hidden 16 --lr 1e-4
+arm  dualproj_lr1e-4   --moo parts --parts 4 --total 1 --agg dualproj --split-critic --critic-hidden 16 --lr 1e-4
+arm  pcgrad_lr1e-4   --moo parts --parts 4 --total 1 --agg pcgrad --split-critic --critic-hidden 16 --lr 1e-4
+arm  cagrad_lr1e-4   --moo parts --parts 4 --total 1 --agg cagrad --split-critic --critic-hidden 16 --lr 1e-4
+arm  E_ctanh_lr1e-4   --critic-act tanh --lr 1e-4
+
+# learning rate 1e-5
+arm  sum_lr1e-5   --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16 --lr 1e-5
+arm  osnmfpga_lr1e-5   --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --lr 1e-5
+arm  svdpga_lr1e-5   --moo parts --parts 4 --total 1 --agg svd_pga --split-critic --critic-hidden 16 --lr 1e-5
+arm  upgrad_lr1e-5   --moo parts --parts 4 --total 1 --agg upgrad --split-critic --critic-hidden 16 --lr 1e-5
+arm  alignedmtl_lr1e-5   --moo parts --parts 4 --total 1 --agg aligned_mtl --split-critic --critic-hidden 16 --lr 1e-5
+arm  dualproj_lr1e-5   --moo parts --parts 4 --total 1 --agg dualproj --split-critic --critic-hidden 16 --lr 1e-5
+arm  pcgrad_lr1e-5   --moo parts --parts 4 --total 1 --agg pcgrad --split-critic --critic-hidden 16 --lr 1e-5
+arm  cagrad_lr1e-5   --moo parts --parts 4 --total 1 --agg cagrad --split-critic --critic-hidden 16 --lr 1e-5
+arm  E_ctanh_lr1e-5   --critic-act tanh --lr 1e-5
+
+# learning rate 1e-6
+arm  sum_lr1e-6   --moo parts --parts 4 --total 1 --agg sum --split-critic --critic-hidden 16 --lr 1e-6
+arm  osnmfpga_lr1e-6   --moo parts --parts 4 --total 1 --agg osnmf_pga --split-critic --critic-hidden 16 --lr 1e-6
+arm  svdpga_lr1e-6   --moo parts --parts 4 --total 1 --agg svd_pga --split-critic --critic-hidden 16 --lr 1e-6
+arm  upgrad_lr1e-6   --moo parts --parts 4 --total 1 --agg upgrad --split-critic --critic-hidden 16 --lr 1e-6
+arm  alignedmtl_lr1e-6   --moo parts --parts 4 --total 1 --agg aligned_mtl --split-critic --critic-hidden 16 --lr 1e-6
+arm  dualproj_lr1e-6   --moo parts --parts 4 --total 1 --agg dualproj --split-critic --critic-hidden 16 --lr 1e-6
+arm  pcgrad_lr1e-6   --moo parts --parts 4 --total 1 --agg pcgrad --split-critic --critic-hidden 16 --lr 1e-6
+arm  cagrad_lr1e-6   --moo parts --parts 4 --total 1 --agg cagrad --split-critic --critic-hidden 16 --lr 1e-6
+arm  E_ctanh_lr1e-6   --critic-act tanh --lr 1e-6
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
