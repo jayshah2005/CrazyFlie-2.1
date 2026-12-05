@@ -8,8 +8,8 @@
 # Arm names: <method>_lr<rate>. Primary metrics fixed before running: crash rate and tracking error in the
 # pattern test (pattern_test.py, held-out patterns, 1x and 1.5x) and the study tests below.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_lr_sd.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200/src --seeds 70 71 72 73 --jobs 8 \
-#        --out l2f/learning_to_fly/ablation_lr_sd_20261203
+#        --build l2f/out/builds/py/E_nb200/src --seeds 70 71 72 73 --jobs 8 \
+#        --out l2f/out/runs/ablation_lr_sd_20261203
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
 common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500

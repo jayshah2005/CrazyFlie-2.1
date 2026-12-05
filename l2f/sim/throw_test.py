@@ -15,7 +15,7 @@ Conditions: `throw` (the defaults: 180 deg, 10 rad/s, 1.5 m/s, 0.3 m) and `mild`
 1 m/s, 0.2 m: the training's free-flight start) as a reference.
 
 Usage:
-  python l2f/sim/throw_test.py --build l2f/learning_to_fly/build_py_E_nb200_throw/src \
+  python l2f/sim/throw_test.py --build l2f/out/builds/py/E_nb200_throw/src \
       --study l2f/sim/ablation_agg16.txt --policies l2f/policies/2026-11-30_split16_spl_*_2000k \
       l2f/policies/2026-11-30_E_spl_td3_ctanh_s77_2000k --throws 500
 """

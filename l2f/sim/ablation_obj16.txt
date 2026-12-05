@@ -6,8 +6,8 @@
 # with the total term added plainly at the plain sum's length (--critic-total-plain --critic-length sum).
 # Copied reference: td3_spl_ctanh_r16 (variant E on this reward) from ablation_reward16_td3_20261205.
 # Run: python l2f/sim/ablation.py --study l2f/sim/ablation_obj16.txt \
-#        --build l2f/learning_to_fly/build_py_E_nb200_throw/src --seeds 70 71 72 73 --jobs 8 \
-#        --out l2f/learning_to_fly/ablation_obj16_20261205
+#        --build l2f/out/builds/py/E_nb200_throw/src --seeds 70 71 72 73 --jobs 8 \
+#        --out l2f/out/runs/ablation_obj16_20261205
 
 common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
 common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
