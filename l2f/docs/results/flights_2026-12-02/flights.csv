@@ -1,0 +1,21 @@
+# Flight register 2026-12-02 (drone A, radio://0/80/2M/E7E7E7E7EA), Lighthouse positioning WITH the active-marker deck mounted on top, in the motion-capture room (Vicon cameras present)
+# (about 1.5-2 g heavier: hover ~15,720 rpm vs ~15,400 without). Reception collapsed (deck LEDs or shading next to the sensors and/or Vicon infrared strobes; not separated): no station
+# for 48-86% of each flight (yesterday under 15%), so errors are against a largely IMU-only estimate. Not comparable with 2026-12-01.
+# Stability grade: same locked rule as 2026-12-01 (clean: tilt rms < 6 deg and < 1% > 20 deg; unstable: rms > 12, > 10% > 20 deg, > 45 deg, or crash).
+log,policy,firmware,flight,round,settings,note
+rl_trigger_flight_20261202_111112.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,mission circle r0.6,reference,h0.8,unsteady (6.9 rms); circle 11.0 cm; whole 7.5 cm; LH none 55%
+rl_trigger_flight_20261202_111622.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,spiral,markers1,h0.75 size1,unsteady (6.8 rms; max 30); pattern 9.9 cm; whole 7.2 cm; LH none 59%
+rl_trigger_flight_20261202_111847.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,spiral,markers1,h0.75 size1,clean (4.8 rms); pattern 8.8 cm; whole 6.5 cm; LH none 58%
+rl_trigger_flight_20261202_112200.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,lissa32,markers1,h0.75 size1,clean (4.6 rms); pattern 9.1 cm; whole 6.8 cm; LH none 60%
+rl_trigger_flight_20261202_112419.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,not flown,-,h0.75 size1,no take-off
+rl_trigger_flight_20261202_112507.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,trefoil,markers1,h0.75 size1,clean (4.7 rms); pattern 9.1 cm; whole 6.4 cm; LH none 48%
+rl_trigger_flight_20261202_112657.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,helix,markers1,h1.0 size1,clean (4.6 rms); pattern 9.3 cm; whole 6.0 cm; LH none 59% (pattern 90%)
+rl_trigger_flight_20261202_112949.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,vsine,markers1,h1.0 size1,CRASH (flipped after the pattern): LH none 78% in the pattern; 10-21 cm estimate jumps with no station; diverged on the return (84 deg) then flipped
+rl_trigger_flight_20261202_113850.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,clover,markers1,h0.75 size1,clean (5.8 rms); pattern 8.4 cm; whole 6.1 cm; LH none 68%
+rl_trigger_flight_20261202_114452.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,cardioid,markers1,h0.75 size1,clean (4.3 rms); pattern 8.5 cm; whole 5.3 cm; LH none 51%
+rl_trigger_flight_20261202_114918.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,not flown,-,h0.75 size1,motors never spun (rpm 0); drone stayed on the floor
+rl_trigger_flight_20261202_115024.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,spiro,markers1,h0.75 size1,clean (5.4 rms); pattern 10.9 cm; whole 7.6 cm; LH none 48% (pattern 72%)
+rl_trigger_flight_20261202_115447.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,vcircle,markers1,h1.0 size1,clean (3.7 rms); pattern 5.4 cm; whole 4.3 cm; LH none 60%
+rl_trigger_flight_20261202_115828.csv,split16_spl_osnmfpga_s74,firmware-cf21bl-2026.08-l2f-split16_spl_osnmfpga_s74_2000k-mac.zip,dhelix,markers1,h1.0 size1,clean (4.6 rms); pattern 11.4 cm; whole 9.1 cm; LH none 80%
+rl_trigger_flight_20261202_120429.csv,split16_spl_sum_s76,firmware-cf21bl-2026.08-l2f-split16_spl_sum_s76_2000k-mac.zip,spiral,markers1,h0.75 size1,unsteady (6.2 rms); pattern 11.4 cm; whole 9.1 cm; LH none 86% (pattern 88%)
+rl_trigger_flight_20261202_120819.csv,split16_spl_sum_s76,firmware-cf21bl-2026.08-l2f-split16_spl_sum_s76_2000k-mac.zip,lissa32,markers1,h0.75 size1,unsteady (6.5 rms); pattern 9.8 cm; whole 8.2 cm; LH none 86% (pattern 95%)

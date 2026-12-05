@@ -1,0 +1,196 @@
+## count check (('Variant E', 'gen3'), 10) 296
+## crashes [('Variant E', 'gen1', 'vcircle', 'A', 10.9), ('UPGrad', 'gen1', 'lissa32', 'A', 12.8), ('UPGrad', 'gen1', 'spiro', 'A', 5.4), ('Variant E', 'gen2', 'vcircle', 'A', 4.2), ('UPGrad', 'gen2', 'helix', 'A', 4.2), ('Sum', 'gen3', 'spiral', 'B', 4.2), ('DualProj', 'gen3', 'vsine', 'A', 9.7), ('Variant E', 'gen3', 'dhelix', 'A', 3.4), ('Variant E', 'gen3', 'vcircle', 'A', 0.4)]
+## per round: err no-vcircle (crash out) | all completed | grades
+OS-NMF-PGA   gen1: 4.1 (4.1) 11/0/0/0 | gen2: 4.4 (4.4) 10/1/0/0 | gen3: 4.5 (4.3) 9/2/0/0
+Sum          gen1: 5.6 (5.5) 9/1/1/0 | gen2: 5.7 (5.9) 6/4/1/0 | gen3: 7.3 (7.0) 7/3/0/1
+SVD-PGA      gen1: 6.9 (7.0) 3/5/3/0 | gen2: 6.5 (6.5) 5/4/2/0 | gen3: 7.8 (7.5) 7/2/2/0
+Variant E    gen1: 8.0 (8.0) 4/4/2/1 | gen2: 8.8 (8.8) 2/4/4/1 | gen3: 7.4 (7.4) 4/2/2/2
+PCGrad       gen1: 7.8 (7.9) 0/5/6/0 | gen2: 7.9 (7.8) 1/9/1/0 | gen3: 7.9 (7.8) 0/9/2/0
+CAGrad       gen1: 9.7 (9.9) 0/6/5/0 | gen2: 8.0 (7.9) 3/8/0/0 | gen3: 8.3 (8.2) 0/9/2/0
+Aligned-MTL  gen1: 7.7 (7.8) 1/3/7/0 | gen2: 8.2 (8.3) 0/7/4/0 | gen3: 9.2 (9.0) 3/6/2/0
+DualProj     gen1: 8.4 (8.5) 0/0/11/0 | gen2: 8.6 (8.7) 0/0/11/0 | gen3: 8.5 (8.6) 0/0/10/1
+UPGrad       gen1: 10.1 (10.1) 0/0/9/2 | gen2: 10.0 (9.7) 1/0/9/1 | gen3: 9.6 (9.5) 0/3/8/0
+## pooled 3 rounds, completed flights
+OS-NMF-PGA   n33 done33 30/3/0/0 errNoVc 4.37 err 4.27 (rounds sd 0.20) pat 5.8 hover 2.1 xy 4.1 z 0.8 | rms med 4.2 mean 4.4 max 34 >20 0.2% | du 0.0840 rpm 15467 | both 41% blind>=1 0 >=2 0 jumps 0.9 f 1.3
+Sum          n33 done32 22/8/2/1 errNoVc 6.17 err 6.11 (rounds sd 0.97) pat 7.5 hover 4.4 xy 5.1 z 2.7 | rms med 4.8 mean 5.4 max 46 >20 1.3% | du 0.1138 rpm 15485 | both 52% blind>=1 12 >=2 7 jumps 3.4 f 1.15
+SVD-PGA      n33 done33 15/11/7/0 errNoVc 7.08 err 7.01 (rounds sd 0.67) pat 8.6 hover 4.8 xy 5.7 z 3.2 | rms med 6.4 mean 7.6 max 65 >20 3.2% | du 0.1174 rpm 15505 | both 65% blind>=1 4 >=2 2 jumps 5.5 f 1.2
+Variant E    n32 done28 10/10/8/4 errNoVc 8.12 err 8.12 (rounds sd 0.68) pat 9.1 hover 5.0 xy 5.8 z 4.8 | rms med 6.9 mean 9.4 max 91 >20 7.0% | du 0.2154 rpm 15597 | both 85% blind>=1 3 >=2 3 jumps 8.4 f 1.1
+PCGrad       n33 done33 1/23/9/0 errNoVc 7.85 err 7.81 (rounds sd 0.06) pat 8.5 hover 6.9 xy 5.7 z 4.5 | rms med 10.3 mean 10.3 max 56 >20 6.1% | du 0.1697 rpm 15600 | both 88% blind>=1 0 >=2 0 jumps 4.7 f 1.3
+CAGrad       n33 done33 3/23/7/0 errNoVc 8.67 err 8.67 (rounds sd 0.87) pat 10.6 hover 6.7 xy 7.6 z 3.1 | rms med 10.2 mean 10.6 max 64 >20 6.0% | du 0.2586 rpm 15568 | both 57% blind>=1 1 >=2 1 jumps 9.3 f 1.1
+Aligned-MTL  n33 done33 4/16/13/0 errNoVc 8.36 err 8.37 (rounds sd 0.78) pat 8.9 hover 6.4 xy 7.8 z 2.4 | rms med 10.0 mean 10.1 max 103 >20 5.9% | du 0.1614 rpm 15553 | both 64% blind>=1 4 >=2 3 jumps 8.3 f 1.1
+DualProj     n33 done32 0/0/32/1 errNoVc 8.50 err 8.56 (rounds sd 0.09) pat 9.9 hover 7.6 xy 7.7 z 2.8 | rms med 15.3 mean 15.5 max 56 >20 17.3% | du 0.1015 rpm 15750 | both 74% blind>=1 1 >=2 1 jumps 14.4 f 1.2
+UPGrad       n33 done30 1/3/26/3 errNoVc 9.88 err 9.73 (rounds sd 0.24) pat 11.2 hover 8.9 xy 8.6 z 3.6 | rms med 16.3 mean 15.7 max 67 >20 21.3% | du 0.2524 rpm 15727 | both 67% blind>=1 3 >=2 3 jumps 15.9 f 1.1
+## pattern table: mean err over completed rounds (n)
+spiral      4.5(3)   4.7(2)   6.0(3)   6.7(3)   7.0(3)   7.2(3)   7.3(3)   8.4(3)  10.9(3)
+lissa32     5.1(3)   7.2(3)   6.2(3)  11.6(3)   8.8(3)   9.2(3)   9.3(3)   9.6(3)  10.3(2)
+trefoil     4.9(3)   6.3(3)   7.3(3)   7.5(3)   7.5(3)   7.7(3)   7.2(3)   8.9(3)   9.9(3)
+clover      4.5(3)   5.3(3)   6.5(3)   9.0(3)   7.4(3)   8.8(3)   7.0(3)   9.9(3)   9.8(3)
+cardioid    3.8(3)   7.1(3)   6.4(3)   6.0(2)   7.4(3)   7.9(3)   7.6(3)   7.3(3)  10.1(3)
+spiro       3.9(3)   5.4(3)   7.0(3)   6.4(3)   6.6(3)   6.7(3)   7.9(3)   7.6(3)   8.4(2)
+ellipse     4.1(3)   5.5(3)   6.8(3)   6.5(3)   8.3(3)   8.9(3)  10.2(3)   7.7(3)   9.7(3)
+helix       3.8(3)   6.4(3)   9.4(3)   9.8(3)   8.2(3)   9.3(3)   9.4(3)   7.6(3)  11.3(2)
+vcircle     3.3(3)   5.5(3)   6.3(3)   nan(0)   7.4(3)   8.6(3)   8.5(3)   9.2(3)   8.4(3)
+dhelix      4.8(3)   6.4(3)   8.3(3)   7.6(2)   8.6(3)  11.0(3)   9.3(3)   9.5(3)   9.4(3)
+vsine       4.3(3)   6.9(3)   6.9(3)   9.2(3)   8.8(3)  10.1(3)   8.3(3)   8.6(2)   9.2(3)
+## grade per pattern, methods pooled, and per pattern grade by method R1R2R3
+spiral    10/9/7/1 CCC CC# CCC CuX uuu uuu Cuu XXX XXX
+lissa32   7/9/10/1 CCu uuC CCC XXC Xuu uuX uuX XXX #XX
+trefoil   9/10/8/0 CCC CCC CCX uXC uuu uuu uuu XXX XXX
+clover    10/9/8/0 CCC CCC uCC XuC uuu Xuu uuC XXX XXX
+cardioid  10/8/8/0 CCC CCu uCC CC uXu uCu Xuu XXX XXX
+spiro     5/15/6/1 CCC CuC uuu uuu uuu uuu Xuu XXX #XX
+ellipse   11/7/9/0 CCC CCC uuC CCC Xuu uCu XuX XXX XXX
+helix     5/7/14/1 CCC CCu XuX uXX XuX Xuu XXu XXX X#X
+vcircle   10/5/9/3 CCC CuC XuC ### XCu XCu XXC XXX XCu
+dhelix    7/5/14/1 CCC XXC XXC Cu# Xuu XuX XXC XXX XXu
+vsine     2/13/11/1 Cuu Cuu uXu uXu XuX Xuu XXu XX# XXu
+## OS-NMF vs each: paired by pattern+round; crash of other = loss for it
+OS-NMF-PGA vs Sum          lower err in 32/33; mean diff +1.79 cm perm p=0.0010; patterns better 11/11; rms diff +0.9 p=0.0615
+OS-NMF-PGA vs SVD-PGA      lower err in 33/33; mean diff +2.74 cm perm p=0.0010; patterns better 11/11; rms diff +3.2 p=0.0010
+OS-NMF-PGA vs Variant E    lower err in 32/32; mean diff +3.71 cm perm p=0.0020; patterns better 10/10; rms diff +4.7 p=0.0039
+OS-NMF-PGA vs PCGrad       lower err in 33/33; mean diff +3.54 cm perm p=0.0010; patterns better 11/11; rms diff +5.9 p=0.0010
+OS-NMF-PGA vs CAGrad       lower err in 33/33; mean diff +4.40 cm perm p=0.0010; patterns better 11/11; rms diff +6.1 p=0.0010
+OS-NMF-PGA vs Aligned-MTL  lower err in 33/33; mean diff +4.10 cm perm p=0.0010; patterns better 11/11; rms diff +5.6 p=0.0010
+OS-NMF-PGA vs DualProj     lower err in 33/33; mean diff +4.26 cm perm p=0.0010; patterns better 11/11; rms diff +11.0 p=0.0010
+OS-NMF-PGA vs UPGrad       lower err in 33/33; mean diff +5.46 cm perm p=0.0010; patterns better 11/11; rms diff +11.3 p=0.0010
+Sum vs OS-NMF-PGA   lower err in 1/33; mean diff -1.79 cm perm p=0.0010; patterns better 0/11; rms diff -0.9 p=0.0615
+Sum vs SVD-PGA      lower err in 25/33; mean diff +0.91 cm perm p=0.0264; patterns better 8/11; rms diff +2.2 p=0.0332
+Sum vs Variant E    lower err in 28/32; mean diff +2.08 cm perm p=0.0020; patterns better 10/10; rms diff +3.4 p=0.0137
+Sum vs PCGrad       lower err in 29/33; mean diff +1.73 cm perm p=0.0010; patterns better 11/11; rms diff +4.8 p=0.0010
+Sum vs CAGrad       lower err in 28/33; mean diff +2.59 cm perm p=0.0010; patterns better 11/11; rms diff +5.1 p=0.0010
+Sum vs Aligned-MTL  lower err in 29/33; mean diff +2.25 cm perm p=0.0010; patterns better 11/11; rms diff +4.6 p=0.0010
+Sum vs DualProj     lower err in 30/33; mean diff +2.55 cm perm p=0.0010; patterns better 11/11; rms diff +10.1 p=0.0010
+Sum vs UPGrad       lower err in 29/33; mean diff +3.61 cm perm p=0.0010; patterns better 11/11; rms diff +10.4 p=0.0010
+Variant E vs OS-NMF-PGA   lower err in 0/32; mean diff -3.71 cm perm p=0.0020; patterns better 0/10; rms diff -4.7 p=0.0039
+Variant E vs Sum          lower err in 4/32; mean diff -2.08 cm perm p=0.0020; patterns better 0/10; rms diff -3.4 p=0.0137
+Variant E vs SVD-PGA      lower err in 8/32; mean diff -0.93 cm perm p=0.1660; patterns better 3/10; rms diff -1.3 p=0.4414
+Variant E vs PCGrad       lower err in 18/32; mean diff -0.17 cm perm p=0.7227; patterns better 5/10; rms diff +1.3 p=0.2930
+Variant E vs CAGrad       lower err in 18/32; mean diff +0.71 cm perm p=0.2441; patterns better 7/10; rms diff +1.5 p=0.2266
+Variant E vs Aligned-MTL  lower err in 19/32; mean diff +0.31 cm perm p=0.5996; patterns better 5/10; rms diff +1.2 p=0.3770
+Variant E vs DualProj     lower err in 18/32; mean diff +0.37 cm perm p=0.4746; patterns better 7/10; rms diff +5.8 p=0.0039
+Variant E vs UPGrad       lower err in 24/32; mean diff +2.27 cm perm p=0.0020; patterns better 10/10; rms diff +7.8 p=0.0020
+## without flights blind>=1 s; >=2 s: err noVc, grades
+OS-NMF-PGA 1 33 4.4 30/3/0/0 | OS-NMF-PGA 2 33 4.4 30/3/0/0 | 
+Sum 1 21 5.6 15/4/2/0 | Sum 2 26 5.7 19/5/2/0 | 
+SVD-PGA 1 29 6.8 14/10/5/0 | SVD-PGA 2 31 6.8 15/11/5/0 | 
+Variant E 1 29 8.1 10/10/8/1 | Variant E 2 29 8.1 10/10/8/1 | 
+PCGrad 1 33 7.9 1/23/9/0 | PCGrad 2 33 7.9 1/23/9/0 | 
+CAGrad 1 32 8.7 3/22/7/0 | CAGrad 2 32 8.7 3/22/7/0 | 
+Aligned-MTL 1 29 7.9 3/15/11/0 | Aligned-MTL 2 30 7.9 3/16/11/0 | 
+DualProj 1 32 8.5 0/0/32/0 | DualProj 2 32 8.5 0/0/32/0 | 
+UPGrad 1 30 9.9 1/3/26/0 | UPGrad 2 30 9.9 1/3/26/0 | 
+## drone A only
+OS-NMF-PGA 22 4.3 21/1/0/0
+Sum 22 5.6 15/5/2/0
+SVD-PGA 22 6.7 8/9/5/0
+Variant E 32 8.1 10/10/8/4
+PCGrad 32 7.9 1/22/9/0
+CAGrad 33 8.7 3/23/7/0
+Aligned-MTL 22 7.9 1/10/11/0
+DualProj 33 8.5 0/0/32/1
+UPGrad 33 9.9 1/3/26/3
+OSNMF droneA-r3 11 4.9057023966090085 8/2/1/0
+OSNMF A-only 3 rounds 33 4.486358269782318 29/3/1/0
+## first try
+OS-NMF-PGA   R2 first 11 5.0 6/4/1/0 | R3 first 11 4.6 9/2/0/0 | R3 incl drone A set 11 5.7 4/5/2/0
+Sum          R2 first 11 5.7 7/3/1/0 | R3 first 11 7.3 7/3/0/1 | R3 incl drone A set 11 7.1 8/3/0/0
+SVD-PGA      R2 first 11 6.5 5/4/2/0 | R3 first 11 7.8 7/2/2/0 | R3 incl drone A set 11 7.8 7/2/2/0
+Variant E    R2 first 11 8.4 2/5/3/1 | R3 first 10 7.4 4/2/2/2 | R3 incl drone A set 10 7.4 4/2/2/2
+PCGrad       R2 first 11 7.9 1/9/1/0 | R3 first 11 7.9 0/9/2/0 | R3 incl drone A set 11 7.9 0/9/2/0
+CAGrad       R2 first 11 8.0 3/8/0/0 | R3 first 11 8.3 0/9/2/0 | R3 incl drone A set 11 8.3 0/9/2/0
+Aligned-MTL  R2 first 11 8.2 0/7/4/0 | R3 first 11 9.2 3/6/2/0 | R3 incl drone A set 11 9.2 3/6/2/0
+DualProj     R2 first 11 8.6 0/0/11/0 | R3 first 11 8.5 0/0/10/1 | R3 incl drone A set 11 8.5 0/0/10/1
+UPGrad       R2 first 11 10.0 1/0/9/1 | R3 first 11 9.2 0/4/7/0 | R3 incl drone A set 11 9.2 0/4/7/0
+## rest of day2 non official
+Sum gen2-superseded lissa32 20261202_141024 A clean 6.2
+OS-NMF-PGA gen2-superseded lissa32 20261202_152626 A unstable 6.9
+OS-NMF-PGA gen2-superseded clover 20261202_154136 A unsteady 5.1
+OS-NMF-PGA gen2-superseded spiro 20261202_154753 A unsteady 4.8
+OS-NMF-PGA gen2-superseded ellipse 20261202_155248 A unsteady 5.4
+OS-NMF-PGA gen2-repeat ellipse 20261202_155718 A unsteady 4.8
+OS-NMF-PGA gen2-superseded vsine 20261202_161730 A unsteady 5.2
+Variant E gen2-superseded lissa32 20261202_162810 A unsteady 9.0
+SVD-PGA gen2-repeat lissa32 20261202_172116 A clean 6.0
+OS-NMF-PGA droneA-r3-superseded spiral 20261202_184035 A unstable 7.9
+OS-NMF-PGA droneA-r3-superseded spiral 20261202_184240 A unsteady 5.4
+OS-NMF-PGA droneA-r3-superseded spiral 20261202_184936 A unsteady 4.9
+OS-NMF-PGA droneA-r3-superseded lissa32 20261202_185219 A unsteady 6.5
+OS-NMF-PGA droneA-r3-superseded trefoil 20261202_185934 A clean 4.6
+OS-NMF-PGA droneA-r3-superseded spiral 20261202_190159 A unsteady 4.9
+OS-NMF-PGA droneA-r3-superseded spiral 20261202_191116 A unsteady 6.4
+OS-NMF-PGA droneA-r3 spiral 20261202_195440 A clean 4.6
+OS-NMF-PGA droneA-r3 lissa32 20261202_195730 A clean 4.5
+OS-NMF-PGA droneA-r3 trefoil 20261202_200008 A clean 4.0
+OS-NMF-PGA droneA-r3-superseded clover 20261202_200314 A unsteady 4.7
+OS-NMF-PGA droneA-r3-superseded cardioid 20261202_200540 A unsteady 5.7
+OS-NMF-PGA droneA-r3 spiro 20261202_201250 A unsteady 4.3
+OS-NMF-PGA droneA-r3 ellipse 20261202_201542 A clean 5.4
+OS-NMF-PGA droneA-r3 clover 20261202_201746 A clean 4.5
+OS-NMF-PGA droneA-r3 cardioid 20261202_202034 A clean 4.1
+OS-NMF-PGA droneA-r3 helix 20261202_202337 A clean 4.0
+OS-NMF-PGA droneA-r3 vcircle 20261202_202618 A clean 2.8
+OS-NMF-PGA droneA-r3 dhelix 20261202_203005 A unsteady 6.0
+OS-NMF-PGA droneA-r3 vsine 20261202_203229 A unstable 7.6
+Sum droneA-r3 spiral 20261202_223622 A clean 5.5
+OS-NMF-PGA gen2-repeat ellipse 20261202_160018 A unsteady 5.3
+OS-NMF-PGA gen2-superseded vsine 20261202_161521 A unsteady 6.3
+Variant E gen2-superseded lissa32 20261202_162643 A unsteady 8.3
+PCGrad gen2-repeat clover 20261202_204920 A unsteady 7.6
+UPGrad gen2-superseded spiro 20261202_214831 A unstable 8.8
+OS-NMF-PGA gen3-extra spiral 20261202_231759 B clean 4.8
+PCGrad gen3-repeat clover 20261203_012551 A unsteady 7.2
+UPGrad gen3-superseded spiral 20261203_023249 A unsteady 7.1
+## variance: grade flips between rounds; repeat sd per pattern
+OS-NMF-PGA 0.45; Sum 1.12; SVD-PGA 1.17; Variant E 1.89; PCGrad 0.65; CAGrad 1.42; Aligned-MTL 1.27; DualProj 0.61; UPGrad 0.95; 
+## tilt rms by round (mean, completed)
+OS-NMF-PGA   4.0/du 0.0702 4.8/du 0.0823 4.5/du 0.0995
+Sum          5.1/du 0.0965 6.2/du 0.1097 4.9/du 0.1374
+SVD-PGA      9.1/du 0.1198 7.6/du 0.1050 6.2/du 0.1273
+Variant E    9.1/du 0.2112 11.2/du 0.1880 7.6/du 0.2548
+PCGrad       11.9/du 0.1742 8.7/du 0.1564 10.2/du 0.1784
+CAGrad       13.2/du 0.2543 8.2/du 0.2528 10.3/du 0.2687
+Aligned-MTL  12.0/du 0.1759 10.8/du 0.1721 7.4/du 0.1360
+DualProj     15.2/du 0.0918 15.1/du 0.1027 16.2/du 0.1110
+UPGrad       16.6/du 0.2408 15.3/du 0.2462 15.3/du 0.2674
+## flat vs height err and rms
+OS-NMF-PGA   flat 4.4/4.4 height 4.0/4.5
+Sum          flat 6.0/5.3 height 6.3/5.6
+SVD-PGA      flat 6.6/6.3 height 7.7/9.9
+Variant E    flat 7.8/8.5 height 9.0/11.6
+PCGrad       flat 7.6/9.9 height 8.2/11.0
+CAGrad       flat 8.1/9.8 height 9.7/11.9
+Aligned-MTL  flat 8.1/9.0 height 8.9/11.9
+DualProj     flat 8.5/15.7 height 8.7/15.0
+UPGrad       flat 9.9/16.7 height 9.4/13.9
+## corr both% vs rms within method (completed)
+OS-NMF-PGA 0.50; Sum -0.03; SVD-PGA 0.11; Variant E -0.74; PCGrad -0.39; CAGrad 0.44; Aligned-MTL 0.34; DualProj 0.24; UPGrad 0.67; 
+## crash-inclusive: steady rate and loss: clean%, clean+unsteady%, bad% (unstable+crash) over 3 rounds, Wilson 95% of clean
+OS-NMF-PGA   clean 30/33 91% [76-97] bad 0/33 0%
+Sum          clean 22/33 67% [50-80] bad 3/33 9%
+SVD-PGA      clean 15/33 45% [30-62] bad 7/33 21%
+Variant E    clean 10/32 31% [18-49] bad 12/32 38%
+PCGrad       clean 1/33 3% [1-15] bad 9/33 27%
+CAGrad       clean 3/33 9% [3-24] bad 7/33 21%
+Aligned-MTL  clean 4/33 12% [5-27] bad 13/33 39%
+DualProj     clean 0/33 0% [0-10] bad 33/33 100%
+UPGrad       clean 1/33 3% [1-15] bad 29/33 88%
+## OS-NMF vs others on flights where the reception (both%) is >=60 for both / reception-band means
+OS-NMF-PGA   0-50: n23 err 4.2 rms 4.1 |  50-80: n7 err 4.6 rms 5.6 |  80-101: n3 err 4.3 rms 4.4 | 
+Sum          0-50: n11 err 6.5 rms 5.8 |  50-80: n21 err 5.9 rms 5.2 |  80-101: n0 err nan rms nan | 
+SVD-PGA      0-50: n11 err 7.5 rms 6.2 |  50-80: n11 err 7.4 rms 10.4 |  80-101: n11 err 6.1 rms 6.2 | 
+Variant E    0-50: n0 err nan rms nan |  50-80: n6 err 11.6 rms 17.5 |  80-101: n22 err 7.2 rms 7.2 | 
+PCGrad       0-50: n0 err nan rms nan |  50-80: n3 err 8.2 rms 10.3 |  80-101: n30 err 7.8 rms 10.3 | 
+CAGrad       0-50: n10 err 7.9 rms 9.0 |  50-80: n23 err 9.0 rms 11.2 |  80-101: n0 err nan rms nan | 
+Aligned-MTL  0-50: n11 err 9.0 rms 7.4 |  50-80: n12 err 8.6 rms 13.5 |  80-101: n10 err 7.4 rms 8.8 | 
+DualProj     0-50: n2 err 9.1 rms 13.7 |  50-80: n19 err 8.7 rms 15.8 |  80-101: n11 err 8.2 rms 15.2 | 
+UPGrad       0-50: n3 err 7.3 rms 8.1 |  50-80: n26 err 10.1 rms 16.7 |  80-101: n1 err 8.2 rms 13.6 | 
+## reception per method per round (mean both%, mean blind max s, drone)
+OS-NMF-PGA   26% 0.5s | 56% 0.3s | 41% 0.4s
+Sum          59% 0.4s | 51% 0.6s | 46% 2.1s
+SVD-PGA      75% 0.2s | 84% 0.1s | 35% 1.1s
+Variant E    82% 1.1s | 81% 0.6s | 79% 0.5s
+PCGrad       88% 0.2s | 87% 0.2s | 87% 0.2s
+CAGrad       71% 0.3s | 50% 0.6s | 50% 0.6s
+Aligned-MTL  74% 0.3s | 84% 0.1s | 35% 1.4s
+DualProj     81% 0.2s | 68% 0.3s | 68% 1.2s
+UPGrad       71% 1.9s | 63% 0.7s | 60% 0.3s
