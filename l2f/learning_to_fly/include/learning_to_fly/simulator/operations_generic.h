@@ -843,6 +843,36 @@ namespace rl_tools{
                     }
                 }
             }
+            else if(r < m.p_takeoff + m.p_land + m.p_circle + m.p_line + m.p_eight + m.p_fast_circle + m.p_p2p + m.p_gust + m.p_waypoint + m.p_spline + m.p_throw){
+                // throw recovery (Mission::p_throw): a uniformly random orientation within the throw angle
+                // of upright (each limit ramps from its mild value at k = 0 to the full one at k = 1) (rejection sampling of a uniform random rotation, as the free-flight
+                // start), spin, velocity and offset up to their limits, rotors anywhere from stopped to
+                // throw_rpm x hover; static target at the origin, no floor
+                state.task = 11;
+                auto ramp = [&](T mild, T full){ return mild + k * (full - mild); };
+                const T max_angle = ramp(m.throw_angle0, m.throw_angle) / 180 * math::PI<T>;
+                const T t_pos = ramp(m.throw_pos0, m.throw_pos), t_vel = ramp(m.throw_vel0, m.throw_vel);
+                const T t_omega = ramp(m.throw_omega0, m.throw_omega);
+                for(TI tries = 0; tries < 1000; tries++){
+                    T u0 = U(0, 1), u1 = U(0, 1), u2 = U(0, 1);
+                    state.orientation[0] = math::sqrt(device.math, 1 - u0) * math::sin(device.math, 2 * math::PI<T> * u1);
+                    state.orientation[1] = math::sqrt(device.math, 1 - u0) * math::cos(device.math, 2 * math::PI<T> * u1);
+                    state.orientation[2] = math::sqrt(device.math, u0) * math::sin(device.math, 2 * math::PI<T> * u2);
+                    state.orientation[3] = math::sqrt(device.math, u0) * math::cos(device.math, 2 * math::PI<T> * u2);
+                    if(state.orientation[0] < 0){
+                        for(TI i = 0; i < 4; i++) state.orientation[i] = -state.orientation[i];
+                    }
+                    if(2 * math::acos(device.math, state.orientation[0] > 1 ? (T)1 : state.orientation[0]) <= max_angle) break;
+                }
+                for(TI i = 0; i < 3; i++){
+                    state.position[i] = U(-t_pos, t_pos);
+                    state.linear_velocity[i] = U(-t_vel, t_vel);
+                    state.angular_velocity[i] = U(-t_omega, t_omega);
+                }
+                for(TI i = 0; i < 4; i++){
+                    rpm[i] = clamp_rpm(hover_rpm * U(0, m.throw_rpm));
+                }
+            }
             // else: the original free-flight start, static target, no floor
 #ifdef L2F_TASK_REGIME
             // MOO framing B with hidden-dynamics tasks: the label is the episode's dynamics
@@ -1773,7 +1803,8 @@ namespace rl_tools{
             }
             for(TI i = 0; i < 3; i++){
                 // waypoint episodes: the target is up to 2 jumps away (traj_type 6)
-                const T p_lim = env.parameters.mdp.termination.position_threshold + (state.traj_type == 6 ? 2 * math::abs(device.math, state.traj[i]) : (T)0);
+                const T p_lim = state.task == 11 ? env.mission.throw_box :
+                    env.parameters.mdp.termination.position_threshold + (state.traj_type == 6 ? 2 * math::abs(device.math, state.traj[i]) : (T)0);
                 if(
                     math::abs(device.math, state.position[i]) > p_lim ||
                     math::abs(device.math, state.linear_velocity[i]) > env.parameters.mdp.termination.linear_velocity_threshold ||

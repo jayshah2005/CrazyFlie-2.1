@@ -30,6 +30,7 @@ namespace rl_tools::rl::environments::multirotor::parameters::reward_functions{
         T speed_limit = 0; // weight on (speed - allowed speed)^2 above it (Mission::speed_cap, brake_acc)
         T energy = 0;      // weight on sum (rpm / rpm_max)^3 (hover included) while a static target is not reached
         T progress = 0;    // K, reward per metre closed (Mission::progress_cap; set by the Python binding, L2F_PROGRESS_K)
+        T headroom = 0;    // weight on sum_i max(0, |a_i| - 0.8)^2: motors near idle or full leave no control authority (L2F_W_HEADROOM)
         struct Components{
             T orientation_cost;
             T position_cost;
@@ -47,6 +48,11 @@ namespace rl_tools::rl::environments::multirotor::parameters::reward_functions{
             T energy_cost = 0; // sum (rpm / rpm_max)^3 while a static target is not reached (energy per leg)
             T progress_gain = 0;     // d_t - gamma d_t+1 (an unweighted reward, not a cost)
             T progress_distance = 0; // d_t, charged on a crash step
+            T headroom_cost = 0;     // sum_i max(0, |a_i| - 0.8)^2 (normalized actions)
+            // shares of four costs that split exactly into two parts (the Python binding's split parts,
+            // L2F_SPLIT_PARTS): vertical position, vertical velocity (relative), yaw angular acceleration,
+            // yaw part of the orientation cost (1 - w^2 = qx^2 + qy^2 + qz^2 for a unit quaternion)
+            T pos_z_share = 0, vel_z_share = 0, angacc_yaw_share = 0, ori_yaw_share = 0;
             bool terminated;
             bool landed;    // terminated by a landing (motor cut), not a crash
             T weighted_cost;
@@ -161,6 +167,33 @@ namespace rl_tools::rl::environments::multirotor::parameters::reward_functions{
         }
         components.speed_cost = speed > allowed ? (speed - allowed) * (speed - allowed) : (T)0;
     }
+    // Shares of the four exactly splittable costs (vertical position, vertical relative velocity, yaw
+    // angular acceleration, yaw part of the orientation cost) and the motor headroom cost (2026-12-05,
+    // the Python binding's parts position_z ... thrust_headroom). Out of line: see reward_components.
+    template<typename DEVICE, typename STATE, typename ACTION_SPEC, typename T, typename COMPONENTS>
+    __attribute__((noinline)) void split_headroom_terms(DEVICE& device, const STATE& state, const STATE& next_state, const Matrix<ACTION_SPEC>& action, T headroom_weight, COMPONENTS& components){
+        using TI = typename DEVICE::index_t;
+        T rel_v[3], angular_acc[3];  // recomputed here, so the caller's locals stay in registers
+        for(TI i = 0; i < 3; i++){
+            rel_v[i] = state.linear_velocity[i] - state.target_velocity[i];
+            angular_acc[i] = next_state.angular_velocity[i] - state.angular_velocity[i];
+        }
+        const T p2 = state.position[0] * state.position[0] + state.position[1] * state.position[1] + state.position[2] * state.position[2];
+        components.pos_z_share = p2 > 0 ? state.position[2] * state.position[2] / p2 : (T)0;
+        const T v2r = rel_v[0] * rel_v[0] + rel_v[1] * rel_v[1] + rel_v[2] * rel_v[2];
+        components.vel_z_share = v2r > 0 ? rel_v[2] * rel_v[2] / v2r : (T)0;
+        const T a2 = angular_acc[0] * angular_acc[0] + angular_acc[1] * angular_acc[1] + angular_acc[2] * angular_acc[2];
+        components.angacc_yaw_share = a2 > 0 ? angular_acc[2] * angular_acc[2] / a2 : (T)0;
+        const T q2 = state.orientation[1] * state.orientation[1] + state.orientation[2] * state.orientation[2] + state.orientation[3] * state.orientation[3];
+        components.ori_yaw_share = q2 > 0 ? state.orientation[3] * state.orientation[3] / q2 : (T)0;
+        T h = 0;
+        for(TI i = 0; i < 4; i++){
+            const T e = math::abs(device.math, get(action, 0, i)) - (T)0.8;
+            h += e > 0 ? e * e : (T)0;
+        }
+        components.headroom_cost = h;
+        if(headroom_weight != 0) components.weighted_cost += headroom_weight * h;
+    }
     template<typename DEVICE, typename SPEC, typename ACTION_SPEC, typename T, typename RNG>
     RL_TOOLS_FUNCTION_PLACEMENT typename rl::environments::multirotor::parameters::reward_functions::Squared<T>::Components reward_components(DEVICE& device, const rl::environments::Multirotor<SPEC>& env, const rl::environments::multirotor::parameters::reward_functions::Squared<T>& params, const typename rl::environments::Multirotor<SPEC>::State& state, const Matrix<ACTION_SPEC>& action,  const typename rl::environments::Multirotor<SPEC>::State& next_state, RNG& rng){
         using TI = typename DEVICE::index_t;
@@ -209,6 +242,9 @@ namespace rl_tools::rl::environments::multirotor::parameters::reward_functions{
         if(params.power != 0) components.weighted_cost += params.power * components.power_cost;
         if(params.speed_limit != 0) components.weighted_cost += params.speed_limit * components.speed_cost;
         if(params.energy != 0) components.weighted_cost += params.energy * components.energy_cost;
+        // split shares and motor headroom, out of line (as time_to_target_terms) so the other reward
+        // terms compile exactly as before; the headroom cost is only added when weighted
+        split_headroom_terms(device, state, next_state, action, params.headroom, components);
         // zig-zag (only added when weighted, so recipes without it reproduce exactly)
         components.zigzag_cost = zigzag_cost(state, action);
         if(params.zigzag != 0){

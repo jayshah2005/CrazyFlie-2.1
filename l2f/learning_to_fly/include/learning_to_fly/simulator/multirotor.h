@@ -527,6 +527,22 @@ namespace rl_tools::rl::environments{
             T spline_v_min = env_or("L2F_SPLINE_V_MIN", 0.2), spline_v_max = env_or("L2F_SPLINE_V_MAX", 1.0);
             T spline_a_min = env_or("L2F_SPLINE_A_MIN", 0.5), spline_a_max = env_or("L2F_SPLINE_A_MAX", 4.0);
             T spline_dt_min = env_or("L2F_SPLINE_DT_MIN", 0.25), spline_dt_max = env_or("L2F_SPLINE_DT_MAX", 1.0);
+            // Throw episodes (throw recovery, 2026-12-05), off by default: the drone starts as if
+            // thrown by hand: any orientation up to throw_angle deg from upright (180 = upside down
+            // possible), spin up to throw_omega rad/s per axis, velocity up to throw_vel m/s per axis,
+            // within throw_pos m of the target, rotors at U(0, throw_rpm) x hover speed; static target,
+            // no floor (as the free-flight start, L2F's all_around initialization, made harsher)
+            T p_throw = env_or("L2F_P_THROW", 0);
+            T throw_angle = env_or("L2F_THROW_ANGLE", 180), throw_omega = env_or("L2F_THROW_OMEGA", 10);
+            T throw_vel = env_or("L2F_THROW_VEL", 1.5), throw_pos = env_or("L2F_THROW_POS", 0.3);
+            T throw_rpm = env_or("L2F_THROW_RPM", 1.0);
+            // curriculum: the limits grow from these mild values (about the free-flight start) to the
+            // full ones above as the mission progress k goes 0 -> 1 (L2F_MISSION_RAMP); tests run at k = 1
+            T throw_angle0 = env_or("L2F_THROW_ANGLE0", 90), throw_omega0 = env_or("L2F_THROW_OMEGA0", 1);
+            T throw_vel0 = env_or("L2F_THROW_VEL0", 1.0), throw_pos0 = env_or("L2F_THROW_POS0", 0.2);
+            // throw episodes end as a crash only beyond throw_box m from the target on an axis (a thrown
+            // drone travels further than the 0.6 m box of the other episode types)
+            T throw_box = env_or("L2F_THROW_BOX", 1.5);
             T waypoint_min = env_or("L2F_WAYPOINT_MIN", 0.3), waypoint_max = env_or("L2F_WAYPOINT_MAX", 1.5);
             // the second leg goes to s x the jump, s ~ U(s_min, s_max): its length is |1 - s| x the
             // jump (default [-1, 0.5]: 0.5-2x the first leg; [0, 0.5]: 0.5-1x, so no leg is
