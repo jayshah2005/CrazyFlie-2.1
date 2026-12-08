@@ -259,18 +259,25 @@ def first_number(text, prefix):
     return text[j:k]
 
 
+def evaluate_mission(checkpoint, evaluator, episodes, extra_env, dr=0, glitch=0):
+    """Return the crash count, circle error in cm, and hover jitter as reported by the evaluator."""
+    # Later entries win, so --env can override EVAL_ENV (e.g. L2F_EVAL_DELAY_MS).
+    env = {**BASE_ENV, **EVAL_ENV, **extra_env, 'L2F_EVAL_DR': str(dr), 'L2F_GLITCH_P': str(glitch)}
+    result = subprocess.run([str(evaluator), str(checkpoint), str(episodes), 'mission'], env=env,
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(f'Mission evaluation failed for {checkpoint}: {result.stderr.strip()}')
+    out = result.stdout
+    circle = next((first_number(line, 'tracking error mean') for line in out.splitlines()
+                   if line.strip().startswith('circle')), '')
+    return first_number(out, 'crashed '), circle, first_number(out, 'metric) ')
+
+
 def evaluate(run, evaluator, episodes, extra_env):
     """train_mission.sh's checkpoint table: clean / randomized / 1% jumps per checkpoint."""
     def ev(ck, dr, glitch):
-        # later entries win, so --env can override EVAL_ENV (e.g. L2F_EVAL_DELAY_MS)
-        env = {**BASE_ENV, **EVAL_ENV, **extra_env, 'L2F_EVAL_DR': str(dr), 'L2F_GLITCH_P': str(glitch)}
-        out = subprocess.run([str(evaluator), str(ck), str(episodes), 'mission'], env=env,
-                             capture_output=True, text=True).stdout
-        circle = ''
-        for line in out.splitlines():
-            if line.strip().startswith('circle'):
-                circle = first_number(line, 'tracking error mean')
-        return f"crash {first_number(out, 'crashed '):>2} circle {circle:>5} cm jitter {first_number(out, 'metric) ')}"
+        crashes, circle, jitter = evaluate_mission(ck, evaluator, episodes, extra_env, dr, glitch)
+        return f"crash {crashes:>2} circle {circle:>5} cm jitter {jitter}"
     log.info('checkpoint   clean                             | randomized                        | jumps 1%')
     for ck in sorted(run.glob('actor_*.h5'))[-11:]:
         step = int(ck.stem.split('_')[1])

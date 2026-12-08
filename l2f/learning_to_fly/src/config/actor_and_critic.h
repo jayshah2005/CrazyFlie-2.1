@@ -14,12 +14,16 @@ namespace learning_to_fly{
             struct ACTOR{
                 static constexpr TI HIDDEN_DIM = 64;
                 static constexpr TI BATCH_SIZE = TD3_PARAMETERS::ACTOR_BATCH_SIZE;
+#ifdef L2F_EVAL_ACTOR_TANH
+                static constexpr auto ACTIVATION_FUNCTION = rlt::nn::activation_functions::TANH;
+#else
                 static constexpr auto ACTIVATION_FUNCTION = rlt::nn::activation_functions::FAST_TANH;
+#endif
                 using LAYER_1_SPEC = rlt::nn::layers::dense::Specification<T, TI, ENVIRONMENT::OBSERVATION_DIM, HIDDEN_DIM, ACTIVATION_FUNCTION, PARAMETER_TYPE, BATCH_SIZE, rlt::nn::parameters::groups::Input>;
                 using LAYER_1 = rlt::nn::layers::dense::LayerBackwardGradient<LAYER_1_SPEC>;
                 using LAYER_2_SPEC = rlt::nn::layers::dense::Specification<T, TI, HIDDEN_DIM, HIDDEN_DIM, ACTIVATION_FUNCTION, PARAMETER_TYPE, BATCH_SIZE, rlt::nn::parameters::groups::Normal>;
                 using LAYER_2 = rlt::nn::layers::dense::LayerBackwardGradient<LAYER_2_SPEC>;
-                using LAYER_3_SPEC = rlt::nn::layers::dense::Specification<T, TI, HIDDEN_DIM, ENVIRONMENT::ACTION_DIM, rlt::nn::activation_functions::FAST_TANH, PARAMETER_TYPE, BATCH_SIZE, rlt::nn::parameters::groups::Output>;
+                using LAYER_3_SPEC = rlt::nn::layers::dense::Specification<T, TI, HIDDEN_DIM, ENVIRONMENT::ACTION_DIM, ACTIVATION_FUNCTION, PARAMETER_TYPE, BATCH_SIZE, rlt::nn::parameters::groups::Output>;
                 using LAYER_3 = rlt::nn::layers::dense::LayerBackwardGradient<LAYER_3_SPEC>;
 
                 using MODEL = Module<LAYER_1, Module<LAYER_2, Module<LAYER_3>>>;
