@@ -14,6 +14,10 @@ target_link_libraries(
         rl_tools
         learning_to_fly
 )
+# The 4P83 notebook trains its actor with standard tanh.
+add_executable(evaluate_robustness_tanh EXCLUDE_FROM_ALL evaluate_robustness.cpp)
+target_compile_definitions(evaluate_robustness_tanh PRIVATE L2F_EVAL_ACTOR_TANH)
+target_link_libraries(evaluate_robustness_tanh PRIVATE rl_tools learning_to_fly)
 endif()
 # actor checkpoint .h5 -> firmware actor header (for PyTorch-trained checkpoints, plan A3)
 if(RL_TOOLS_ENABLE_HDF5)
