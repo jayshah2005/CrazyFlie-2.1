@@ -1,0 +1,6 @@
+2026-12-08 18:19:45 | train.py | INFO | run started (script=train.py, started_at=2026-12-08T18:19:45-05:00)
+2026-12-08 18:19:45 | train_ppo.py | INFO | run started (script=train_ppo.py, started_at=2026-12-08T18:19:45-05:00)
+2026-12-08 18:19:46 | train_ppo.py | INFO | run 2026_12_08_18_19_46_ppo_E_hover_s71_33: variant E, seed 71, 200000 steps, objectives total, aggregator scalar, rollout 2048, batch 256, epochs 4, lr actor 0.0003 critic 0.0003, initial action std 0.1, env L2F_CRASH_PENALTY_OVERRIDE=400 L2F_DELAY_MAX_MS=0 L2F_DR=0 L2F_DRAG_MAX=0 L2F_DR_MOTOR_TAU=0.25 L2F_DR_SCALE=0.3 L2F_GAIN_WALK=0 L2F_GLITCH_P=0 L2F_GYRO_CLIP=34.9 L2F_MISSION_RAMP=800000 L2F_MOTOR_GAIN=0 L2F_MOTOR_GAIN_ALL=0 L2F_MOTOR_IDLE_RPM=2500 L2F_MOTOR_OFFSET=0 L2F_MOTOR_TAU_MAX=0 L2F_MOTOR_TAU_MIN=0.045 L2F_OMEGA_CRASH=34.9 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_W_TIME=0.5
+2026-12-08 18:20:40 | train_ppo.py | INFO | step 100000: mean training return -477.1 over 200 recent episodes (51.4 s)
+2026-12-08 18:21:37 | train_ppo.py | INFO | step 200000: mean training return -485.2 over 200 recent episodes (101.3 s)
+2026-12-08 18:21:37 | train_ppo.py | INFO | Training took: 101.3 s

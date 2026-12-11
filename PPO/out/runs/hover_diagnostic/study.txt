@@ -1,0 +1,5 @@
+/home/brenn/venvs/l2f/bin/python PPO/train_ppo.py --build l2f/out/builds/py/E_nb200_wsl/src --hover-only --steps 200000 --env L2F_OMEGA_CRASH=34.9 --env L2F_GYRO_CLIP=34.9 --env L2F_DELAY_MAX_MS=0 --env L2F_DR_MOTOR_TAU=0.25 --env L2F_MOTOR_GAIN_ALL=0 --env L2F_MOTOR_IDLE_RPM=2500 --env L2F_DRAG_MAX=0 --env L2F_MOTOR_TAU_MIN=0.045 --env L2F_MOTOR_TAU_MAX=0 --env L2F_GAIN_WALK=0 --env L2F_CRASH_PENALTY_OVERRIDE=400 --env L2F_POS_CAP=0.2 --env L2F_P_WAYPOINT=0.2 --env L2F_WAYPOINT_MAX=0.5 --env L2F_WAYPOINT_S_MIN=0 --env L2F_WAYPOINT_S_MAX=0.5 --env L2F_W_TIME=0.5 --env L2F_DR=0 --env L2F_GLITCH_P=0 --env L2F_MOTOR_GAIN=0 --env L2F_MOTOR_OFFSET=0
+seeds [70, 71, 72, 73]
+baseline 
+td3_lr --actor-lr 0.001 --critic-lr 0.001
+td3_initial_std --initial-action-std 0.10

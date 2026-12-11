@@ -1,0 +1,35 @@
+2026-12-08 16:56:23 | ablation.py | INFO | run started (script=ablation.py, started_at=2026-12-08T16:56:23-05:00)
+2026-12-08 16:56:23 | ablation.py | INFO | study PPO/out/runs/scalar_td3_comparison/scalar_study.txt: arms ppo_scalar, tests plain, simopts, seeds [70, 71, 72, 73], 2000000 steps, 4 jobs, output PPO/out/runs/scalar_td3_comparison
+2026-12-08 16:56:23 | ablation.py | INFO | train ppo_scalar s70: start
+2026-12-08 16:56:23 | ablation.py | INFO | train ppo_scalar s71: start
+2026-12-08 16:56:23 | ablation.py | INFO | train ppo_scalar s72: start
+2026-12-08 16:56:23 | ablation.py | INFO | train ppo_scalar s73: start
+2026-12-08 17:12:58 | ablation.py | INFO | train ppo_scalar s71: exit 0 after 16.6 min
+2026-12-08 17:12:59 | ablation.py | INFO | train ppo_scalar s72: exit 0 after 16.6 min
+2026-12-08 17:13:04 | ablation.py | INFO | train ppo_scalar s70: exit 0 after 16.7 min
+2026-12-08 17:13:07 | ablation.py | INFO | train ppo_scalar s73: exit 0 after 16.7 min
+2026-12-08 17:13:07 | ablation.py | INFO | testing: 4 runs x 2 conditions x 2 delays
+2026-12-08 17:14:42 | ablation.py | WARNING | test plain    6 ms | arm ppo_scalar | ppo_scalar_s70_plain_d6.txt              circle 106.2 cm  uneven 117.9 cm  crashed 100.0%  jitter 0.019  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:42 | ablation.py | WARNING | test plain    6 ms | arm ppo_scalar | ppo_scalar_s71_plain_d6.txt              circle 112.1 cm  uneven 193.4 cm  crashed 100.0%  jitter 0.058  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:42 | ablation.py | WARNING | test plain    6 ms | arm ppo_scalar | ppo_scalar_s72_plain_d6.txt              circle 109.9 cm  uneven 456.5 cm  crashed 100.0%  jitter 0.036  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:42 | ablation.py | WARNING | test plain    6 ms | arm ppo_scalar | ppo_scalar_s73_plain_d6.txt              circle  99.4 cm  uneven 143.6 cm  crashed 100.0%  jitter 0.057  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:42 | ablation.py | INFO | test plain    6 ms | arm ppo_scalar | ALL                                      circle 109.5 cm  uneven 148.6 cm  crashed 100.0%  jitter 0.042  no-crash checkpoints 0/36
+2026-12-08 17:14:43 | ablation.py | WARNING | test plain   12 ms | arm ppo_scalar | ppo_scalar_s70_plain_d12.txt             circle 106.2 cm  uneven 118.1 cm  crashed 100.0%  jitter 0.019  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test plain   12 ms | arm ppo_scalar | ppo_scalar_s71_plain_d12.txt             circle 112.5 cm  uneven 189.2 cm  crashed 100.0%  jitter 0.056  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test plain   12 ms | arm ppo_scalar | ppo_scalar_s72_plain_d12.txt             circle 109.9 cm  uneven 403.6 cm  crashed 100.0%  jitter 0.036  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test plain   12 ms | arm ppo_scalar | ppo_scalar_s73_plain_d12.txt             circle  99.4 cm  uneven 115.4 cm  crashed 100.0%  jitter 0.058  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | INFO | test plain   12 ms | arm ppo_scalar | ALL                                      circle 109.0 cm  uneven 144.1 cm  crashed 100.0%  jitter 0.042  no-crash checkpoints 0/36
+2026-12-08 17:14:43 | ablation.py | WARNING | test simopts  6 ms | arm ppo_scalar | ppo_scalar_s70_simopts_d6.txt            circle 110.5 cm  uneven 119.5 cm  crashed 100.0%  jitter 0.022  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test simopts  6 ms | arm ppo_scalar | ppo_scalar_s71_simopts_d6.txt            circle 140.2 cm  uneven 205.0 cm  crashed 100.0%  jitter 0.074  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test simopts  6 ms | arm ppo_scalar | ppo_scalar_s72_simopts_d6.txt            circle 340.7 cm  uneven 261.5 cm  crashed 100.0%  jitter 0.048  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test simopts  6 ms | arm ppo_scalar | ppo_scalar_s73_simopts_d6.txt            circle 100.1 cm  uneven 152.7 cm  crashed 100.0%  jitter 0.069  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | INFO | test simopts  6 ms | arm ppo_scalar | ALL                                      circle 118.7 cm  uneven 152.8 cm  crashed 100.0%  jitter 0.045  no-crash checkpoints 0/36
+2026-12-08 17:14:43 | ablation.py | WARNING | test simopts 12 ms | arm ppo_scalar | ppo_scalar_s70_simopts_d12.txt           circle 110.5 cm  uneven 118.9 cm  crashed 100.0%  jitter 0.023  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test simopts 12 ms | arm ppo_scalar | ppo_scalar_s71_simopts_d12.txt           circle 137.9 cm  uneven 190.4 cm  crashed 100.0%  jitter 0.074  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test simopts 12 ms | arm ppo_scalar | ppo_scalar_s72_simopts_d12.txt           circle 352.2 cm  uneven 245.9 cm  crashed 100.0%  jitter 0.047  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | WARNING | test simopts 12 ms | arm ppo_scalar | ppo_scalar_s73_simopts_d12.txt           circle 100.1 cm  uneven 144.0 cm  crashed 100.0%  jitter 0.069  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:14:43 | ablation.py | INFO | test simopts 12 ms | arm ppo_scalar | ALL                                      circle 118.3 cm  uneven 154.4 cm  crashed 100.0%  jitter 0.044  no-crash checkpoints 0/36
+2026-12-08 17:14:43 | ablation.py | INFO | waypoint testing: 4 runs x 2 conditions
+2026-12-08 17:14:44 | ablation.py | INFO | waypoint wp05L    | arm ppo_scalar     | crashed 96.0% (s70 94%, s71 98%, s72 98%, s73 96%)  arrived 5 cm  0.0% in -1.00 s, 10 cm  0.0% in -1.00 s  overshoot 10.2 cm  final error 82.5 cm  peak speed 2.37 m/s
+2026-12-08 17:14:44 | ablation.py | INFO | waypoint wp08L    | arm ppo_scalar     | crashed 96.0% (s70 88%, s71 96%, s72 98%, s73 92%)  arrived 5 cm  0.0% in -1.00 s, 10 cm  0.0% in -1.00 s  overshoot  9.1 cm  final error 87.5 cm  peak speed 2.37 m/s
+2026-12-08 17:14:44 | ablation.py | INFO | outputs in PPO/out/runs/scalar_td3_comparison

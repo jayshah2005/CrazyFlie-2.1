@@ -1,0 +1,35 @@
+2026-12-08 17:16:10 | ablation.py | INFO | run started (script=ablation.py, started_at=2026-12-08T17:16:10-05:00)
+2026-12-08 17:16:10 | ablation.py | INFO | study PPO/out/runs/osnmf_pga_td3_comparison/osnmf_pga_study.txt: arms ppo_osnmf_pga, tests plain, simopts, seeds [70, 71, 72, 73], 2000000 steps, 4 jobs, output PPO/out/runs/osnmf_pga_td3_comparison
+2026-12-08 17:16:10 | ablation.py | INFO | train ppo_osnmf_pga s70: start
+2026-12-08 17:16:10 | ablation.py | INFO | train ppo_osnmf_pga s71: start
+2026-12-08 17:16:10 | ablation.py | INFO | train ppo_osnmf_pga s72: start
+2026-12-08 17:16:10 | ablation.py | INFO | train ppo_osnmf_pga s73: start
+2026-12-08 17:34:37 | ablation.py | INFO | train ppo_osnmf_pga s70: exit 0 after 18.4 min
+2026-12-08 17:34:38 | ablation.py | INFO | train ppo_osnmf_pga s71: exit 0 after 18.5 min
+2026-12-08 17:34:42 | ablation.py | INFO | train ppo_osnmf_pga s73: exit 0 after 18.5 min
+2026-12-08 17:35:01 | ablation.py | INFO | train ppo_osnmf_pga s72: exit 0 after 18.8 min
+2026-12-08 17:35:01 | ablation.py | INFO | testing: 4 runs x 2 conditions x 2 delays
+2026-12-08 17:36:30 | ablation.py | WARNING | test plain    6 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s70_plain_d6.txt           circle 102.9 cm  uneven 103.1 cm  crashed 100.0%  jitter 0.036  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test plain    6 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s71_plain_d6.txt           circle  99.9 cm  uneven 103.9 cm  crashed 100.0%  jitter 0.065  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test plain    6 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s72_plain_d6.txt           circle 103.3 cm  uneven 114.1 cm  crashed 100.0%  jitter 0.051  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test plain    6 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s73_plain_d6.txt           circle 101.3 cm  uneven 102.6 cm  crashed 100.0%  jitter 0.033  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | INFO | test plain    6 ms | arm ppo_osnmf_pga | ALL                                      circle 102.0 cm  uneven 104.4 cm  crashed 100.0%  jitter 0.045  no-crash checkpoints 0/36
+2026-12-08 17:36:30 | ablation.py | WARNING | test plain   12 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s70_plain_d12.txt          circle 102.9 cm  uneven 103.1 cm  crashed 100.0%  jitter 0.036  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test plain   12 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s71_plain_d12.txt          circle 100.0 cm  uneven 107.2 cm  crashed 100.0%  jitter 0.065  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test plain   12 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s72_plain_d12.txt          circle 102.5 cm  uneven 115.2 cm  crashed 100.0%  jitter 0.052  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test plain   12 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s73_plain_d12.txt          circle 101.2 cm  uneven 102.6 cm  crashed 100.0%  jitter 0.033  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | INFO | test plain   12 ms | arm ppo_osnmf_pga | ALL                                      circle 102.2 cm  uneven 105.1 cm  crashed 100.0%  jitter 0.045  no-crash checkpoints 0/36
+2026-12-08 17:36:30 | ablation.py | WARNING | test simopts  6 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s70_simopts_d6.txt         circle 102.9 cm  uneven 103.0 cm  crashed 100.0%  jitter 0.038  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test simopts  6 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s71_simopts_d6.txt         circle 100.2 cm  uneven 102.7 cm  crashed 100.0%  jitter 0.067  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test simopts  6 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s72_simopts_d6.txt         circle 105.1 cm  uneven 107.7 cm  crashed 100.0%  jitter 0.050  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | WARNING | test simopts  6 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s73_simopts_d6.txt         circle 102.4 cm  uneven 103.0 cm  crashed 100.0%  jitter 0.033  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:30 | ablation.py | INFO | test simopts  6 ms | arm ppo_osnmf_pga | ALL                                      circle 102.4 cm  uneven 103.4 cm  crashed 100.0%  jitter 0.048  no-crash checkpoints 0/36
+2026-12-08 17:36:31 | ablation.py | WARNING | test simopts 12 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s70_simopts_d12.txt        circle 102.9 cm  uneven 103.0 cm  crashed 100.0%  jitter 0.038  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:31 | ablation.py | WARNING | test simopts 12 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s71_simopts_d12.txt        circle 100.3 cm  uneven 102.9 cm  crashed 100.0%  jitter 0.067  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:31 | ablation.py | WARNING | test simopts 12 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s72_simopts_d12.txt        circle 104.2 cm  uneven 107.8 cm  crashed 100.0%  jitter 0.051  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:31 | ablation.py | WARNING | test simopts 12 ms | arm ppo_osnmf_pga | ppo_osnmf_pga_s73_simopts_d12.txt        circle 102.5 cm  uneven 103.0 cm  crashed 100.0%  jitter 0.033  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-08 17:36:31 | ablation.py | INFO | test simopts 12 ms | arm ppo_osnmf_pga | ALL                                      circle 102.7 cm  uneven 103.6 cm  crashed 100.0%  jitter 0.047  no-crash checkpoints 0/36
+2026-12-08 17:36:31 | ablation.py | INFO | waypoint testing: 4 runs x 2 conditions
+2026-12-08 17:36:31 | ablation.py | INFO | waypoint wp05L    | arm ppo_osnmf_pga  | crashed 100.0% (s70 94%, s71 100%, s72 100%, s73 96%)  arrived 5 cm  0.0% in -1.00 s, 10 cm  0.0% in -1.00 s  overshoot  0.0 cm  final error  0.0 cm  peak speed 0.00 m/s
+2026-12-08 17:36:31 | ablation.py | INFO | waypoint wp08L    | arm ppo_osnmf_pga  | crashed 100.0% (s70 92%, s71 100%, s72 100%, s73 94%)  arrived 5 cm  0.0% in -1.00 s, 10 cm  0.0% in -1.00 s  overshoot  0.0 cm  final error  0.0 cm  peak speed 0.00 m/s
+2026-12-08 17:36:31 | ablation.py | INFO | outputs in PPO/out/runs/osnmf_pga_td3_comparison

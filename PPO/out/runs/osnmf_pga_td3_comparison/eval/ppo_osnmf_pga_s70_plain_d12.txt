@@ -1,0 +1,14 @@
+2026-12-08 17:35:03 | train.py | INFO | run started (script=train.py, started_at=2026-12-08T17:35:03-05:00)
+2026-12-08 17:35:03 | train_ppo.py | INFO | run started (script=train_ppo.py, started_at=2026-12-08T17:35:03-05:00)
+2026-12-08 17:35:21 | train_ppo.py | INFO | checkpoint   clean                             | randomized                        | jumps 1%
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1000000  crash 100 circle  98.0 cm jitter 0.0734 | crash 100 circle 102.1 cm jitter 0.0539 | crash 100 circle  97.9 cm jitter 0.0737
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1100000  crash 100 circle  99.7 cm jitter 0.0541 | crash 100 circle 102.9 cm jitter 0.0359 | crash 100 circle  99.1 cm jitter 0.0570
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1200000  crash 100 circle 103.4 cm jitter 0.0576 | crash 100 circle 102.6 cm jitter 0.0409 | crash 100 circle 102.7 cm jitter 0.0603
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1300000  crash 100 circle 102.9 cm jitter 0.0469 | crash 100 circle 103.2 cm jitter 0.0364 | crash 100 circle 102.2 cm jitter 0.0517
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1400000  crash 100 circle 104.1 cm jitter 0.0669 | crash 100 circle 103.1 cm jitter 0.0347 | crash 100 circle 102.8 cm jitter 0.0732
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1500000  crash 100 circle  99.5 cm jitter 0.0710 | crash 100 circle 105.2 cm jitter 0.0429 | crash 100 circle  98.8 cm jitter 0.0717
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1600000  crash 100 circle 102.9 cm jitter 0.0179 | crash 100 circle 102.4 cm jitter 0.0304 | crash 100 circle 102.3 cm jitter 0.0216
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1700000  crash 100 circle  97.7 cm jitter 0.0268 | crash 100 circle 101.3 cm jitter 0.0343 | crash 100 circle  97.3 cm jitter 0.0281
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1800000  crash 100 circle 102.4 cm jitter 0.0237 | crash 100 circle 101.0 cm jitter 0.0354 | crash 100 circle 102.2 cm jitter 0.0235
+2026-12-08 17:35:21 | train_ppo.py | INFO | 1900000  crash 100 circle 103.0 cm jitter 0.0245 | crash 100 circle 105.9 cm jitter 0.0331 | crash 100 circle 102.3 cm jitter 0.0262
+2026-12-08 17:35:21 | train_ppo.py | INFO | 2000000  crash 100 circle 106.0 cm jitter 0.0361 | crash 100 circle 104.9 cm jitter 0.0385 | crash 100 circle 105.5 cm jitter 0.0382

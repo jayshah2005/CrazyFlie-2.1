@@ -1,0 +1,50 @@
+# script: ppo_hover_diagnostic.py
+# generated_at: 2026-12-08T18:22:08-05:00
+# stable_hover: full episode with distance <= 0.2 m and speed <= 0.2 m/s throughout final second
+# evaluation: deterministic actor, 64 clean hover starts per training seed, seeds 10070–10073
+arm,training_steps,training_seed,episodes,median_survival_s,completed_five_seconds,stable_hover
+baseline,0,70,64,0.405,0,0
+baseline,0,71,64,0.4,0,0
+baseline,0,72,64,0.33,0,0
+baseline,0,73,64,0.395,0,0
+baseline,0,all,256,0.38,0,0
+baseline,100000,70,64,0.42,0,0
+baseline,100000,71,64,0.42,0,0
+baseline,100000,72,64,0.4,0,0
+baseline,100000,73,64,0.4,0,0
+baseline,100000,all,256,0.41,0,0
+baseline,200000,70,64,0.43,0,0
+baseline,200000,71,64,0.42,0,0
+baseline,200000,72,64,0.415,0,0
+baseline,200000,73,64,0.41,0,0
+baseline,200000,all,256,0.42,0,0
+td3_lr,0,70,64,0.405,0,0
+td3_lr,0,71,64,0.4,0,0
+td3_lr,0,72,64,0.33,0,0
+td3_lr,0,73,64,0.395,0,0
+td3_lr,0,all,256,0.38,0,0
+td3_lr,100000,70,64,0.435,0,0
+td3_lr,100000,71,64,0.42,0,0
+td3_lr,100000,72,64,0.41,0,0
+td3_lr,100000,73,64,0.4,0,0
+td3_lr,100000,all,256,0.41,0,0
+td3_lr,200000,70,64,0.43,0,0
+td3_lr,200000,71,64,0.42,0,0
+td3_lr,200000,72,64,0.42,0,0
+td3_lr,200000,73,64,0.42,0,0
+td3_lr,200000,all,256,0.42,0,0
+td3_initial_std,0,70,64,0.405,0,0
+td3_initial_std,0,71,64,0.4,0,0
+td3_initial_std,0,72,64,0.33,0,0
+td3_initial_std,0,73,64,0.395,0,0
+td3_initial_std,0,all,256,0.38,0,0
+td3_initial_std,100000,70,64,0.39,0,0
+td3_initial_std,100000,71,64,0.405,0,0
+td3_initial_std,100000,72,64,0.37,0,0
+td3_initial_std,100000,73,64,0.4,0,0
+td3_initial_std,100000,all,256,0.39,0,0
+td3_initial_std,200000,70,64,0.415,0,0
+td3_initial_std,200000,71,64,0.415,0,0
+td3_initial_std,200000,72,64,0.37,0,0
+td3_initial_std,200000,73,64,0.395,0,0
+td3_initial_std,200000,all,256,0.395,0,0
