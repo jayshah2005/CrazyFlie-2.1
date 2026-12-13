@@ -1,0 +1,112 @@
+# Final ranking, all rounds (flights 2026-12-06 and 12-07 00:00-01:10), 8 tasks
+# Tasks: vcircle, dhelix, vsine (size 1.5, 1.5x); fast circle, lissa32, eight3d (size 1.5, 2.5x, 2 laps);
+#        helix (size 1.5, 3x, 2 laps); waypoints (5 legs, dwell 3.5 s). Yaw +-90 and spiro dropped (user).
+# Rounds: OS-NMF9, Sum9, Aligned-MTL9, UPGrad9, PCGrad9: 3 rounds each. SVD-PGA9, variant E: rounds 1-2.
+#         CAGrad9, DualProj9: partial rounds 1-2 (stopped after crashes).
+# OS-NMF16 (16 objectives) LEFT OUT (user, 12-07): the 16-objective set will be retrained and flown separately.
+# Method (user decision: all metrics weighted equally, MOO): per task, policies sorted first by crash rate
+#   (crashes / attempts; Ctrl-C before a crash = crash), then by the mean of their places on each metric,
+#   each metric averaged over the policy's completed flights. Pattern tasks: error, wobble, tilt rms,
+#   tilt max, motor jitter. Waypoints: legs within 10 cm, overshoot, final error, tilt rms, tilt max, jitter.
+#   Overall = mean task place (lower = better). Excluded/disturbance re-flies and invalid flights left out.
+# Caveat: Lighthouse reception varied between flights (weaker after ~23:40); one seed per policy.
+# Script: scratchpad rank_final.py.
+== vcircle  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.10  jitter 0.0479  tilt_rms 4.2  tilt_max 10.4  err 7.97  wobble 1.63
+  2. Aligned-MTL9  flights 3 crashes 0  metric rank 3.00  jitter 0.173  tilt_rms 4.37  tilt_max 11.8  err 9  wobble 1.89
+  3. Sum9          flights 3 crashes 0  metric rank 3.10  jitter 0.14  tilt_rms 4.77  tilt_max 12  err 7.97  wobble 2.24
+  4. SVD-PGA9      flights 2 crashes 0  metric rank 6.00  jitter 0.0732  tilt_rms 14.2  tilt_max 29.4  err 9.45  wobble 6.73
+  5. UPGrad9       flights 3 crashes 0  metric rank 6.20  jitter 0.295  tilt_rms 6.57  tilt_max 15.5  err 11.3  wobble 2.89
+  6. Variant E     flights 2 crashes 0  metric rank 6.20  jitter 0.158  tilt_rms 10.9  tilt_max 26  err 9.6  wobble 4.63
+  7. PCGrad9       flights 3 crashes 0  metric rank 7.20  jitter 0.307  tilt_rms 8.7  tilt_max 21.6  err 11.5  wobble 4.09
+  8. DualProj9     flights 2 crashes 1  metric rank 5.00  jitter 0.202  tilt_rms 5.2  tilt_max 14.3  err 10.3  wobble 2.1
+  9. CAGrad9       flights 2 crashes 1  metric rank 7.20  jitter 0.136  tilt_rms 19.7  tilt_max 43.9  err 10  wobble 9.05
+== dhelix  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. Sum9          flights 3 crashes 0  metric rank 2.80  jitter 0.137  tilt_rms 5.73  tilt_max 19.5  err 8.77  wobble 2.85
+  2. OS-NMF9       flights 3 crashes 0  metric rank 3.00  jitter 0.0681  tilt_rms 6  tilt_max 20.7  err 9.5  wobble 2.62
+  3. Aligned-MTL9  flights 3 crashes 0  metric rank 3.20  jitter 0.126  tilt_rms 5.53  tilt_max 24.1  err 9.33  wobble 2.85
+  4. UPGrad9       flights 3 crashes 0  metric rank 5.20  jitter 0.296  tilt_rms 6.5  tilt_max 19  err 13.8  wobble 2.86
+  5. CAGrad9       flights 2 crashes 0  metric rank 6.20  jitter 0.161  tilt_rms 13.2  tilt_max 30.7  err 11.5  wobble 6.41
+  6. PCGrad9       flights 3 crashes 0  metric rank 6.40  jitter 0.302  tilt_rms 7.77  tilt_max 20.2  err 14  wobble 3.56
+  7. SVD-PGA9      flights 2 crashes 0  metric rank 7.00  jitter 0.0988  tilt_rms 17.8  tilt_max 56.9  err 11.8  wobble 8.41
+  8. DualProj9     flights 2 crashes 0  metric rank 8.00  jitter 0.221  tilt_rms 15.8  tilt_max 40  err 15.2  wobble 6.56
+  9. Variant E     flights 2 crashes 1  metric rank 3.20  jitter 0.17  tilt_rms 5.8  tilt_max 22.3  err 8  wobble 1.97
+== vsine  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 3.20  jitter 0.0681  tilt_rms 10.7  tilt_max 33.8  err 10.6  wobble 4.43
+  2. Aligned-MTL9  flights 3 crashes 0  metric rank 4.00  jitter 0.125  tilt_rms 11.1  tilt_max 29.7  err 11.4  wobble 5.7
+  3. UPGrad9       flights 3 crashes 0  metric rank 4.40  jitter 0.299  tilt_rms 10.5  tilt_max 28.6  err 16.2  wobble 4.36
+  4. Sum9          flights 3 crashes 0  metric rank 5.20  jitter 0.142  tilt_rms 14.1  tilt_max 32.3  err 12.1  wobble 6.26
+  5. PCGrad9       flights 3 crashes 0  metric rank 6.60  jitter 0.298  tilt_rms 16  tilt_max 36.3  err 16  wobble 6.8
+  6. Variant E     flights 2 crashes 1  metric rank 1.40  jitter 0.142  tilt_rms 7.1  tilt_max 21.6  err 9  wobble 3.26
+  7. CAGrad9       flights 2 crashes 1  metric rank 3.20  jitter 0.23  tilt_rms 10.3  tilt_max 24.7  err 11.4  wobble 5.44
+  8. DualProj9     flights 2 crashes 2
+  9. SVD-PGA9      flights 1 crashes 1
+== fast circle  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. Sum9          flights 3 crashes 0  metric rank 2.00  jitter 0.138  tilt_rms 10  tilt_max 27.6  err 15.6  wobble 3.95
+  2. UPGrad9       flights 3 crashes 0  metric rank 3.00  jitter 0.305  tilt_rms 10.1  tilt_max 27.1  err 21.4  wobble 3.78
+  3. OS-NMF9       flights 3 crashes 0  metric rank 3.20  jitter 0.0598  tilt_rms 10.5  tilt_max 28.9  err 20  wobble 4.02
+  4. SVD-PGA9      flights 2 crashes 0  metric rank 4.00  jitter 0.0479  tilt_rms 14.5  tilt_max 40.5  err 14.4  wobble 6.37
+  5. Aligned-MTL9  flights 3 crashes 0  metric rank 4.40  jitter 0.189  tilt_rms 11.5  tilt_max 30.2  err 17.9  wobble 4.95
+  6. PCGrad9       flights 3 crashes 0  metric rank 5.20  jitter 0.311  tilt_rms 13  tilt_max 27.8  err 22.5  wobble 4.87
+  7. Variant E     flights 2 crashes 0  metric rank 6.20  jitter 0.164  tilt_rms 20.8  tilt_max 43.7  err 21.5  wobble 8.15
+  8. CAGrad9       flights 1 crashes 1
+  9. DualProj9     flights 2 crashes 2
+== lissa32  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. Sum9          flights 3 crashes 0  metric rank 2.00  jitter 0.135  tilt_rms 13.6  tilt_max 40.4  err 16.4  wobble 4.73
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.40  jitter 0.0667  tilt_rms 14.2  tilt_max 39.3  err 17.3  wobble 4.82
+  3. Aligned-MTL9  flights 3 crashes 0  metric rank 3.40  jitter 0.141  tilt_rms 13.6  tilt_max 40.2  err 17.9  wobble 5.59
+  4. UPGrad9       flights 3 crashes 0  metric rank 3.40  jitter 0.309  tilt_rms 14.1  tilt_max 35.3  err 19.8  wobble 4.99
+  5. PCGrad9       flights 3 crashes 0  metric rank 5.20  jitter 0.304  tilt_rms 15.1  tilt_max 41.9  err 21.7  wobble 5.56
+  6. Variant E     flights 2 crashes 1  metric rank 4.60  jitter 0.193  tilt_rms 17.9  tilt_max 36.7  err 20.3  wobble 6.52
+  7. CAGrad9       flights 1 crashes 1
+  8. DualProj9     flights 1 crashes 1
+  9. SVD-PGA9      flights 1 crashes 1
+== eight3d  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.20  jitter 0.0731  tilt_rms 11.7  tilt_max 29  err 15.4  wobble 3.87
+  2. Sum9          flights 3 crashes 0  metric rank 2.20  jitter 0.123  tilt_rms 12.5  tilt_max 30.3  err 15.2  wobble 4.08
+  3. UPGrad9       flights 3 crashes 0  metric rank 3.40  jitter 0.318  tilt_rms 13.9  tilt_max 30  err 17.4  wobble 4.93
+  4. Variant E     flights 1 crashes 0  metric rank 4.80  jitter 0.179  tilt_rms 18.6  tilt_max 38.2  err 17.4  wobble 7.28
+  5. Aligned-MTL9  flights 3 crashes 0  metric rank 5.60  jitter 0.178  tilt_rms 18.9  tilt_max 48.6  err 17.8  wobble 9.3
+  6. SVD-PGA9      flights 1 crashes 0  metric rank 5.80  jitter 0.0842  tilt_rms 25.7  tilt_max 46.3  err 18.3  wobble 10.8
+  7. PCGrad9       flights 3 crashes 1  metric rank 5.00  jitter 0.322  tilt_rms 14.2  tilt_max 34.6  err 17.9  wobble 5.13
+== helix 3x  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 2.20  jitter 0.053  tilt_rms 13.2  tilt_max 32.2  err 22.2  wobble 4.58
+  2. Aligned-MTL9  flights 3 crashes 0  metric rank 3.00  jitter 0.176  tilt_rms 14.4  tilt_max 37  err 21.1  wobble 6.51
+  3. PCGrad9       flights 3 crashes 0  metric rank 3.20  jitter 0.311  tilt_rms 13  tilt_max 29.4  err 25.5  wobble 4.33
+  4. Sum9          flights 3 crashes 0  metric rank 3.40  jitter 0.131  tilt_rms 14.7  tilt_max 37.3  err 21.7  wobble 6.03
+  5. SVD-PGA9      flights 1 crashes 0  metric rank 4.80  jitter 0.0747  tilt_rms 21  tilt_max 42.7  err 21.6  wobble 8.66
+  6. UPGrad9       flights 3 crashes 0  metric rank 5.60  jitter 0.312  tilt_rms 15.1  tilt_max 37.6  err 23.2  wobble 6.59
+  7. Variant E     flights 1 crashes 0  metric rank 5.80  jitter 0.19  tilt_rms 19.9  tilt_max 46.8  err 23.2  wobble 7.11
+== waypoints  (metrics: jitter, tilt_rms, tilt_max, legs, overshoot, end_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.75  jitter 0.0509  tilt_rms 9.07  tilt_max 23.5  legs 100  overshoot 22.1  end_err 16.3
+  2. Aligned-MTL9  flights 3 crashes 0  metric rank 2.67  jitter 0.17  tilt_rms 10.6  tilt_max 31.9  legs 93.3  overshoot 19.4  end_err 16
+  3. UPGrad9       flights 3 crashes 0  metric rank 3.17  jitter 0.302  tilt_rms 7.77  tilt_max 24.6  legs 80  overshoot 20.4  end_err 18.4
+  4. Sum9          flights 3 crashes 0  metric rank 3.58  jitter 0.14  tilt_rms 10.2  tilt_max 27.1  legs 100  overshoot 27.3  end_err 21
+  5. PCGrad9       flights 3 crashes 0  metric rank 5.33  jitter 0.303  tilt_rms 14.6  tilt_max 41  legs 80  overshoot 24.1  end_err 19.9
+  6. Variant E     flights 2 crashes 1  metric rank 4.50  jitter 0.171  tilt_rms 14.1  tilt_max 36.3  legs 80  overshoot 26.8  end_err 17.4
+  7. SVD-PGA9      flights 1 crashes 1
+== overall (mean task place, lower = better)
+  OS-NMF9       rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.50  wins 5  vcircle:1/9 dhelix:2/9 vsine:1/9 fast circle:3/9 lissa32:2/9 eight3d:1/7 helix 3x:1/7 waypoints:1/7
+  Sum9          rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 2.50  wins 3  vcircle:3/9 dhelix:1/9 vsine:4/9 fast circle:1/9 lissa32:1/9 eight3d:2/7 helix 3x:4/7 waypoints:4/7
+  Aligned-MTL9  rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 3.00  wins 0  vcircle:2/9 dhelix:3/9 vsine:2/9 fast circle:5/9 lissa32:3/9 eight3d:5/7 helix 3x:2/7 waypoints:2/7
+  UPGrad9       rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 3.75  wins 0  vcircle:5/9 dhelix:4/9 vsine:3/9 fast circle:2/9 lissa32:4/9 eight3d:3/7 helix 3x:6/7 waypoints:3/7
+  PCGrad9       rounds R1,R2,R3  tasks 8  flights 24  crashes 1  mean place 5.50  wins 0  vcircle:7/9 dhelix:6/9 vsine:5/9 fast circle:6/9 lissa32:5/9 eight3d:7/7 helix 3x:3/7 waypoints:5/7
+  SVD-PGA9      rounds R1,R2  tasks 8  flights 11  crashes 3  mean place 6.38  wins 0  vcircle:4/9 dhelix:7/9 vsine:9/9 fast circle:4/9 lissa32:9/9 eight3d:6/7 helix 3x:5/7 waypoints:7/7
+  Variant E     rounds R1,R2  tasks 8  flights 14  crashes 4  mean place 6.38  wins 0  vcircle:6/9 dhelix:9/9 vsine:6/9 fast circle:7/9 lissa32:6/9 eight3d:4/7 helix 3x:7/7 waypoints:6/7
+  CAGrad9       rounds R1,R2  tasks 5  flights 8  crashes 4  mean place 7.20  wins 0  vcircle:9/9 dhelix:5/9 vsine:7/9 fast circle:8/9 lissa32:7/9
+  DualProj9     rounds R1,R2  tasks 5  flights 9  crashes 6  mean place 8.20  wins 0  vcircle:8/9 dhelix:8/9 vsine:8/9 fast circle:9/9 lissa32:8/9
+
+== averages per policy (completed flights only; each task averaged over rounds first, then over tasks)
+# error per task (cm): vcircle dhelix vsine fast-circle lissa32 eight3d helix3x; "-" = never completed (crashed or not flown)
+# mean err/wobble over the pattern tasks the policy completed; tilt/jitter over all completed tasks incl. waypoints
+# policies with missing tasks: their means cover only the (mostly easier) tasks they completed, so are not comparable
+policy        vcirc dhelix vsine fcirc lissa e3d  helix | mean err      wobble tilt_rms tilt_max jitter | wp legs% wp overshoot
+OS-NMF9       8.0   9.5    10.6  20.0  17.3  15.4 22.2  | 14.7 (7/7)    3.71   9.9      27.2     0.061  | 100      22.1
+Sum9          8.0   8.8    12.1  15.6  16.4  15.2 21.7  | 14.0 (7/7)    4.31   10.7     28.3     0.136  | 100      27.3
+Aligned-MTL9  9.0   9.3    11.4  17.9  17.9  17.8 21.1  | 14.9 (7/7)    5.26   11.2     31.7     0.160  | 93       19.4
+UPGrad9       11.3  13.8   16.2  21.4  19.8  17.4 23.2  | 17.6 (7/7)    4.34   10.6     27.2     0.304  | 80       20.4
+PCGrad9       11.5  14.0   16.0  22.5  21.7  17.9 25.5  | 18.4 (7/7)    4.91   12.8     31.6     0.307  | 80       24.1
+SVD-PGA9      9.4   11.8   -     14.4  -     18.3 21.6  | 15.1 (5/7)    8.19   18.6     43.2     0.076  | -        -
+Variant E     9.6   8.0    9.0   21.5  20.3  17.4 23.2  | 15.6 (7/7)    5.56   14.4     34.0     0.171  | 80       26.8
+CAGrad9       10.0  11.5   11.4  -     -     -    -     | 11.0 (3/7)    6.97   14.4     33.1     0.176  | -        -
+DualProj9     10.3  15.2   -     -     -     -    -     | 12.8 (2/7)    4.33   10.5     27.1     0.212  | -        -

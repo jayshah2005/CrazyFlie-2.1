@@ -1,0 +1,50 @@
+# DECISIONS (user, 2026-12-06): all metrics weighted equally (~21:20); yaw starts dropped (~21:55); spiro dropped (~22:05). 8 tasks.
+# OS-NMF9 vs Sum9, rounds 1-3 each: each metric averaged over 3 rounds; task winner = more metrics better. OS-NMF9 round-3 re-flies counted per user (first runs of lissa32 and eight3d excluded; the eight3d first run crashed from a physical disturbance, per user).
+== vcircle: OS-NMF9 4 metrics, Sum9 0 -> OS-NMF9
+    jitter: 0.0479 vs 0.14 -> OS-NMF9
+    tilt_rms: 4.2 vs 4.77 -> OS-NMF9
+    tilt_max: 10.4 vs 12 -> OS-NMF9
+    wobble: 1.63 vs 2.24 -> OS-NMF9
+== dhelix: OS-NMF9 2 metrics, Sum9 3 -> Sum9
+    jitter: 0.0681 vs 0.137 -> OS-NMF9
+    tilt_rms: 6 vs 5.73 -> Sum9
+    tilt_max: 20.7 vs 19.5 -> Sum9
+    err: 9.5 vs 8.77 -> Sum9
+    wobble: 2.62 vs 2.85 -> OS-NMF9
+== vsine: OS-NMF9 4 metrics, Sum9 1 -> OS-NMF9
+    jitter: 0.0681 vs 0.142 -> OS-NMF9
+    tilt_rms: 10.7 vs 14.1 -> OS-NMF9
+    tilt_max: 33.8 vs 32.3 -> Sum9
+    err: 10.6 vs 12.1 -> OS-NMF9
+    wobble: 4.43 vs 6.26 -> OS-NMF9
+== fast circle: OS-NMF9 1 metrics, Sum9 4 -> Sum9
+    jitter: 0.0598 vs 0.138 -> OS-NMF9
+    tilt_rms: 10.5 vs 10 -> Sum9
+    tilt_max: 28.9 vs 27.6 -> Sum9
+    err: 20 vs 15.6 -> Sum9
+    wobble: 4.02 vs 3.95 -> Sum9
+== lissa32: OS-NMF9 2 metrics, Sum9 3 -> Sum9
+    jitter: 0.0667 vs 0.135 -> OS-NMF9
+    tilt_rms: 14.2 vs 13.6 -> Sum9
+    tilt_max: 39.3 vs 40.4 -> OS-NMF9
+    err: 17.3 vs 16.4 -> Sum9
+    wobble: 4.82 vs 4.73 -> Sum9
+== eight3d: OS-NMF9 4 metrics, Sum9 1 -> OS-NMF9
+    jitter: 0.0731 vs 0.123 -> OS-NMF9
+    tilt_rms: 11.7 vs 12.5 -> OS-NMF9
+    tilt_max: 29 vs 30.3 -> OS-NMF9
+    err: 15.4 vs 15.2 -> Sum9
+    wobble: 3.87 vs 4.08 -> OS-NMF9
+== helix 3x: OS-NMF9 4 metrics, Sum9 1 -> OS-NMF9
+    jitter: 0.053 vs 0.131 -> OS-NMF9
+    tilt_rms: 13.2 vs 14.7 -> OS-NMF9
+    tilt_max: 32.2 vs 37.3 -> OS-NMF9
+    err: 22.2 vs 21.7 -> Sum9
+    wobble: 4.58 vs 6.03 -> OS-NMF9
+== waypoints: OS-NMF9 5 metrics, Sum9 0 -> OS-NMF9
+    jitter: 0.0509 vs 0.14 -> OS-NMF9
+    tilt_rms: 9.07 vs 10.2 -> OS-NMF9
+    tilt_max: 23.5 vs 27.1 -> OS-NMF9
+    overshoot: 22.1 vs 27.3 -> OS-NMF9
+    end_err: 16.3 vs 21 -> OS-NMF9
+TASK WINS {'OS-NMF9': 5, 'Sum9': 3}

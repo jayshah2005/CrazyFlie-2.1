@@ -1,0 +1,67 @@
+# Seed selection for the 16/20-objective flights (2026-12-07; in simulation, before flying; same rule for every arm).
+# Rule (as seed_selection.txt of 2026-12-06): per arm and seed (70-77):
+#   e1    = median pattern error at 1x (7 held-out patterns, last 3 checkpoints, pattern test, condition full)
+#   c     = pattern-test crash % at 1x / 1.5x / 2.5x (2.5x reported only, not used by the rule)
+#   c12   = study simopts 12 ms circle crash % (last 3 checkpoints; clean, randomized, jumps)
+#   c6    = study simopts 6 ms circle crash % over 1.2M-2M (training stability)
+# Keep seeds with c6 <= the arm's median c6; among them the lowest e1 with c 1x, c 1.5x and c12 all <= 2 %.
+# If none passes: among the kept seeds, lowest max(c 1x, c 1.5x, c12), then lowest e1. Flown checkpoint: 2,000,000.
+# Pattern CSVs: logs/pattern_test_patterns_20261207_155022.csv (16 obj, Mac), ..._155024.csv (20 obj, workstation),
+# ..._155154.csv (9-obj OS-NMF / sum at 2.5x, reference). Build l2f/out/builds/py/E_nb200_obj20.
+# 9-objective reference at 2.5x (flown seeds): OS-NMF s75 err 15.7 cm crash 38 %; sum s76 err 16.3 cm crash 38 %.
+== ablation_obj16b_20261207
+osnmfpga_r4_split16    PICK s77 (passes) err1x 8.2 err2.5x 16.1 crash 1x/1.5x/2.5x 0/1/32% c12 1.2% c6 2.3% (median c6 2.5%)
+     s70: e1 15.6 e2.5 19.9 c 8/16/64 c12 8.8 c6 54.4   s71: e1 9.1 e2.5 18.8 c 0/1/24 c12 4.4 c6 2.7   s72: e1 8.6 e2.5 17.0 c 0/0/30 c12 0.1 c6 1.3   s73: e1 8.9 e2.5 16.8 c 0/0/33 c12 0.3 c6 1.1   s74: e1 8.6 e2.5 16.1 c 0/0/33 c12 0.1 c6 1.1   s75: e1 9.3 e2.5 18.2 c 0/1/34 c12 0.6 c6 8.1   s76: e1 9.0 e2.5 16.5 c 1/2/33 c12 1.1 c6 5.0  *s77: e1 8.2 e2.5 16.1 c 0/1/32 c12 1.2 c6 2.3
+sum_split16            PICK s77 (passes) err1x 9.0 err2.5x 16.6 crash 1x/1.5x/2.5x 0/0/27% c12 0.7% c6 1.5% (median c6 2.0%)
+     s70: e1 11.9 e2.5 20.8 c 1/2/26 c12 4.1 c6 3.3   s71: e1 10.2 e2.5 19.8 c 1/3/25 c12 3.9 c6 2.0   s72: e1 12.6 e2.5 20.3 c 1/2/27 c12 3.4 c6 3.7   s73: e1 9.6 e2.5 17.4 c 0/1/34 c12 0.1 c6 0.1   s74: e1 12.6 e2.5 18.0 c 0/1/28 c12 1.4 c6 2.0   s75: e1 11.2 e2.5 19.1 c 1/1/29 c12 3.0 c6 1.9   s76: e1 10.0 e2.5 18.5 c 0/0/22 c12 1.9 c6 7.9  *s77: e1 9.0 e2.5 16.6 c 0/0/27 c12 0.7 c6 1.5
+alignedmtl_split16     PICK s74 (passes) err1x 11.2 err2.5x 18.8 crash 1x/1.5x/2.5x 0/1/25% c12 1.1% c6 1.9% (median c6 24.4%)
+     s70: e1 24.7 e2.5 28.5 c 72/85/96 c12 75.2 c6 87.5   s71: e1 13.1 e2.5 21.7 c 2/6/29 c12 6.4 c6 27.1   s72: e1 14.8 e2.5 20.8 c 1/3/24 c12 3.0 c6 6.6   s73: e1 14.4 e2.5 20.1 c 0/0/25 c12 1.1 c6 10.9  *s74: e1 11.2 e2.5 18.8 c 0/1/25 c12 1.1 c6 1.9   s75: e1 22.0 e2.5 25.7 c 45/54/80 c12 43.9 c6 49.8   s76: e1 19.6 e2.5 23.5 c 27/29/54 c12 40.0 c6 43.9   s77: e1 17.0 e2.5 22.1 c 24/25/54 c12 22.9 c6 21.7
+upgrad_split16         PICK s74 (passes) err1x 10.8 err2.5x 18.9 crash 1x/1.5x/2.5x 0/0/21% c12 0.2% c6 2.3% (median c6 17.2%)
+     s70: e1 13.5 e2.5 21.0 c 2/4/45 c12 5.3 c6 55.6   s71: e1 16.4 e2.5 23.3 c 4/3/29 c12 10.2 c6 24.7   s72: e1 17.9 e2.5 24.7 c 6/12/32 c12 7.9 c6 21.9   s73: e1 12.2 e2.5 19.2 c 0/1/27 c12 1.3 c6 4.3  *s74: e1 10.8 e2.5 18.9 c 0/0/21 c12 0.2 c6 2.3   s75: e1 15.5 e2.5 23.0 c 11/16/39 c12 17.6 c6 9.2   s76: e1 15.7 e2.5 21.9 c 5/8/30 c12 8.1 c6 33.8   s77: e1 14.1 e2.5 21.0 c 3/5/30 c12 6.3 c6 12.4
+td3_spl_ctanh          PICK s71 (passes) err1x 9.4 err2.5x 17.1 crash 1x/1.5x/2.5x 0/0/35% c12 0.0% c6 0.6% (median c6 1.6%)
+     s70: e1 11.4 e2.5 17.8 c 0/1/36 c12 1.3 c6 1.7  *s71: e1 9.4 e2.5 17.1 c 0/0/35 c12 0.0 c6 0.6   s72: e1 14.0 e2.5 18.7 c 2/4/38 c12 2.1 c6 6.5   s73: e1 11.9 e2.5 18.0 c 1/3/39 c12 0.3 c6 2.4   s74: e1 11.4 e2.5 17.6 c 0/1/28 c12 2.6 c6 2.1   s75: e1 9.7 e2.5 18.6 c 1/1/30 c12 0.6 c6 0.3   s76: e1 10.6 e2.5 17.1 c 0/0/42 c12 0.6 c6 0.3   s77: e1 11.1 e2.5 18.1 c 1/2/34 c12 1.7 c6 1.5
+== ablation_obj20_20261207
+osnmfpga_r4_split16    PICK s77 (passes) err1x 8.1 err2.5x 16.7 crash 1x/1.5x/2.5x 0/0/30% c12 0.8% c6 1.2% (median c6 1.2%)
+     s70: e1 9.1 e2.5 18.6 c 0/0/33 c12 0.6 c6 1.2   s71: e1 8.4 e2.5 17.5 c 0/0/28 c12 0.4 c6 0.7   s72: e1 12.1 e2.5 18.4 c 5/4/26 c12 4.9 c6 3.1   s73: e1 8.9 e2.5 17.9 c 0/0/29 c12 1.1 c6 0.7   s74: e1 10.8 e2.5 18.2 c 1/2/32 c12 2.0 c6 2.6   s75: e1 9.5 e2.5 17.9 c 0/0/25 c12 0.2 c6 0.6   s76: e1 10.6 e2.5 17.5 c 0/0/29 c12 0.3 c6 1.9  *s77: e1 8.1 e2.5 16.7 c 0/0/30 c12 0.8 c6 1.2
+sum_split16            PICK s73 (passes) err1x 8.7 err2.5x 16.6 crash 1x/1.5x/2.5x 0/0/26% c12 0.2% c6 0.3% (median c6 1.2%)
+     s70: e1 11.9 e2.5 20.2 c 2/2/30 c12 2.6 c6 5.9   s71: e1 10.2 e2.5 19.2 c 0/1/28 c12 2.8 c6 1.3   s72: e1 11.5 e2.5 18.4 c 1/3/33 c12 0.6 c6 1.0  *s73: e1 8.7 e2.5 16.6 c 0/0/26 c12 0.2 c6 0.3   s74: e1 10.2 e2.5 17.9 c 0/0/22 c12 0.8 c6 0.6   s75: e1 10.3 e2.5 18.1 c 0/0/32 c12 2.0 c6 1.4   s76: e1 8.5 e2.5 18.3 c 0/0/23 c12 2.3 c6 1.2   s77: e1 13.5 e2.5 19.9 c 4/4/29 c12 5.0 c6 2.5
+alignedmtl_split16     PICK s74 (passes) err1x 10.3 err2.5x 18.4 crash 1x/1.5x/2.5x 1/2/29% c12 1.1% c6 5.6% (median c6 10.6%)
+     s70: e1 22.5 e2.5 27.3 c 50/64/82 c12 55.3 c6 54.5   s71: e1 12.3 e2.5 19.8 c 1/2/30 c12 2.6 c6 4.9   s72: e1 22.8 e2.5 22.3 c 61/72/92 c12 58.8 c6 50.9   s73: e1 11.3 e2.5 21.2 c 0/2/24 c12 2.3 c6 15.3  *s74: e1 10.3 e2.5 18.4 c 1/2/29 c12 1.1 c6 5.6   s75: e1 12.1 e2.5 20.9 c 0/2/24 c12 4.0 c6 5.5   s76: e1 19.3 e2.5 25.5 c 61/67/84 c12 56.6 c6 65.2   s77: e1 16.7 e2.5 23.8 c 3/5/34 c12 6.6 c6 5.8
+upgrad_split16         PICK s77 (NONE PASS, fallback) err1x 11.6 err2.5x 19.8 crash 1x/1.5x/2.5x 4/8/42% c12 7.2% c6 5.9% (median c6 26.5%)
+     s70: e1 19.0 e2.5 24.1 c 39/51/83 c12 40.4 c6 59.0   s71: e1 17.5 e2.5 24.8 c 5/8/28 c12 7.4 c6 6.8   s72: e1 26.5 e2.5 27.1 c 74/81/94 c12 72.0 c6 74.2   s73: e1 17.4 e2.5 23.5 c 24/28/51 c12 20.3 c6 25.9   s74: e1 17.4 e2.5 24.0 c 24/32/59 c12 28.0 c6 27.1   s75: e1 21.6 e2.5 25.0 c 56/55/68 c12 58.3 c6 41.4   s76: e1 15.3 e2.5 22.7 c 14/16/42 c12 10.0 c6 9.3  *s77: e1 11.6 e2.5 19.8 c 4/8/42 c12 7.2 c6 5.9
+td3_spl_ctanh          PICK s74 (passes) err1x 10.0 err2.5x 17.3 crash 1x/1.5x/2.5x 0/0/39% c12 0.0% c6 0.1% (median c6 1.1%)
+     s70: e1 10.7 e2.5 17.4 c 2/3/41 c12 0.4 c6 1.1   s71: e1 9.4 e2.5 17.9 c 0/0/34 c12 0.8 c6 1.4   s72: e1 10.2 e2.5 17.5 c 0/1/40 c12 0.0 c6 0.5   s73: e1 11.0 e2.5 18.9 c 1/2/34 c12 1.3 c6 1.3  *s74: e1 10.0 e2.5 17.3 c 0/0/39 c12 0.0 c6 0.1   s75: e1 10.3 e2.5 17.9 c 2/2/40 c12 0.2 c6 1.1   s76: e1 11.4 e2.5 18.1 c 0/0/36 c12 1.0 c6 0.7   s77: e1 11.3 e2.5 18.5 c 2/4/47 c12 5.2 c6 3.1
+
+# Exported 2026-12-07 (checkpoint 2,000,000; l2f/policies/2026-12-07_<name>; firmware ~/l2f_firmware/firmware-cf21bl-2026.08-l2f-<name>-mac.zip):
+#   obj16b_osnmfpga_r4_s77_2000k  obj16b_sum_s77_2000k  obj16b_alignedmtl_s74_2000k  obj16b_upgrad_s74_2000k  obj16b_E_td3_ctanh_s71_2000k
+#   obj20_osnmfpga_r4_s77_2000k   obj20_sum_s73_2000k   obj20_alignedmtl_s74_2000k   obj20_upgrad_s77_2000k   obj20_E_td3_ctanh_s74_2000k
+# rl_trigger --policy label = <name> without _2000k (e.g. obj16b_osnmfpga_r4_s77).
+
+# rl_trigger.py change 2026-12-07 ~16:30 (user): the return to the centre after a pattern is now smooth by default (Hermite
+# from the pattern's end point and velocity to the centre at rest; peak target braking 0.8-2.5 m/s^2 on the 7 pattern
+# tasks), after two OS-NMF16b lissa32 flights flipped at the old velocity jump. Flights before 16:30 (and every flight
+# of 12-06) used the old return; re-create it with --hard-return. Log header line: pattern_return smooth / hard.
+
+# ---- Other aggregators (2026-12-07 23:05; trained on the workstation, studies ablation_obj16b_more / ablation_obj20_more) ----
+# Pattern CSVs: logs/pattern_test_patterns_20261207_225944.csv (16 obj), ..._230004.csv (20 obj).
+== ablation_obj16b_more_20261207
+pcgrad_split16         PICK s74 (passes) err1x 12.2 err2.5x 19.7 crash 1x/1.5x/2.5x 1/1/18% c12 0.4% c6 13.7% (median c6 17.8%)
+     s70: e1 24.2 e2.5 25.5 c 90/94/99 c12 93.9 c6 90.5   s71: e1 13.1 e2.5 19.5 c 1/2/22 c12 2.8 c6 3.3   s72: e1 14.9 e2.5 22.1 c 4/9/38 c12 8.7 c6 22.0   s73: e1 15.6 e2.5 21.3 c 1/2/28 c12 3.0 c6 9.3  *s74: e1 12.2 e2.5 19.7 c 1/1/18 c12 0.4 c6 13.7   s75: e1 23.0 e2.5 24.7 c 74/80/93 c12 86.7 c6 70.0   s76: e1 13.0 e2.5 20.1 c 0/2/27 c12 3.1 c6 8.8   s77: e1 26.9 e2.5 25.4 c 90/93/98 c12 95.6 c6 87.7
+cagrad_split16         PICK s71 (passes) err1x 8.3 err2.5x 16.8 crash 1x/1.5x/2.5x 0/1/27% c12 0.1% c6 0.3% (median c6 1.7%)
+     s70: e1 12.4 e2.5 19.3 c 0/1/26 c12 1.2 c6 4.9  *s71: e1 8.3 e2.5 16.8 c 0/1/27 c12 0.1 c6 0.3   s72: e1 11.4 e2.5 18.9 c 1/2/21 c12 3.8 c6 5.1   s73: e1 10.2 e2.5 19.9 c 1/2/27 c12 1.4 c6 0.8   s74: e1 10.9 e2.5 17.9 c 2/2/31 c12 3.7 c6 2.0   s75: e1 12.4 e2.5 18.6 c 2/5/36 c12 3.6 c6 2.0   s76: e1 11.0 e2.5 18.5 c 0/0/22 c12 1.2 c6 1.5   s77: e1 9.7 e2.5 17.4 c 0/0/27 c12 0.4 c6 0.8
+dualproj_split16       PICK s76 (passes) err1x 10.4 err2.5x 18.1 crash 1x/1.5x/2.5x 1/1/30% c12 1.0% c6 3.0% (median c6 5.3%)
+     s70: e1 16.1 e2.5 22.4 c 6/10/40 c12 7.3 c6 19.3   s71: e1 12.2 e2.5 19.1 c 1/1/24 c12 1.1 c6 18.3   s72: e1 13.7 e2.5 19.6 c 0/1/22 c12 2.8 c6 5.9   s73: e1 14.7 e2.5 22.1 c 4/10/36 c12 7.4 c6 7.3   s74: e1 13.2 e2.5 20.5 c 0/1/26 c12 1.3 c6 2.1   s75: e1 10.9 e2.5 20.0 c 0/2/28 c12 2.9 c6 3.0  *s76: e1 10.4 e2.5 18.1 c 1/1/30 c12 1.0 c6 3.0   s77: e1 12.8 e2.5 19.1 c 0/0/31 c12 2.0 c6 4.6
+svdpga_r4_split16      PICK s72 (passes) err1x 9.2 err2.5x 20.1 crash 1x/1.5x/2.5x 0/1/33% c12 1.3% c6 0.5% (median c6 2.7%)
+     s70: e1 12.4 e2.5 20.0 c 0/1/37 c12 1.2 c6 4.3   s71: e1 11.2 e2.5 19.7 c 0/0/34 c12 0.9 c6 0.5  *s72: e1 9.2 e2.5 20.1 c 0/1/33 c12 1.3 c6 0.5   s73: e1 11.6 e2.5 19.3 c 2/2/36 c12 2.1 c6 2.2   s74: e1 12.3 e2.5 20.6 c 0/1/41 c12 1.6 c6 3.4   s75: e1 10.1 e2.5 19.9 c 4/8/47 c12 7.7 c6 3.8   s76: e1 9.3 e2.5 17.6 c 0/0/31 c12 0.9 c6 3.1   s77: e1 9.8 e2.5 18.0 c 0/1/40 c12 1.1 c6 2.1
+== ablation_obj20_more_20261207
+pcgrad_split16         PICK s74 (passes) err1x 12.4 err2.5x 19.1 crash 1x/1.5x/2.5x 1/1/20% c12 1.2% c6 4.4% (median c6 94.5%)
+     s70: e1 14.1 e2.5 999.0 c 99/100/100 c12 99.9 c6 96.9   s71: e1 999.0 e2.5 999.0 c 100/100/100 c12 100.0 c6 99.1   s72: e1 18.4 e2.5 24.6 c 89/95/99 c12 88.1 c6 92.8   s73: e1 21.0 e2.5 24.2 c 97/98/100 c12 95.8 c6 98.7  *s74: e1 12.4 e2.5 19.1 c 1/1/20 c12 1.2 c6 4.4   s75: e1 18.5 e2.5 21.2 c 75/84/96 c12 74.3 c6 81.4   s76: e1 19.6 e2.5 999.0 c 99/100/100 c12 100.0 c6 96.2   s77: e1 23.0 e2.5 27.0 c 47/55/75 c12 52.2 c6 54.7
+cagrad_split16         PICK s74 (passes) err1x 9.6 err2.5x 18.0 crash 1x/1.5x/2.5x 0/0/21% c12 1.0% c6 1.1% (median c6 2.5%)
+     s70: e1 10.0 e2.5 18.1 c 1/2/25 c12 2.2 c6 1.8   s71: e1 12.6 e2.5 19.1 c 0/0/21 c12 1.1 c6 0.9   s72: e1 15.3 e2.5 21.6 c 2/4/38 c12 5.6 c6 14.9   s73: e1 9.8 e2.5 18.3 c 0/1/27 c12 2.0 c6 2.7  *s74: e1 9.6 e2.5 18.0 c 0/0/21 c12 1.0 c6 1.1   s75: e1 12.9 e2.5 19.4 c 3/6/36 c12 4.9 c6 3.1   s76: e1 9.3 e2.5 17.9 c 0/1/23 c12 2.4 c6 2.3   s77: e1 16.5 e2.5 22.8 c 7/9/32 c12 10.7 c6 4.0
+dualproj_split16       PICK s77 (NONE PASS, fallback) err1x 13.1 err2.5x 19.5 crash 1x/1.5x/2.5x 1/3/33% c12 1.6% c6 11.0% (median c6 16.6%)
+     s70: e1 15.9 e2.5 22.4 c 10/11/37 c12 10.0 c6 23.1   s71: e1 20.1 e2.5 23.9 c 27/30/53 c12 37.3 c6 35.3   s72: e1 16.2 e2.5 22.1 c 25/20/37 c12 32.8 c6 20.3   s73: e1 18.2 e2.5 24.5 c 5/10/38 c12 8.7 c6 12.6   s74: e1 12.0 e2.5 20.0 c 7/10/36 c12 10.9 c6 4.6   s75: e1 15.5 e2.5 21.7 c 2/5/36 c12 3.7 c6 29.6   s76: e1 16.9 e2.5 25.4 c 6/9/37 c12 10.2 c6 13.0  *s77: e1 13.1 e2.5 19.5 c 1/3/33 c12 1.6 c6 11.0
+svdpga_r4_split16      PICK s74 (NONE PASS, fallback) err1x 10.4 err2.5x 20.1 crash 1x/1.5x/2.5x 0/1/33% c12 2.3% c6 6.3% (median c6 15.2%)
+     s70: e1 8.1 e2.5 17.8 c 4/16/54 c12 15.1 c6 4.8   s71: e1 12.9 e2.5 20.0 c 2/3/38 c12 7.9 c6 26.4   s72: e1 18.2 e2.5 26.8 c 6/14/49 c12 9.3 c6 39.2   s73: e1 15.0 e2.5 20.6 c 4/6/42 c12 3.9 c6 24.1  *s74: e1 10.4 e2.5 20.1 c 0/1/33 c12 2.3 c6 6.3   s75: e1 9.8 e2.5 17.7 c 1/2/45 c12 2.9 c6 1.5   s76: e1 11.9 e2.5 20.2 c 0/1/41 c12 2.9 c6 2.8   s77: e1 999.0 e2.5 999.0 c 100/100/100 c12 100.0 c6 100.0
+# Exported: obj16b_pcgrad_s74 obj16b_cagrad_s71 obj16b_dualproj_s76 obj16b_svdpga_r4_s72 obj20_pcgrad_s74 obj20_cagrad_s74 obj20_dualproj_s77 obj20_svdpga_r4_s74 (_2000k firmware in ~/l2f_firmware)
+
+# OFFICIAL (user 2026-12-07 22:55): the OS-NMF9 ranking counts the same-day re-fly (OS-NMF9-1207, ranking_sameday.txt), not the 12-06 rounds.

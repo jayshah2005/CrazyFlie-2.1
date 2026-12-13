@@ -1,0 +1,1069 @@
+2026-12-11 12:20:15 | ablation.py | INFO | run started (script=ablation.py, started_at=2026-12-11T12:20:15-05:00)
+2026-12-11 12:20:15 | ablation.py | INFO | study l2f/sim/ablation_rank20.txt: arms osnmfpga_r1_split16, osnmfpga_r2_split16, osnmfpga_r3_split16, osnmfpga_r4_split16, osnmfpga_r5_split16, osnmfpga_r6_split16, osnmfpga_r7_split16, osnmfpga_r8_split16, osnmfpga_r9_split16, osnmfpga_r10_split16, osnmfpga_r11_split16, osnmfpga_r12_split16, osnmfpga_r13_split16, osnmfpga_r14_split16, osnmfpga_r15_split16, osnmfpga_r16_split16, osnmfpga_r17_split16, osnmfpga_r18_split16, osnmfpga_r19_split16, osnmfpga_r20_split16, tests plain, simopts, seeds [70, 71, 72, 73, 74, 75, 76, 77], 2000001 steps, 36 jobs, output l2f/out/runs/ablation_rank20_20261211
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r1_split16 s70: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r1_split16 s71: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r1_split16 s72: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r1_split16 s73: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r1_split16 s74: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r1_split16 s75: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r1_split16 s76: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r1_split16 s77: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r2_split16 s70: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r2_split16 s71: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r2_split16 s72: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r2_split16 s73: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r2_split16 s74: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r2_split16 s75: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r2_split16 s76: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r2_split16 s77: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r3_split16 s70: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r3_split16 s71: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r3_split16 s72: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r3_split16 s73: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r3_split16 s74: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r3_split16 s76: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r3_split16 s75: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r3_split16 s77: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r4_split16 s70: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r4_split16 s72: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r4_split16 s71: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r4_split16 s73: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r4_split16 s74: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r4_split16 s75: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r4_split16 s76: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r4_split16 s77: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r5_split16 s70: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r5_split16 s71: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r5_split16 s72: start
+2026-12-11 12:20:15 | ablation.py | INFO | train osnmfpga_r5_split16 s73: start
+2026-12-11 17:18:07 | ablation.py | INFO | train osnmfpga_r1_split16 s74: exit 0 after 297.9 min
+2026-12-11 17:18:07 | ablation.py | INFO | train osnmfpga_r5_split16 s74: start
+2026-12-11 17:25:19 | ablation.py | INFO | train osnmfpga_r5_split16 s73: exit 0 after 305.1 min
+2026-12-11 17:25:19 | ablation.py | INFO | train osnmfpga_r5_split16 s75: start
+2026-12-11 17:30:32 | ablation.py | INFO | train osnmfpga_r2_split16 s76: exit 0 after 310.3 min
+2026-12-11 17:30:32 | ablation.py | INFO | train osnmfpga_r5_split16 s76: start
+2026-12-11 17:30:39 | ablation.py | INFO | train osnmfpga_r3_split16 s72: exit 0 after 310.4 min
+2026-12-11 17:30:39 | ablation.py | INFO | train osnmfpga_r5_split16 s77: start
+2026-12-11 17:32:53 | ablation.py | INFO | train osnmfpga_r3_split16 s77: exit 0 after 312.6 min
+2026-12-11 17:32:53 | ablation.py | INFO | train osnmfpga_r6_split16 s70: start
+2026-12-11 17:37:14 | ablation.py | INFO | train osnmfpga_r3_split16 s73: exit 0 after 317.0 min
+2026-12-11 17:37:14 | ablation.py | INFO | train osnmfpga_r6_split16 s71: start
+2026-12-11 17:37:32 | ablation.py | INFO | train osnmfpga_r4_split16 s76: exit 0 after 317.3 min
+2026-12-11 17:37:32 | ablation.py | INFO | train osnmfpga_r6_split16 s72: start
+2026-12-11 17:41:13 | ablation.py | INFO | train osnmfpga_r1_split16 s70: exit 0 after 321.0 min
+2026-12-11 17:41:13 | ablation.py | INFO | train osnmfpga_r6_split16 s73: start
+2026-12-11 17:43:54 | ablation.py | INFO | train osnmfpga_r2_split16 s70: exit 0 after 323.7 min
+2026-12-11 17:43:54 | ablation.py | INFO | train osnmfpga_r6_split16 s74: start
+2026-12-11 17:45:08 | ablation.py | INFO | train osnmfpga_r1_split16 s77: exit 0 after 324.9 min
+2026-12-11 17:45:08 | ablation.py | INFO | train osnmfpga_r6_split16 s75: start
+2026-12-11 17:45:21 | ablation.py | INFO | train osnmfpga_r5_split16 s70: exit 0 after 325.1 min
+2026-12-11 17:45:21 | ablation.py | INFO | train osnmfpga_r6_split16 s76: start
+2026-12-11 17:48:07 | ablation.py | INFO | train osnmfpga_r4_split16 s71: exit 0 after 327.9 min
+2026-12-11 17:48:07 | ablation.py | INFO | train osnmfpga_r6_split16 s77: start
+2026-12-11 17:49:35 | ablation.py | INFO | train osnmfpga_r4_split16 s72: exit 0 after 329.3 min
+2026-12-11 17:49:35 | ablation.py | INFO | train osnmfpga_r7_split16 s70: start
+2026-12-11 17:52:49 | ablation.py | INFO | train osnmfpga_r5_split16 s71: exit 0 after 332.6 min
+2026-12-11 17:52:49 | ablation.py | INFO | train osnmfpga_r7_split16 s71: start
+2026-12-11 17:52:56 | ablation.py | INFO | train osnmfpga_r4_split16 s73: exit 0 after 332.7 min
+2026-12-11 17:52:56 | ablation.py | INFO | train osnmfpga_r7_split16 s72: start
+2026-12-11 17:54:38 | ablation.py | INFO | train osnmfpga_r5_split16 s72: exit 0 after 334.4 min
+2026-12-11 17:54:38 | ablation.py | INFO | train osnmfpga_r7_split16 s73: start
+2026-12-11 17:54:50 | ablation.py | INFO | train osnmfpga_r4_split16 s74: exit 0 after 334.6 min
+2026-12-11 17:54:50 | ablation.py | INFO | train osnmfpga_r7_split16 s74: start
+2026-12-11 17:55:08 | ablation.py | INFO | train osnmfpga_r2_split16 s74: exit 0 after 334.9 min
+2026-12-11 17:55:08 | ablation.py | INFO | train osnmfpga_r7_split16 s75: start
+2026-12-11 17:55:33 | ablation.py | INFO | train osnmfpga_r4_split16 s77: exit 0 after 335.3 min
+2026-12-11 17:55:33 | ablation.py | INFO | train osnmfpga_r7_split16 s76: start
+2026-12-11 17:58:47 | ablation.py | INFO | train osnmfpga_r2_split16 s77: exit 0 after 338.5 min
+2026-12-11 17:58:47 | ablation.py | INFO | train osnmfpga_r7_split16 s77: start
+2026-12-11 17:59:30 | ablation.py | INFO | train osnmfpga_r3_split16 s74: exit 0 after 339.3 min
+2026-12-11 17:59:30 | ablation.py | INFO | train osnmfpga_r8_split16 s70: start
+2026-12-11 17:59:47 | ablation.py | INFO | train osnmfpga_r2_split16 s72: exit 0 after 339.5 min
+2026-12-11 17:59:47 | ablation.py | INFO | train osnmfpga_r8_split16 s71: start
+2026-12-11 18:00:04 | ablation.py | INFO | train osnmfpga_r3_split16 s75: exit 0 after 339.8 min
+2026-12-11 18:00:04 | ablation.py | INFO | train osnmfpga_r8_split16 s72: start
+2026-12-11 18:00:26 | ablation.py | INFO | train osnmfpga_r1_split16 s75: exit 0 after 340.2 min
+2026-12-11 18:00:26 | ablation.py | INFO | train osnmfpga_r8_split16 s73: start
+2026-12-11 18:00:36 | ablation.py | INFO | train osnmfpga_r1_split16 s73: exit 0 after 340.4 min
+2026-12-11 18:00:36 | ablation.py | INFO | train osnmfpga_r8_split16 s74: start
+2026-12-11 18:01:12 | ablation.py | INFO | train osnmfpga_r1_split16 s72: exit 0 after 341.0 min
+2026-12-11 18:01:12 | ablation.py | INFO | train osnmfpga_r8_split16 s75: start
+2026-12-11 18:01:52 | ablation.py | INFO | train osnmfpga_r1_split16 s76: exit 0 after 341.6 min
+2026-12-11 18:01:52 | ablation.py | INFO | train osnmfpga_r8_split16 s76: start
+2026-12-11 18:05:10 | ablation.py | INFO | train osnmfpga_r4_split16 s70: exit 0 after 344.9 min
+2026-12-11 18:05:10 | ablation.py | INFO | train osnmfpga_r8_split16 s77: start
+2026-12-11 18:06:12 | ablation.py | INFO | train osnmfpga_r4_split16 s75: exit 0 after 345.9 min
+2026-12-11 18:06:12 | ablation.py | INFO | train osnmfpga_r9_split16 s70: start
+2026-12-11 18:06:17 | ablation.py | INFO | train osnmfpga_r3_split16 s70: exit 0 after 346.0 min
+2026-12-11 18:06:17 | ablation.py | INFO | train osnmfpga_r9_split16 s71: start
+2026-12-11 18:06:28 | ablation.py | INFO | train osnmfpga_r3_split16 s76: exit 0 after 346.2 min
+2026-12-11 18:06:28 | ablation.py | INFO | train osnmfpga_r9_split16 s72: start
+2026-12-11 18:08:11 | ablation.py | INFO | train osnmfpga_r2_split16 s75: exit 0 after 347.9 min
+2026-12-11 18:08:11 | ablation.py | INFO | train osnmfpga_r9_split16 s73: start
+2026-12-11 18:09:32 | ablation.py | INFO | train osnmfpga_r2_split16 s71: exit 0 after 349.3 min
+2026-12-11 18:09:32 | ablation.py | INFO | train osnmfpga_r9_split16 s74: start
+2026-12-11 18:12:08 | ablation.py | INFO | train osnmfpga_r3_split16 s71: exit 0 after 351.9 min
+2026-12-11 18:12:08 | ablation.py | INFO | train osnmfpga_r9_split16 s75: start
+2026-12-11 18:23:10 | ablation.py | INFO | train osnmfpga_r2_split16 s73: exit 0 after 362.9 min
+2026-12-11 18:23:10 | ablation.py | INFO | train osnmfpga_r9_split16 s76: start
+2026-12-11 18:25:37 | ablation.py | INFO | train osnmfpga_r1_split16 s71: exit 0 after 365.4 min
+2026-12-11 18:25:37 | ablation.py | INFO | train osnmfpga_r9_split16 s77: start
+2026-12-11 22:25:46 | ablation.py | INFO | train osnmfpga_r5_split16 s74: exit 0 after 307.7 min
+2026-12-11 22:25:46 | ablation.py | INFO | train osnmfpga_r10_split16 s70: start
+2026-12-11 22:38:48 | ablation.py | INFO | train osnmfpga_r6_split16 s70: exit 0 after 305.9 min
+2026-12-11 22:38:48 | ablation.py | INFO | train osnmfpga_r10_split16 s71: start
+2026-12-11 22:50:43 | ablation.py | INFO | train osnmfpga_r6_split16 s75: exit 0 after 305.6 min
+2026-12-11 22:50:43 | ablation.py | INFO | train osnmfpga_r10_split16 s72: start
+2026-12-11 23:04:04 | ablation.py | INFO | train osnmfpga_r5_split16 s77: exit 0 after 333.4 min
+2026-12-11 23:04:04 | ablation.py | INFO | train osnmfpga_r10_split16 s73: start
+2026-12-11 23:07:38 | ablation.py | INFO | train osnmfpga_r5_split16 s76: exit 0 after 337.1 min
+2026-12-11 23:07:38 | ablation.py | INFO | train osnmfpga_r10_split16 s74: start
+2026-12-11 23:08:41 | ablation.py | INFO | train osnmfpga_r6_split16 s74: exit 0 after 324.8 min
+2026-12-11 23:08:41 | ablation.py | INFO | train osnmfpga_r10_split16 s75: start
+2026-12-11 23:19:46 | ablation.py | INFO | train osnmfpga_r7_split16 s71: exit 0 after 327.0 min
+2026-12-11 23:19:46 | ablation.py | INFO | train osnmfpga_r10_split16 s76: start
+2026-12-11 23:20:37 | ablation.py | INFO | train osnmfpga_r6_split16 s72: exit 0 after 343.1 min
+2026-12-11 23:20:37 | ablation.py | INFO | train osnmfpga_r10_split16 s77: start
+2026-12-11 23:22:00 | ablation.py | INFO | train osnmfpga_r7_split16 s70: exit 0 after 332.4 min
+2026-12-11 23:22:00 | ablation.py | INFO | train osnmfpga_r11_split16 s70: start
+2026-12-11 23:23:29 | ablation.py | INFO | train osnmfpga_r7_split16 s75: exit 0 after 328.4 min
+2026-12-11 23:23:29 | ablation.py | INFO | train osnmfpga_r11_split16 s71: start
+2026-12-11 23:26:37 | ablation.py | INFO | train osnmfpga_r6_split16 s77: exit 0 after 338.5 min
+2026-12-11 23:26:37 | ablation.py | INFO | train osnmfpga_r11_split16 s72: start
+2026-12-11 23:27:50 | ablation.py | INFO | train osnmfpga_r7_split16 s72: exit 0 after 334.9 min
+2026-12-11 23:27:50 | ablation.py | INFO | train osnmfpga_r11_split16 s73: start
+2026-12-11 23:30:24 | ablation.py | INFO | train osnmfpga_r6_split16 s71: exit 0 after 353.2 min
+2026-12-11 23:30:24 | ablation.py | INFO | train osnmfpga_r11_split16 s74: start
+2026-12-11 23:31:06 | ablation.py | INFO | train osnmfpga_r9_split16 s71: exit 0 after 324.8 min
+2026-12-11 23:31:06 | ablation.py | INFO | train osnmfpga_r11_split16 s75: start
+2026-12-11 23:34:08 | ablation.py | INFO | train osnmfpga_r5_split16 s75: exit 0 after 368.8 min
+2026-12-11 23:34:08 | ablation.py | INFO | train osnmfpga_r11_split16 s76: start
+2026-12-11 23:35:17 | ablation.py | INFO | train osnmfpga_r9_split16 s72: exit 0 after 328.8 min
+2026-12-11 23:35:17 | ablation.py | INFO | train osnmfpga_r11_split16 s77: start
+2026-12-11 23:35:59 | ablation.py | INFO | train osnmfpga_r8_split16 s70: exit 0 after 336.5 min
+2026-12-11 23:35:59 | ablation.py | INFO | train osnmfpga_r12_split16 s70: start
+2026-12-11 23:36:13 | ablation.py | INFO | train osnmfpga_r8_split16 s74: exit 0 after 335.6 min
+2026-12-11 23:36:13 | ablation.py | INFO | train osnmfpga_r12_split16 s71: start
+2026-12-11 23:37:48 | ablation.py | INFO | train osnmfpga_r7_split16 s74: exit 0 after 343.0 min
+2026-12-11 23:37:48 | ablation.py | INFO | train osnmfpga_r12_split16 s72: start
+2026-12-11 23:38:36 | ablation.py | INFO | train osnmfpga_r6_split16 s76: exit 0 after 353.3 min
+2026-12-11 23:38:36 | ablation.py | INFO | train osnmfpga_r12_split16 s73: start
+2026-12-11 23:38:37 | ablation.py | INFO | train osnmfpga_r8_split16 s76: exit 0 after 336.7 min
+2026-12-11 23:38:37 | ablation.py | INFO | train osnmfpga_r12_split16 s74: start
+2026-12-11 23:39:37 | ablation.py | INFO | train osnmfpga_r8_split16 s75: exit 0 after 338.4 min
+2026-12-11 23:39:37 | ablation.py | INFO | train osnmfpga_r12_split16 s75: start
+2026-12-11 23:41:10 | ablation.py | INFO | train osnmfpga_r8_split16 s72: exit 0 after 341.1 min
+2026-12-11 23:41:10 | ablation.py | INFO | train osnmfpga_r12_split16 s76: start
+2026-12-11 23:42:28 | ablation.py | INFO | train osnmfpga_r9_split16 s70: exit 0 after 336.3 min
+2026-12-11 23:42:28 | ablation.py | INFO | train osnmfpga_r12_split16 s77: start
+2026-12-11 23:43:29 | ablation.py | INFO | train osnmfpga_r9_split16 s77: exit 0 after 317.9 min
+2026-12-11 23:43:29 | ablation.py | INFO | train osnmfpga_r13_split16 s70: start
+2026-12-11 23:45:47 | ablation.py | INFO | train osnmfpga_r7_split16 s73: exit 0 after 351.2 min
+2026-12-11 23:45:47 | ablation.py | INFO | train osnmfpga_r13_split16 s71: start
+2026-12-11 23:46:11 | ablation.py | INFO | train osnmfpga_r8_split16 s71: exit 0 after 346.4 min
+2026-12-11 23:46:11 | ablation.py | INFO | train osnmfpga_r13_split16 s72: start
+2026-12-11 23:46:50 | ablation.py | INFO | train osnmfpga_r9_split16 s74: exit 0 after 337.3 min
+2026-12-11 23:46:50 | ablation.py | INFO | train osnmfpga_r13_split16 s73: start
+2026-12-11 23:48:21 | ablation.py | INFO | train osnmfpga_r6_split16 s73: exit 0 after 367.1 min
+2026-12-11 23:48:21 | ablation.py | INFO | train osnmfpga_r13_split16 s74: start
+2026-12-11 23:48:33 | ablation.py | INFO | train osnmfpga_r7_split16 s76: exit 0 after 353.0 min
+2026-12-11 23:48:33 | ablation.py | INFO | train osnmfpga_r13_split16 s75: start
+2026-12-11 23:49:33 | ablation.py | INFO | train osnmfpga_r8_split16 s77: exit 0 after 344.4 min
+2026-12-11 23:49:33 | ablation.py | INFO | train osnmfpga_r13_split16 s76: start
+2026-12-11 23:57:24 | ablation.py | INFO | train osnmfpga_r9_split16 s73: exit 0 after 349.2 min
+2026-12-11 23:57:24 | ablation.py | INFO | train osnmfpga_r13_split16 s77: start
+2026-12-12 00:01:32 | ablation.py | INFO | train osnmfpga_r7_split16 s77: exit 0 after 362.8 min
+2026-12-12 00:01:32 | ablation.py | INFO | train osnmfpga_r14_split16 s70: start
+2026-12-12 00:03:58 | ablation.py | INFO | train osnmfpga_r8_split16 s73: exit 0 after 363.5 min
+2026-12-12 00:03:58 | ablation.py | INFO | train osnmfpga_r14_split16 s71: start
+2026-12-12 00:13:32 | ablation.py | INFO | train osnmfpga_r9_split16 s75: exit 0 after 361.4 min
+2026-12-12 00:13:32 | ablation.py | INFO | train osnmfpga_r14_split16 s72: start
+2026-12-12 00:16:03 | ablation.py | INFO | train osnmfpga_r9_split16 s76: exit 0 after 352.9 min
+2026-12-12 00:16:03 | ablation.py | INFO | train osnmfpga_r14_split16 s73: start
+2026-12-12 03:39:26 | ablation.py | INFO | train osnmfpga_r10_split16 s73: exit 0 after 275.4 min
+2026-12-12 03:39:26 | ablation.py | INFO | train osnmfpga_r14_split16 s74: start
+2026-12-12 03:44:21 | ablation.py | INFO | train osnmfpga_r10_split16 s70: exit 0 after 318.6 min
+2026-12-12 03:44:21 | ablation.py | INFO | train osnmfpga_r14_split16 s75: start
+2026-12-12 04:01:53 | ablation.py | INFO | train osnmfpga_r10_split16 s71: exit 0 after 323.1 min
+2026-12-12 04:01:53 | ablation.py | INFO | train osnmfpga_r14_split16 s76: start
+2026-12-12 04:11:08 | ablation.py | INFO | train osnmfpga_r10_split16 s77: exit 0 after 290.5 min
+2026-12-12 04:11:08 | ablation.py | INFO | train osnmfpga_r14_split16 s77: start
+2026-12-12 04:16:13 | ablation.py | INFO | train osnmfpga_r10_split16 s75: exit 0 after 307.5 min
+2026-12-12 04:16:13 | ablation.py | INFO | train osnmfpga_r15_split16 s70: start
+2026-12-12 04:21:56 | ablation.py | INFO | train osnmfpga_r10_split16 s74: exit 0 after 314.3 min
+2026-12-12 04:21:56 | ablation.py | INFO | train osnmfpga_r15_split16 s71: start
+2026-12-12 04:22:41 | ablation.py | INFO | train osnmfpga_r10_split16 s72: exit 0 after 332.0 min
+2026-12-12 04:22:41 | ablation.py | INFO | train osnmfpga_r15_split16 s72: start
+2026-12-12 04:27:22 | ablation.py | INFO | train osnmfpga_r13_split16 s71: exit 0 after 281.6 min
+2026-12-12 04:27:22 | ablation.py | INFO | train osnmfpga_r15_split16 s73: start
+2026-12-12 04:31:39 | ablation.py | INFO | train osnmfpga_r12_split16 s71: exit 0 after 295.4 min
+2026-12-12 04:31:39 | ablation.py | INFO | train osnmfpga_r15_split16 s74: start
+2026-12-12 04:33:58 | ablation.py | INFO | train osnmfpga_r11_split16 s71: exit 0 after 310.5 min
+2026-12-12 04:33:58 | ablation.py | INFO | train osnmfpga_r15_split16 s75: start
+2026-12-12 04:35:40 | ablation.py | INFO | train osnmfpga_r12_split16 s72: exit 0 after 297.9 min
+2026-12-12 04:35:40 | ablation.py | INFO | train osnmfpga_r15_split16 s76: start
+2026-12-12 04:39:25 | ablation.py | INFO | train osnmfpga_r11_split16 s70: exit 0 after 317.4 min
+2026-12-12 04:39:25 | ablation.py | INFO | train osnmfpga_r15_split16 s77: start
+2026-12-12 04:44:34 | ablation.py | INFO | train osnmfpga_r11_split16 s76: exit 0 after 310.4 min
+2026-12-12 04:44:34 | ablation.py | INFO | train osnmfpga_r16_split16 s70: start
+2026-12-12 04:46:45 | ablation.py | INFO | train osnmfpga_r12_split16 s75: exit 0 after 307.1 min
+2026-12-12 04:46:45 | ablation.py | INFO | train osnmfpga_r16_split16 s71: start
+2026-12-12 04:48:16 | ablation.py | INFO | train osnmfpga_r11_split16 s75: exit 0 after 317.2 min
+2026-12-12 04:48:16 | ablation.py | INFO | train osnmfpga_r16_split16 s72: start
+2026-12-12 04:49:12 | ablation.py | INFO | train osnmfpga_r13_split16 s75: exit 0 after 300.6 min
+2026-12-12 04:49:12 | ablation.py | INFO | train osnmfpga_r16_split16 s73: start
+2026-12-12 04:50:39 | ablation.py | INFO | train osnmfpga_r11_split16 s72: exit 0 after 324.0 min
+2026-12-12 04:50:39 | ablation.py | INFO | train osnmfpga_r16_split16 s74: start
+2026-12-12 04:54:41 | ablation.py | INFO | train osnmfpga_r11_split16 s74: exit 0 after 324.3 min
+2026-12-12 04:54:41 | ablation.py | INFO | train osnmfpga_r16_split16 s75: start
+2026-12-12 04:55:02 | ablation.py | INFO | train osnmfpga_r13_split16 s72: exit 0 after 308.8 min
+2026-12-12 04:55:02 | ablation.py | INFO | train osnmfpga_r16_split16 s76: start
+2026-12-12 04:57:18 | ablation.py | INFO | train osnmfpga_r10_split16 s76: exit 0 after 337.5 min
+2026-12-12 04:57:18 | ablation.py | INFO | train osnmfpga_r16_split16 s77: start
+2026-12-12 04:57:39 | ablation.py | INFO | train osnmfpga_r14_split16 s70: exit 0 after 296.1 min
+2026-12-12 04:57:39 | ablation.py | INFO | train osnmfpga_r17_split16 s70: start
+2026-12-12 05:00:08 | ablation.py | INFO | train osnmfpga_r13_split16 s70: exit 0 after 316.7 min
+2026-12-12 05:00:08 | ablation.py | INFO | train osnmfpga_r17_split16 s71: start
+2026-12-12 05:00:31 | ablation.py | INFO | train osnmfpga_r12_split16 s73: exit 0 after 321.9 min
+2026-12-12 05:00:31 | ablation.py | INFO | train osnmfpga_r17_split16 s72: start
+2026-12-12 05:03:34 | ablation.py | INFO | train osnmfpga_r12_split16 s77: exit 0 after 321.1 min
+2026-12-12 05:03:34 | ablation.py | INFO | train osnmfpga_r17_split16 s73: start
+2026-12-12 05:10:27 | ablation.py | INFO | train osnmfpga_r12_split16 s74: exit 0 after 331.8 min
+2026-12-12 05:10:27 | ablation.py | INFO | train osnmfpga_r17_split16 s74: start
+2026-12-12 05:11:05 | ablation.py | INFO | train osnmfpga_r12_split16 s70: exit 0 after 335.1 min
+2026-12-12 05:11:05 | ablation.py | INFO | train osnmfpga_r17_split16 s75: start
+2026-12-12 05:11:30 | ablation.py | INFO | train osnmfpga_r13_split16 s76: exit 0 after 322.0 min
+2026-12-12 05:11:30 | ablation.py | INFO | train osnmfpga_r17_split16 s76: start
+2026-12-12 05:12:48 | ablation.py | INFO | train osnmfpga_r12_split16 s76: exit 0 after 331.6 min
+2026-12-12 05:12:48 | ablation.py | INFO | train osnmfpga_r17_split16 s77: start
+2026-12-12 05:13:29 | ablation.py | INFO | train osnmfpga_r11_split16 s77: exit 0 after 338.2 min
+2026-12-12 05:13:29 | ablation.py | INFO | train osnmfpga_r18_split16 s70: start
+2026-12-12 05:22:05 | ablation.py | INFO | train osnmfpga_r13_split16 s73: exit 0 after 335.2 min
+2026-12-12 05:22:05 | ablation.py | INFO | train osnmfpga_r18_split16 s71: start
+2026-12-12 05:31:43 | ablation.py | INFO | train osnmfpga_r11_split16 s73: exit 0 after 363.9 min
+2026-12-12 05:31:43 | ablation.py | INFO | train osnmfpga_r18_split16 s72: start
+2026-12-12 05:40:36 | ablation.py | INFO | train osnmfpga_r13_split16 s74: exit 0 after 352.3 min
+2026-12-12 05:40:36 | ablation.py | INFO | train osnmfpga_r18_split16 s73: start
+2026-12-12 05:41:35 | ablation.py | INFO | train osnmfpga_r14_split16 s73: exit 0 after 325.5 min
+2026-12-12 05:41:35 | ablation.py | INFO | train osnmfpga_r18_split16 s74: start
+2026-12-12 05:50:28 | ablation.py | INFO | train osnmfpga_r14_split16 s71: exit 0 after 346.5 min
+2026-12-12 05:50:28 | ablation.py | INFO | train osnmfpga_r18_split16 s75: start
+2026-12-12 05:53:13 | ablation.py | INFO | train osnmfpga_r13_split16 s77: exit 0 after 355.8 min
+2026-12-12 05:53:13 | ablation.py | INFO | train osnmfpga_r18_split16 s76: start
+2026-12-12 06:16:55 | ablation.py | INFO | train osnmfpga_r14_split16 s72: exit 0 after 363.4 min
+2026-12-12 06:16:55 | ablation.py | INFO | train osnmfpga_r18_split16 s77: start
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r14_split16 s75: exit 0 after 315.5 min
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r19_split16 s70: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r19_split16 s71: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r19_split16 s72: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r19_split16 s73: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r19_split16 s74: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r19_split16 s75: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r19_split16 s76: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r19_split16 s77: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r20_split16 s70: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r20_split16 s71: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r20_split16 s72: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r20_split16 s73: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r20_split16 s74: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r20_split16 s75: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r20_split16 s76: already done
+2026-12-12 08:59:50 | ablation.py | INFO | train osnmfpga_r20_split16 s77: already done
+2026-12-12 09:03:11 | ablation.py | INFO | train osnmfpga_r14_split16 s76: exit 0 after 301.3 min
+2026-12-12 09:04:20 | ablation.py | INFO | train osnmfpga_r14_split16 s77: exit 0 after 293.2 min
+2026-12-12 09:05:40 | ablation.py | INFO | train osnmfpga_r15_split16 s74: exit 0 after 274.0 min
+2026-12-12 09:05:41 | ablation.py | INFO | train osnmfpga_r14_split16 s74: exit 0 after 326.3 min
+2026-12-12 09:09:52 | ablation.py | INFO | train osnmfpga_r15_split16 s72: exit 0 after 287.2 min
+2026-12-12 09:11:42 | ablation.py | INFO | train osnmfpga_r15_split16 s73: exit 0 after 284.3 min
+2026-12-12 09:14:55 | ablation.py | INFO | train osnmfpga_r15_split16 s70: exit 0 after 298.7 min
+2026-12-12 09:15:16 | ablation.py | INFO | train osnmfpga_r15_split16 s76: exit 0 after 279.6 min
+2026-12-12 09:17:38 | ablation.py | INFO | train osnmfpga_r15_split16 s71: exit 0 after 295.7 min
+2026-12-12 09:23:08 | ablation.py | INFO | train osnmfpga_r16_split16 s74: exit 0 after 272.5 min
+2026-12-12 09:25:48 | ablation.py | INFO | train osnmfpga_r16_split16 s72: exit 0 after 277.5 min
+2026-12-12 09:29:07 | ablation.py | INFO | train osnmfpga_r16_split16 s71: exit 0 after 282.4 min
+2026-12-12 09:29:12 | ablation.py | INFO | train osnmfpga_r15_split16 s77: exit 0 after 289.8 min
+2026-12-12 09:31:04 | ablation.py | INFO | train osnmfpga_r17_split16 s77: exit 0 after 258.3 min
+2026-12-12 09:31:12 | ablation.py | INFO | train osnmfpga_r17_split16 s70: exit 0 after 273.6 min
+2026-12-12 09:31:21 | ablation.py | INFO | train osnmfpga_r16_split16 s76: exit 0 after 276.3 min
+2026-12-12 09:34:13 | ablation.py | INFO | train osnmfpga_r15_split16 s75: exit 0 after 300.3 min
+2026-12-12 09:34:58 | ablation.py | INFO | train osnmfpga_r16_split16 s75: exit 0 after 280.3 min
+2026-12-12 09:35:55 | ablation.py | INFO | train osnmfpga_r17_split16 s73: exit 0 after 272.4 min
+2026-12-12 09:36:40 | ablation.py | INFO | train osnmfpga_r16_split16 s73: exit 0 after 287.5 min
+2026-12-12 09:38:13 | ablation.py | INFO | train osnmfpga_r16_split16 s70: exit 0 after 293.6 min
+2026-12-12 09:40:26 | ablation.py | INFO | train osnmfpga_r16_split16 s77: exit 0 after 283.1 min
+2026-12-12 09:41:01 | ablation.py | INFO | train osnmfpga_r17_split16 s76: exit 0 after 269.5 min
+2026-12-12 09:42:17 | ablation.py | INFO | train osnmfpga_r18_split16 s70: exit 0 after 268.8 min
+2026-12-12 09:45:34 | ablation.py | INFO | train osnmfpga_r18_split16 s71: exit 0 after 263.5 min
+2026-12-12 09:46:10 | ablation.py | INFO | train osnmfpga_r17_split16 s74: exit 0 after 275.7 min
+2026-12-12 09:46:24 | ablation.py | INFO | train osnmfpga_r17_split16 s71: exit 0 after 286.3 min
+2026-12-12 09:49:26 | ablation.py | INFO | train osnmfpga_r18_split16 s72: exit 0 after 257.7 min
+2026-12-12 09:50:01 | ablation.py | INFO | train osnmfpga_r17_split16 s72: exit 0 after 289.5 min
+2026-12-12 09:55:17 | ablation.py | INFO | train osnmfpga_r17_split16 s75: exit 0 after 284.2 min
+2026-12-12 09:58:49 | ablation.py | INFO | train osnmfpga_r18_split16 s74: exit 0 after 257.2 min
+2026-12-12 10:07:39 | ablation.py | INFO | train osnmfpga_r18_split16 s73: exit 0 after 267.1 min
+2026-12-12 10:10:26 | ablation.py | INFO | train osnmfpga_r18_split16 s75: exit 0 after 260.0 min
+2026-12-12 10:14:04 | ablation.py | INFO | train osnmfpga_r18_split16 s77: exit 0 after 237.1 min
+2026-12-12 10:14:24 | ablation.py | INFO | train osnmfpga_r18_split16 s76: exit 0 after 261.2 min
+2026-12-12 10:14:24 | ablation.py | INFO | testing: 160 runs x 2 conditions x 2 delays
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s70_plain_d6.txt     circle   5.6 cm  uneven   9.4 cm  crashed  5.3%  jitter 0.075  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s71_plain_d6.txt     circle  19.4 cm  uneven  74.1 cm  crashed 38.3%  jitter 0.353  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | WARNING | test plain    6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s72_plain_d6.txt     circle 103.8 cm  uneven 128.0 cm  crashed 100.0%  jitter 0.188  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s73_plain_d6.txt     circle  99.3 cm  uneven 101.4 cm  crashed 72.6%  jitter 0.174  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s74_plain_d6.txt     circle   6.2 cm  uneven  10.1 cm  crashed 10.7%  jitter 0.067  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s75_plain_d6.txt     circle   9.5 cm  uneven  17.7 cm  crashed 15.8%  jitter 0.101  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s76_plain_d6.txt     circle   6.8 cm  uneven  11.9 cm  crashed  1.8%  jitter 0.072  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s77_plain_d6.txt     circle   5.0 cm  uneven   9.0 cm  crashed  0.3%  jitter 0.061  no-crash checkpoints 4/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r1_split16 | ALL                                      circle   7.5 cm  uneven  14.1 cm  crashed 30.6%  jitter 0.102  no-crash checkpoints 11/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s70_plain_d6.txt     circle   4.5 cm  uneven   9.4 cm  crashed  2.1%  jitter 0.068  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s71_plain_d6.txt     circle   4.3 cm  uneven   8.6 cm  crashed  0.4%  jitter 0.070  no-crash checkpoints 6/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s72_plain_d6.txt     circle   5.6 cm  uneven   9.8 cm  crashed  1.4%  jitter 0.069  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s73_plain_d6.txt     circle   5.2 cm  uneven  10.5 cm  crashed  2.6%  jitter 0.061  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s74_plain_d6.txt     circle   4.1 cm  uneven   7.5 cm  crashed  0.6%  jitter 0.075  no-crash checkpoints 6/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s75_plain_d6.txt     circle   4.5 cm  uneven   9.3 cm  crashed  1.5%  jitter 0.071  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s76_plain_d6.txt     circle   4.9 cm  uneven   9.5 cm  crashed  6.7%  jitter 0.052  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s77_plain_d6.txt     circle   7.0 cm  uneven  12.7 cm  crashed 13.1%  jitter 0.087  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r2_split16 | ALL                                      circle   4.7 cm  uneven   9.2 cm  crashed  3.5%  jitter 0.070  no-crash checkpoints 25/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s70_plain_d6.txt     circle   4.8 cm  uneven  10.9 cm  crashed  1.5%  jitter 0.061  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s71_plain_d6.txt     circle   4.5 cm  uneven   7.7 cm  crashed  2.0%  jitter 0.070  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s72_plain_d6.txt     circle   5.0 cm  uneven  10.1 cm  crashed  1.2%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s73_plain_d6.txt     circle   8.9 cm  uneven  16.4 cm  crashed 16.5%  jitter 0.090  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s74_plain_d6.txt     circle   4.8 cm  uneven   8.1 cm  crashed  0.2%  jitter 0.061  no-crash checkpoints 6/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s75_plain_d6.txt     circle   4.8 cm  uneven   9.5 cm  crashed  1.0%  jitter 0.061  no-crash checkpoints 5/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s76_plain_d6.txt     circle   8.3 cm  uneven  12.6 cm  crashed  3.2%  jitter 0.063  no-crash checkpoints 5/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s77_plain_d6.txt     circle   6.9 cm  uneven  12.6 cm  crashed  4.8%  jitter 0.064  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r3_split16 | ALL                                      circle   5.4 cm  uneven  10.1 cm  crashed  3.8%  jitter 0.064  no-crash checkpoints 20/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s70_plain_d6.txt     circle   4.9 cm  uneven   8.6 cm  crashed  1.4%  jitter 0.063  no-crash checkpoints 4/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s71_plain_d6.txt     circle   4.3 cm  uneven   9.2 cm  crashed  0.4%  jitter 0.054  no-crash checkpoints 4/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s72_plain_d6.txt     circle   5.4 cm  uneven   9.5 cm  crashed  2.6%  jitter 0.066  no-crash checkpoints 5/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s73_plain_d6.txt     circle   5.6 cm  uneven  10.8 cm  crashed  0.7%  jitter 0.062  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s74_plain_d6.txt     circle   5.5 cm  uneven   9.2 cm  crashed  1.9%  jitter 0.052  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s75_plain_d6.txt     circle   5.2 cm  uneven  10.8 cm  crashed  0.4%  jitter 0.070  no-crash checkpoints 5/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s76_plain_d6.txt     circle   7.2 cm  uneven  11.0 cm  crashed  1.5%  jitter 0.069  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s77_plain_d6.txt     circle   4.3 cm  uneven   7.6 cm  crashed  0.9%  jitter 0.060  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r4_split16 | ALL                                      circle   5.4 cm  uneven   9.8 cm  crashed  1.2%  jitter 0.062  no-crash checkpoints 25/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s70_plain_d6.txt     circle   4.9 cm  uneven  10.7 cm  crashed  0.4%  jitter 0.057  no-crash checkpoints 4/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s71_plain_d6.txt     circle   4.9 cm  uneven  10.0 cm  crashed  1.5%  jitter 0.061  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s72_plain_d6.txt     circle   5.3 cm  uneven  10.2 cm  crashed  1.0%  jitter 0.050  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s73_plain_d6.txt     circle   6.6 cm  uneven  10.8 cm  crashed  3.9%  jitter 0.061  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s74_plain_d6.txt     circle   4.2 cm  uneven   8.6 cm  crashed  0.7%  jitter 0.059  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s75_plain_d6.txt     circle   4.6 cm  uneven   8.9 cm  crashed  0.4%  jitter 0.064  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s76_plain_d6.txt     circle  11.0 cm  uneven  16.2 cm  crashed  8.2%  jitter 0.038  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s77_plain_d6.txt     circle   6.4 cm  uneven  10.0 cm  crashed  0.7%  jitter 0.065  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r5_split16 | ALL                                      circle   5.1 cm  uneven  10.2 cm  crashed  2.1%  jitter 0.060  no-crash checkpoints 21/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s70_plain_d6.txt     circle   5.8 cm  uneven  10.8 cm  crashed  2.3%  jitter 0.054  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s71_plain_d6.txt     circle   6.7 cm  uneven  11.1 cm  crashed  5.9%  jitter 0.060  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s72_plain_d6.txt     circle   5.0 cm  uneven   9.6 cm  crashed  6.3%  jitter 0.057  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s73_plain_d6.txt     circle   7.5 cm  uneven  12.3 cm  crashed  4.8%  jitter 0.065  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s74_plain_d6.txt     circle   5.7 cm  uneven   8.5 cm  crashed  0.1%  jitter 0.062  no-crash checkpoints 7/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s75_plain_d6.txt     circle   5.8 cm  uneven  13.3 cm  crashed  3.0%  jitter 0.067  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s76_plain_d6.txt     circle   6.8 cm  uneven  11.3 cm  crashed  0.8%  jitter 0.066  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s77_plain_d6.txt     circle   7.6 cm  uneven  16.9 cm  crashed 14.4%  jitter 0.070  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r6_split16 | ALL                                      circle   6.2 cm  uneven  11.1 cm  crashed  4.7%  jitter 0.063  no-crash checkpoints 24/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s70_plain_d6.txt     circle   5.3 cm  uneven  11.5 cm  crashed  1.3%  jitter 0.065  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s71_plain_d6.txt     circle   8.1 cm  uneven  14.9 cm  crashed  2.2%  jitter 0.053  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s72_plain_d6.txt     circle   6.6 cm  uneven  12.4 cm  crashed  1.3%  jitter 0.060  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s73_plain_d6.txt     circle   5.6 cm  uneven  10.6 cm  crashed  0.9%  jitter 0.061  no-crash checkpoints 5/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s74_plain_d6.txt     circle   5.7 cm  uneven   9.5 cm  crashed  1.1%  jitter 0.061  no-crash checkpoints 4/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s75_plain_d6.txt     circle   5.6 cm  uneven  11.9 cm  crashed  1.6%  jitter 0.070  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s76_plain_d6.txt     circle   7.9 cm  uneven  13.8 cm  crashed  8.3%  jitter 0.061  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s77_plain_d6.txt     circle   4.4 cm  uneven   8.9 cm  crashed  1.6%  jitter 0.054  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r7_split16 | ALL                                      circle   6.0 cm  uneven  11.1 cm  crashed  2.3%  jitter 0.060  no-crash checkpoints 21/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s70_plain_d6.txt     circle  16.4 cm  uneven  71.4 cm  crashed 47.4%  jitter 0.157  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s71_plain_d6.txt     circle   7.7 cm  uneven  19.8 cm  crashed  7.0%  jitter 0.050  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s72_plain_d6.txt     circle   4.3 cm  uneven  12.0 cm  crashed  3.0%  jitter 0.077  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s73_plain_d6.txt     circle   7.8 cm  uneven  12.7 cm  crashed  2.6%  jitter 0.060  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s74_plain_d6.txt     circle   6.2 cm  uneven   9.8 cm  crashed  1.2%  jitter 0.057  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s75_plain_d6.txt     circle   8.1 cm  uneven  10.6 cm  crashed  5.4%  jitter 0.057  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s76_plain_d6.txt     circle   7.2 cm  uneven  10.9 cm  crashed  1.2%  jitter 0.063  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s77_plain_d6.txt     circle   6.3 cm  uneven  11.9 cm  crashed  9.3%  jitter 0.066  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r8_split16 | ALL                                      circle   7.1 cm  uneven  12.4 cm  crashed  9.6%  jitter 0.064  no-crash checkpoints 9/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s70_plain_d6.txt     circle   6.8 cm  uneven  17.6 cm  crashed  6.1%  jitter 0.051  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s71_plain_d6.txt     circle   7.7 cm  uneven  12.8 cm  crashed  1.1%  jitter 0.055  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s72_plain_d6.txt     circle   7.7 cm  uneven  12.5 cm  crashed  2.7%  jitter 0.044  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s73_plain_d6.txt     circle   8.0 cm  uneven  13.7 cm  crashed  2.8%  jitter 0.066  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s74_plain_d6.txt     circle   4.8 cm  uneven  10.2 cm  crashed  1.4%  jitter 0.060  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s75_plain_d6.txt     circle   6.5 cm  uneven  12.5 cm  crashed  2.7%  jitter 0.058  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s76_plain_d6.txt     circle   7.4 cm  uneven  12.8 cm  crashed  7.4%  jitter 0.058  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s77_plain_d6.txt     circle   6.2 cm  uneven  12.3 cm  crashed 12.9%  jitter 0.056  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r9_split16 | ALL                                      circle   7.2 cm  uneven  12.8 cm  crashed  4.6%  jitter 0.057  no-crash checkpoints 14/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s70_plain_d6.txt    circle   6.0 cm  uneven  10.5 cm  crashed  2.0%  jitter 0.059  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s71_plain_d6.txt    circle   7.3 cm  uneven  13.7 cm  crashed  2.5%  jitter 0.050  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s72_plain_d6.txt    circle   7.6 cm  uneven  13.6 cm  crashed  3.4%  jitter 0.064  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s73_plain_d6.txt    circle   6.6 cm  uneven  11.8 cm  crashed  2.2%  jitter 0.057  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s74_plain_d6.txt    circle   5.8 cm  uneven   9.9 cm  crashed  0.7%  jitter 0.055  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s75_plain_d6.txt    circle   8.9 cm  uneven  11.6 cm  crashed  7.8%  jitter 0.065  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s76_plain_d6.txt    circle   4.8 cm  uneven  10.6 cm  crashed  0.4%  jitter 0.048  no-crash checkpoints 7/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s77_plain_d6.txt    circle   6.3 cm  uneven  12.0 cm  crashed  1.5%  jitter 0.064  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r10_split16 | ALL                                      circle   6.2 cm  uneven  11.6 cm  crashed  2.6%  jitter 0.056  no-crash checkpoints 21/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s70_plain_d6.txt    circle   5.6 cm  uneven  12.4 cm  crashed  3.3%  jitter 0.066  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s71_plain_d6.txt    circle   7.1 cm  uneven  14.6 cm  crashed  4.6%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s72_plain_d6.txt    circle   6.5 cm  uneven  13.7 cm  crashed 14.1%  jitter 0.046  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s73_plain_d6.txt    circle   6.9 cm  uneven  15.7 cm  crashed  6.0%  jitter 0.065  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s74_plain_d6.txt    circle   5.7 cm  uneven   9.4 cm  crashed  0.4%  jitter 0.053  no-crash checkpoints 4/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s75_plain_d6.txt    circle   8.9 cm  uneven  13.6 cm  crashed  1.8%  jitter 0.064  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s76_plain_d6.txt    circle   5.2 cm  uneven  10.9 cm  crashed  2.0%  jitter 0.058  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s77_plain_d6.txt    circle   6.3 cm  uneven  11.7 cm  crashed  2.0%  jitter 0.061  no-crash checkpoints 2/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r11_split16 | ALL                                      circle   6.5 cm  uneven  12.0 cm  crashed  4.3%  jitter 0.060  no-crash checkpoints 11/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s70_plain_d6.txt    circle   6.3 cm  uneven  11.1 cm  crashed  1.9%  jitter 0.053  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s71_plain_d6.txt    circle   7.8 cm  uneven  13.5 cm  crashed  3.8%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s72_plain_d6.txt    circle   8.6 cm  uneven  21.7 cm  crashed  6.7%  jitter 0.051  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s73_plain_d6.txt    circle   6.0 cm  uneven  13.3 cm  crashed  4.8%  jitter 0.069  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s74_plain_d6.txt    circle   5.4 cm  uneven   9.8 cm  crashed  1.3%  jitter 0.055  no-crash checkpoints 3/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s75_plain_d6.txt    circle   7.1 cm  uneven  13.0 cm  crashed  1.4%  jitter 0.058  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s76_plain_d6.txt    circle   7.3 cm  uneven  14.9 cm  crashed  6.3%  jitter 0.052  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s77_plain_d6.txt    circle   6.7 cm  uneven  13.6 cm  crashed  6.7%  jitter 0.052  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r12_split16 | ALL                                      circle   7.0 cm  uneven  13.2 cm  crashed  4.1%  jitter 0.054  no-crash checkpoints 9/72
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s70_plain_d6.txt    circle   5.8 cm  uneven  11.9 cm  crashed  2.8%  jitter 0.062  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s71_plain_d6.txt    circle   6.7 cm  uneven  13.5 cm  crashed  3.3%  jitter 0.057  no-crash checkpoints 1/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s72_plain_d6.txt    circle   8.9 cm  uneven  14.8 cm  crashed  4.9%  jitter 0.052  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s73_plain_d6.txt    circle   6.5 cm  uneven  12.7 cm  crashed  6.7%  jitter 0.058  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s74_plain_d6.txt    circle   6.8 cm  uneven  13.0 cm  crashed  3.9%  jitter 0.058  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s75_plain_d6.txt    circle  10.4 cm  uneven  20.1 cm  crashed  4.7%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s76_plain_d6.txt    circle   8.9 cm  uneven  14.5 cm  crashed 14.9%  jitter 0.054  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s77_plain_d6.txt    circle   6.5 cm  uneven  12.4 cm  crashed  3.1%  jitter 0.065  no-crash checkpoints 0/9
+2026-12-12 10:33:11 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r13_split16 | ALL                                      circle   7.2 cm  uneven  13.9 cm  crashed  5.5%  jitter 0.058  no-crash checkpoints 2/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s70_plain_d6.txt    circle   8.4 cm  uneven  17.5 cm  crashed 14.6%  jitter 0.071  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s71_plain_d6.txt    circle  12.7 cm  uneven  21.1 cm  crashed 22.3%  jitter 0.069  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s72_plain_d6.txt    circle   9.1 cm  uneven  27.0 cm  crashed 14.6%  jitter 0.063  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s73_plain_d6.txt    circle   8.3 cm  uneven  16.0 cm  crashed  8.2%  jitter 0.053  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s74_plain_d6.txt    circle   4.9 cm  uneven  10.5 cm  crashed  2.0%  jitter 0.058  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s75_plain_d6.txt    circle   5.7 cm  uneven  12.2 cm  crashed  1.4%  jitter 0.058  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s76_plain_d6.txt    circle   6.5 cm  uneven  13.1 cm  crashed  2.2%  jitter 0.061  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s77_plain_d6.txt    circle   6.5 cm  uneven  15.9 cm  crashed 14.5%  jitter 0.047  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r14_split16 | ALL                                      circle   7.7 cm  uneven  15.6 cm  crashed 10.0%  jitter 0.059  no-crash checkpoints 5/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s70_plain_d6.txt    circle   8.4 cm  uneven  15.5 cm  crashed  6.3%  jitter 0.058  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s71_plain_d6.txt    circle  10.0 cm  uneven  17.4 cm  crashed 21.9%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s72_plain_d6.txt    circle  10.9 cm  uneven  34.2 cm  crashed 14.0%  jitter 0.067  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s73_plain_d6.txt    circle   6.4 cm  uneven  11.7 cm  crashed  4.9%  jitter 0.052  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s74_plain_d6.txt    circle   5.8 cm  uneven  11.4 cm  crashed  1.8%  jitter 0.055  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s75_plain_d6.txt    circle   6.0 cm  uneven  10.8 cm  crashed  2.2%  jitter 0.054  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s76_plain_d6.txt    circle   7.7 cm  uneven  14.7 cm  crashed  4.6%  jitter 0.058  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s77_plain_d6.txt    circle   7.6 cm  uneven  11.0 cm  crashed  1.0%  jitter 0.052  no-crash checkpoints 5/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r15_split16 | ALL                                      circle   7.7 cm  uneven  13.8 cm  crashed  7.1%  jitter 0.057  no-crash checkpoints 10/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s70_plain_d6.txt    circle   7.8 cm  uneven  30.2 cm  crashed  6.7%  jitter 0.050  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s71_plain_d6.txt    circle   7.1 cm  uneven  12.6 cm  crashed  9.5%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s72_plain_d6.txt    circle  10.9 cm  uneven  35.0 cm  crashed 20.8%  jitter 0.073  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s73_plain_d6.txt    circle   6.7 cm  uneven  13.5 cm  crashed  5.4%  jitter 0.056  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s74_plain_d6.txt    circle   8.5 cm  uneven  16.8 cm  crashed  7.7%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s75_plain_d6.txt    circle   5.6 cm  uneven  10.3 cm  crashed  1.8%  jitter 0.052  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s76_plain_d6.txt    circle   9.2 cm  uneven  13.3 cm  crashed  2.4%  jitter 0.052  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s77_plain_d6.txt    circle   7.2 cm  uneven  12.5 cm  crashed  1.1%  jitter 0.059  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r16_split16 | ALL                                      circle   7.5 cm  uneven  14.1 cm  crashed  6.9%  jitter 0.056  no-crash checkpoints 9/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s70_plain_d6.txt    circle  98.0 cm  uneven  99.2 cm  crashed 72.8%  jitter 0.144  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s71_plain_d6.txt    circle   8.7 cm  uneven  29.2 cm  crashed 16.4%  jitter 0.064  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s72_plain_d6.txt    circle   7.6 cm  uneven  18.1 cm  crashed  5.9%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s73_plain_d6.txt    circle   6.4 cm  uneven  16.5 cm  crashed  6.7%  jitter 0.052  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s74_plain_d6.txt    circle   7.5 cm  uneven  13.8 cm  crashed  1.9%  jitter 0.059  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s75_plain_d6.txt    circle   5.5 cm  uneven  11.2 cm  crashed  1.8%  jitter 0.056  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s76_plain_d6.txt    circle   7.6 cm  uneven  13.2 cm  crashed  6.1%  jitter 0.053  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s77_plain_d6.txt    circle   7.6 cm  uneven  16.9 cm  crashed 14.1%  jitter 0.071  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r17_split16 | ALL                                      circle   7.6 cm  uneven  16.6 cm  crashed 15.7%  jitter 0.061  no-crash checkpoints 7/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s70_plain_d6.txt    circle  11.9 cm  uneven  30.2 cm  crashed  9.6%  jitter 0.066  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s71_plain_d6.txt    circle   9.2 cm  uneven  41.3 cm  crashed 14.7%  jitter 0.051  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s72_plain_d6.txt    circle  13.4 cm  uneven  93.3 cm  crashed 41.1%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s73_plain_d6.txt    circle   9.2 cm  uneven  17.5 cm  crashed  5.2%  jitter 0.059  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s74_plain_d6.txt    circle   7.1 cm  uneven  11.9 cm  crashed  0.7%  jitter 0.064  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s75_plain_d6.txt    circle   8.1 cm  uneven  16.8 cm  crashed  5.3%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s76_plain_d6.txt    circle   7.5 cm  uneven  18.5 cm  crashed 14.1%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s77_plain_d6.txt    circle   8.7 cm  uneven  18.0 cm  crashed 15.9%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r18_split16 | ALL                                      circle   8.9 cm  uneven  19.5 cm  crashed 13.3%  jitter 0.058  no-crash checkpoints 2/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s70_plain_d6.txt    circle   9.7 cm  uneven  17.6 cm  crashed  8.8%  jitter 0.048  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s71_plain_d6.txt    circle   8.6 cm  uneven  14.5 cm  crashed  4.1%  jitter 0.065  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s72_plain_d6.txt    circle  16.0 cm  uneven 105.7 cm  crashed 42.0%  jitter 0.073  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s73_plain_d6.txt    circle   6.9 cm  uneven  17.6 cm  crashed  3.1%  jitter 0.044  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s74_plain_d6.txt    circle   8.3 cm  uneven  15.7 cm  crashed  8.1%  jitter 0.051  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s75_plain_d6.txt    circle  10.5 cm  uneven  21.1 cm  crashed 11.3%  jitter 0.052  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s76_plain_d6.txt    circle   8.0 cm  uneven  13.5 cm  crashed  2.8%  jitter 0.051  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s77_plain_d6.txt    circle   8.5 cm  uneven  15.2 cm  crashed 22.8%  jitter 0.073  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r19_split16 | ALL                                      circle   9.6 cm  uneven  18.0 cm  crashed 12.9%  jitter 0.057  no-crash checkpoints 1/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s70_plain_d6.txt    circle  12.7 cm  uneven  41.7 cm  crashed 35.7%  jitter 0.052  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s71_plain_d6.txt    circle   7.9 cm  uneven  17.2 cm  crashed  5.3%  jitter 0.053  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s72_plain_d6.txt    circle   7.4 cm  uneven  21.2 cm  crashed 10.0%  jitter 0.056  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s73_plain_d6.txt    circle   6.4 cm  uneven  28.9 cm  crashed 17.3%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s74_plain_d6.txt    circle   7.1 cm  uneven  14.5 cm  crashed  3.1%  jitter 0.058  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s75_plain_d6.txt    circle   9.6 cm  uneven  26.3 cm  crashed  8.8%  jitter 0.059  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s76_plain_d6.txt    circle  11.0 cm  uneven  27.4 cm  crashed 18.8%  jitter 0.065  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s77_plain_d6.txt    circle  11.1 cm  uneven  21.8 cm  crashed  9.6%  jitter 0.068  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain    6 ms | arm osnmfpga_r20_split16 | ALL                                      circle   8.5 cm  uneven  20.7 cm  crashed 13.6%  jitter 0.058  no-crash checkpoints 3/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s70_plain_d12.txt    circle   5.5 cm  uneven   9.4 cm  crashed  5.5%  jitter 0.087  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s71_plain_d12.txt    circle  17.7 cm  uneven  71.9 cm  crashed 40.6%  jitter 0.366  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | WARNING | test plain   12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s72_plain_d12.txt    circle 109.9 cm  uneven 120.2 cm  crashed 100.0%  jitter 0.210  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s73_plain_d12.txt    circle  98.9 cm  uneven 100.7 cm  crashed 72.7%  jitter 0.181  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s74_plain_d12.txt    circle   6.1 cm  uneven  10.1 cm  crashed 11.0%  jitter 0.070  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s75_plain_d12.txt    circle   9.4 cm  uneven  19.5 cm  crashed 16.6%  jitter 0.110  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s76_plain_d12.txt    circle   6.7 cm  uneven  11.9 cm  crashed  1.7%  jitter 0.076  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s77_plain_d12.txt    circle   5.0 cm  uneven   9.0 cm  crashed  0.3%  jitter 0.070  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r1_split16 | ALL                                      circle   7.5 cm  uneven  14.4 cm  crashed 31.0%  jitter 0.109  no-crash checkpoints 10/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s70_plain_d12.txt    circle   4.4 cm  uneven   9.3 cm  crashed  2.3%  jitter 0.072  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s71_plain_d12.txt    circle   4.4 cm  uneven   8.6 cm  crashed  0.4%  jitter 0.090  no-crash checkpoints 6/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s72_plain_d12.txt    circle   5.5 cm  uneven   9.7 cm  crashed  1.4%  jitter 0.075  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s73_plain_d12.txt    circle   5.1 cm  uneven  10.4 cm  crashed  3.1%  jitter 0.072  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s74_plain_d12.txt    circle   4.0 cm  uneven   7.6 cm  crashed  0.6%  jitter 0.085  no-crash checkpoints 6/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s75_plain_d12.txt    circle   4.5 cm  uneven   9.1 cm  crashed  1.5%  jitter 0.080  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s76_plain_d12.txt    circle   4.9 cm  uneven   9.5 cm  crashed  6.6%  jitter 0.066  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s77_plain_d12.txt    circle   7.0 cm  uneven  12.8 cm  crashed 13.2%  jitter 0.090  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r2_split16 | ALL                                      circle   4.6 cm  uneven   9.1 cm  crashed  3.6%  jitter 0.081  no-crash checkpoints 24/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s70_plain_d12.txt    circle   4.6 cm  uneven  10.7 cm  crashed  1.5%  jitter 0.073  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s71_plain_d12.txt    circle   4.5 cm  uneven   7.7 cm  crashed  2.0%  jitter 0.087  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s72_plain_d12.txt    circle   4.8 cm  uneven   9.2 cm  crashed  1.4%  jitter 0.081  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s73_plain_d12.txt    circle   9.2 cm  uneven  16.6 cm  crashed 17.5%  jitter 0.100  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s74_plain_d12.txt    circle   4.8 cm  uneven   8.1 cm  crashed  0.3%  jitter 0.075  no-crash checkpoints 6/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s75_plain_d12.txt    circle   4.7 cm  uneven   9.5 cm  crashed  1.4%  jitter 0.083  no-crash checkpoints 5/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s76_plain_d12.txt    circle   8.2 cm  uneven  12.5 cm  crashed  2.1%  jitter 0.086  no-crash checkpoints 5/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s77_plain_d12.txt    circle   6.9 cm  uneven  12.5 cm  crashed  4.5%  jitter 0.081  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r3_split16 | ALL                                      circle   5.3 cm  uneven  10.1 cm  crashed  3.9%  jitter 0.081  no-crash checkpoints 20/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s70_plain_d12.txt    circle   4.8 cm  uneven   8.7 cm  crashed  1.9%  jitter 0.071  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s71_plain_d12.txt    circle   4.2 cm  uneven   9.2 cm  crashed  0.4%  jitter 0.075  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s72_plain_d12.txt    circle   5.4 cm  uneven   9.4 cm  crashed  2.0%  jitter 0.087  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s73_plain_d12.txt    circle   5.5 cm  uneven  10.8 cm  crashed  0.7%  jitter 0.074  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s74_plain_d12.txt    circle   5.5 cm  uneven   9.1 cm  crashed  1.9%  jitter 0.083  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s75_plain_d12.txt    circle   5.1 cm  uneven  10.8 cm  crashed  0.6%  jitter 0.085  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s76_plain_d12.txt    circle   7.1 cm  uneven  11.0 cm  crashed  1.4%  jitter 0.085  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s77_plain_d12.txt    circle   4.3 cm  uneven   7.6 cm  crashed  0.9%  jitter 0.071  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r4_split16 | ALL                                      circle   5.3 cm  uneven   9.8 cm  crashed  1.2%  jitter 0.079  no-crash checkpoints 23/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s70_plain_d12.txt    circle   5.0 cm  uneven  10.3 cm  crashed  0.4%  jitter 0.089  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s71_plain_d12.txt    circle   4.7 cm  uneven  10.1 cm  crashed  1.5%  jitter 0.085  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s72_plain_d12.txt    circle   5.3 cm  uneven  10.2 cm  crashed  1.0%  jitter 0.065  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s73_plain_d12.txt    circle   6.5 cm  uneven  10.5 cm  crashed  4.4%  jitter 0.078  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s74_plain_d12.txt    circle   4.1 cm  uneven   8.9 cm  crashed  0.7%  jitter 0.065  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s75_plain_d12.txt    circle   4.5 cm  uneven   8.9 cm  crashed  0.5%  jitter 0.090  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s76_plain_d12.txt    circle  11.0 cm  uneven  16.1 cm  crashed  8.6%  jitter 0.049  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s77_plain_d12.txt    circle   6.2 cm  uneven  10.2 cm  crashed  0.7%  jitter 0.089  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r5_split16 | ALL                                      circle   5.0 cm  uneven  10.2 cm  crashed  2.2%  jitter 0.079  no-crash checkpoints 19/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s70_plain_d12.txt    circle   5.8 cm  uneven  10.8 cm  crashed  2.4%  jitter 0.060  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s71_plain_d12.txt    circle   6.7 cm  uneven  11.0 cm  crashed  6.4%  jitter 0.070  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s72_plain_d12.txt    circle   5.0 cm  uneven   9.6 cm  crashed  6.4%  jitter 0.075  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s73_plain_d12.txt    circle   7.4 cm  uneven  12.0 cm  crashed  4.7%  jitter 0.087  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s74_plain_d12.txt    circle   5.3 cm  uneven   8.5 cm  crashed  0.1%  jitter 0.088  no-crash checkpoints 7/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s75_plain_d12.txt    circle   5.8 cm  uneven  13.1 cm  crashed  3.0%  jitter 0.078  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s76_plain_d12.txt    circle   6.7 cm  uneven  11.4 cm  crashed  0.7%  jitter 0.085  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s77_plain_d12.txt    circle   7.4 cm  uneven  17.8 cm  crashed 14.4%  jitter 0.093  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r6_split16 | ALL                                      circle   6.0 cm  uneven  10.9 cm  crashed  4.8%  jitter 0.080  no-crash checkpoints 21/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s70_plain_d12.txt    circle   5.2 cm  uneven  11.5 cm  crashed  1.3%  jitter 0.079  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s71_plain_d12.txt    circle   8.0 cm  uneven  14.9 cm  crashed  2.5%  jitter 0.072  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s72_plain_d12.txt    circle   6.5 cm  uneven  12.3 cm  crashed  1.3%  jitter 0.064  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s73_plain_d12.txt    circle   5.3 cm  uneven  10.8 cm  crashed  0.9%  jitter 0.090  no-crash checkpoints 5/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s74_plain_d12.txt    circle   5.7 cm  uneven   9.5 cm  crashed  1.1%  jitter 0.080  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s75_plain_d12.txt    circle   5.6 cm  uneven  12.2 cm  crashed  1.8%  jitter 0.088  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s76_plain_d12.txt    circle   7.9 cm  uneven  13.8 cm  crashed  8.8%  jitter 0.066  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s77_plain_d12.txt    circle   4.4 cm  uneven   9.1 cm  crashed  1.5%  jitter 0.064  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r7_split16 | ALL                                      circle   6.0 cm  uneven  11.2 cm  crashed  2.4%  jitter 0.072  no-crash checkpoints 20/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s70_plain_d12.txt    circle  17.1 cm  uneven  74.4 cm  crashed 48.1%  jitter 0.183  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s71_plain_d12.txt    circle   7.7 cm  uneven  19.8 cm  crashed  7.0%  jitter 0.075  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s72_plain_d12.txt    circle   4.2 cm  uneven  11.8 cm  crashed  3.1%  jitter 0.109  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s73_plain_d12.txt    circle   7.7 cm  uneven  12.8 cm  crashed  2.2%  jitter 0.071  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s74_plain_d12.txt    circle   5.8 cm  uneven   9.8 cm  crashed  1.3%  jitter 0.062  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s75_plain_d12.txt    circle   7.9 cm  uneven  10.8 cm  crashed  5.5%  jitter 0.074  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s76_plain_d12.txt    circle   7.2 cm  uneven  11.0 cm  crashed  1.2%  jitter 0.072  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s77_plain_d12.txt    circle   6.3 cm  uneven  11.9 cm  crashed  9.7%  jitter 0.088  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r8_split16 | ALL                                      circle   7.0 cm  uneven  12.1 cm  crashed  9.8%  jitter 0.086  no-crash checkpoints 8/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s70_plain_d12.txt    circle   6.8 cm  uneven  20.2 cm  crashed  6.3%  jitter 0.068  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s71_plain_d12.txt    circle   7.3 cm  uneven  13.2 cm  crashed  1.3%  jitter 0.061  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s72_plain_d12.txt    circle   7.4 cm  uneven  12.5 cm  crashed  2.7%  jitter 0.065  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s73_plain_d12.txt    circle   8.0 cm  uneven  13.7 cm  crashed  2.7%  jitter 0.075  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s74_plain_d12.txt    circle   4.7 cm  uneven  10.2 cm  crashed  1.4%  jitter 0.073  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s75_plain_d12.txt    circle   6.4 cm  uneven  12.4 cm  crashed  2.9%  jitter 0.076  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s76_plain_d12.txt    circle   6.6 cm  uneven  13.8 cm  crashed  7.9%  jitter 0.091  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s77_plain_d12.txt    circle   6.1 cm  uneven  12.2 cm  crashed 13.1%  jitter 0.073  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r9_split16 | ALL                                      circle   7.1 cm  uneven  13.2 cm  crashed  4.8%  jitter 0.071  no-crash checkpoints 12/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s70_plain_d12.txt   circle   5.9 cm  uneven  10.5 cm  crashed  2.0%  jitter 0.075  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s71_plain_d12.txt   circle   6.8 cm  uneven  13.7 cm  crashed  2.6%  jitter 0.063  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s72_plain_d12.txt   circle   7.4 cm  uneven  13.1 cm  crashed  3.6%  jitter 0.073  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s73_plain_d12.txt   circle   6.4 cm  uneven  11.8 cm  crashed  2.3%  jitter 0.090  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s74_plain_d12.txt   circle   5.4 cm  uneven  10.0 cm  crashed  0.8%  jitter 0.081  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s75_plain_d12.txt   circle   8.6 cm  uneven  11.8 cm  crashed  7.7%  jitter 0.083  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s76_plain_d12.txt   circle   4.7 cm  uneven  10.6 cm  crashed  0.4%  jitter 0.058  no-crash checkpoints 6/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s77_plain_d12.txt   circle   6.1 cm  uneven  12.0 cm  crashed  1.7%  jitter 0.080  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r10_split16 | ALL                                      circle   6.0 cm  uneven  11.6 cm  crashed  2.6%  jitter 0.076  no-crash checkpoints 17/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s70_plain_d12.txt   circle   5.4 cm  uneven  11.7 cm  crashed  3.3%  jitter 0.077  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s71_plain_d12.txt   circle   7.0 cm  uneven  14.7 cm  crashed  4.9%  jitter 0.092  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s72_plain_d12.txt   circle   6.4 cm  uneven  13.6 cm  crashed 13.9%  jitter 0.062  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s73_plain_d12.txt   circle   6.8 cm  uneven  16.2 cm  crashed  6.0%  jitter 0.083  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s74_plain_d12.txt   circle   5.7 cm  uneven   9.4 cm  crashed  0.6%  jitter 0.065  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s75_plain_d12.txt   circle   8.5 cm  uneven  13.7 cm  crashed  1.9%  jitter 0.088  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s76_plain_d12.txt   circle   5.0 cm  uneven  10.9 cm  crashed  2.1%  jitter 0.069  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s77_plain_d12.txt   circle   6.3 cm  uneven  11.7 cm  crashed  1.9%  jitter 0.097  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r11_split16 | ALL                                      circle   6.3 cm  uneven  11.9 cm  crashed  4.3%  jitter 0.078  no-crash checkpoints 11/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s70_plain_d12.txt   circle   6.2 cm  uneven  11.1 cm  crashed  1.9%  jitter 0.078  no-crash checkpoints 3/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s71_plain_d12.txt   circle   7.1 cm  uneven  13.8 cm  crashed  3.9%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s72_plain_d12.txt   circle   8.6 cm  uneven  21.6 cm  crashed  6.7%  jitter 0.065  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s73_plain_d12.txt   circle   6.0 cm  uneven  13.2 cm  crashed  5.1%  jitter 0.076  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s74_plain_d12.txt   circle   5.3 cm  uneven   9.9 cm  crashed  1.4%  jitter 0.075  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s75_plain_d12.txt   circle   6.9 cm  uneven  13.0 cm  crashed  1.5%  jitter 0.067  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s76_plain_d12.txt   circle   7.1 cm  uneven  14.8 cm  crashed  6.3%  jitter 0.067  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s77_plain_d12.txt   circle   6.5 cm  uneven  12.5 cm  crashed  6.9%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r12_split16 | ALL                                      circle   6.7 cm  uneven  13.1 cm  crashed  4.2%  jitter 0.074  no-crash checkpoints 6/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s70_plain_d12.txt   circle   5.7 cm  uneven  12.0 cm  crashed  2.9%  jitter 0.079  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s71_plain_d12.txt   circle   6.6 cm  uneven  13.6 cm  crashed  3.4%  jitter 0.070  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s72_plain_d12.txt   circle   8.8 cm  uneven  14.7 cm  crashed  5.1%  jitter 0.059  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s73_plain_d12.txt   circle   6.5 cm  uneven  12.7 cm  crashed  5.3%  jitter 0.086  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s74_plain_d12.txt   circle   6.4 cm  uneven  13.1 cm  crashed  3.9%  jitter 0.064  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s75_plain_d12.txt   circle  10.6 cm  uneven  20.0 cm  crashed  4.6%  jitter 0.069  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s76_plain_d12.txt   circle   8.5 cm  uneven  15.2 cm  crashed 15.9%  jitter 0.087  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s77_plain_d12.txt   circle   6.4 cm  uneven  12.9 cm  crashed  3.5%  jitter 0.076  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r13_split16 | ALL                                      circle   7.2 cm  uneven  13.8 cm  crashed  5.6%  jitter 0.070  no-crash checkpoints 2/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s70_plain_d12.txt   circle   8.3 cm  uneven  17.4 cm  crashed 14.4%  jitter 0.076  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s71_plain_d12.txt   circle  11.8 cm  uneven  23.3 cm  crashed 22.4%  jitter 0.080  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s72_plain_d12.txt   circle   9.0 cm  uneven  26.9 cm  crashed 14.7%  jitter 0.080  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s73_plain_d12.txt   circle   8.2 cm  uneven  15.8 cm  crashed  8.7%  jitter 0.064  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s74_plain_d12.txt   circle   4.9 cm  uneven  10.5 cm  crashed  2.0%  jitter 0.080  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s75_plain_d12.txt   circle   5.6 cm  uneven  12.2 cm  crashed  1.4%  jitter 0.066  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s76_plain_d12.txt   circle   6.5 cm  uneven  13.0 cm  crashed  2.3%  jitter 0.077  no-crash checkpoints 2/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s77_plain_d12.txt   circle   6.5 cm  uneven  15.8 cm  crashed 14.5%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r14_split16 | ALL                                      circle   7.5 cm  uneven  15.8 cm  crashed 10.1%  jitter 0.073  no-crash checkpoints 5/72
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s70_plain_d12.txt   circle   8.4 cm  uneven  15.2 cm  crashed  6.8%  jitter 0.069  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s71_plain_d12.txt   circle   9.8 cm  uneven  17.1 cm  crashed 22.6%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s72_plain_d12.txt   circle  11.6 cm  uneven  37.8 cm  crashed 14.7%  jitter 0.092  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s73_plain_d12.txt   circle   6.5 cm  uneven  11.7 cm  crashed  5.0%  jitter 0.086  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s74_plain_d12.txt   circle   5.5 cm  uneven  11.5 cm  crashed  1.9%  jitter 0.071  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s75_plain_d12.txt   circle   6.1 cm  uneven  10.8 cm  crashed  2.2%  jitter 0.081  no-crash checkpoints 1/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s76_plain_d12.txt   circle   7.6 cm  uneven  14.7 cm  crashed  4.9%  jitter 0.081  no-crash checkpoints 0/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s77_plain_d12.txt   circle   6.7 cm  uneven  11.0 cm  crashed  1.1%  jitter 0.069  no-crash checkpoints 4/9
+2026-12-12 10:33:12 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r15_split16 | ALL                                      circle   7.5 cm  uneven  13.6 cm  crashed  7.4%  jitter 0.078  no-crash checkpoints 8/72
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s70_plain_d12.txt   circle   7.5 cm  uneven  28.7 cm  crashed  6.6%  jitter 0.076  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s71_plain_d12.txt   circle   7.0 cm  uneven  12.7 cm  crashed 10.1%  jitter 0.068  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s72_plain_d12.txt   circle  10.5 cm  uneven  34.9 cm  crashed 21.4%  jitter 0.118  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s73_plain_d12.txt   circle   6.5 cm  uneven  13.3 cm  crashed  5.5%  jitter 0.073  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s74_plain_d12.txt   circle   8.3 cm  uneven  16.8 cm  crashed  8.3%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s75_plain_d12.txt   circle   5.5 cm  uneven  10.3 cm  crashed  1.8%  jitter 0.062  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s76_plain_d12.txt   circle   9.1 cm  uneven  13.3 cm  crashed  2.6%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s77_plain_d12.txt   circle   7.0 cm  uneven  12.5 cm  crashed  1.1%  jitter 0.095  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r16_split16 | ALL                                      circle   7.3 cm  uneven  14.6 cm  crashed  7.2%  jitter 0.077  no-crash checkpoints 6/72
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s70_plain_d12.txt   circle  98.3 cm  uneven 100.5 cm  crashed 72.8%  jitter 0.141  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s71_plain_d12.txt   circle   8.7 cm  uneven  30.0 cm  crashed 16.7%  jitter 0.082  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s72_plain_d12.txt   circle   7.6 cm  uneven  19.7 cm  crashed  6.2%  jitter 0.072  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s73_plain_d12.txt   circle   6.3 cm  uneven  16.9 cm  crashed  7.1%  jitter 0.074  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s74_plain_d12.txt   circle   6.9 cm  uneven  13.8 cm  crashed  2.1%  jitter 0.082  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s75_plain_d12.txt   circle   5.0 cm  uneven  11.2 cm  crashed  1.9%  jitter 0.109  no-crash checkpoints 4/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s76_plain_d12.txt   circle   7.4 cm  uneven  13.2 cm  crashed  6.1%  jitter 0.080  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s77_plain_d12.txt   circle   7.2 cm  uneven  17.0 cm  crashed 14.1%  jitter 0.097  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r17_split16 | ALL                                      circle   7.5 cm  uneven  16.6 cm  crashed 15.9%  jitter 0.083  no-crash checkpoints 6/72
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s70_plain_d12.txt   circle  12.2 cm  uneven  31.4 cm  crashed 10.7%  jitter 0.121  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s71_plain_d12.txt   circle   8.8 cm  uneven  42.1 cm  crashed 14.7%  jitter 0.072  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s72_plain_d12.txt   circle  13.1 cm  uneven  91.0 cm  crashed 41.2%  jitter 0.085  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s73_plain_d12.txt   circle   9.2 cm  uneven  17.8 cm  crashed  5.6%  jitter 0.070  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s74_plain_d12.txt   circle   6.5 cm  uneven  11.9 cm  crashed  0.9%  jitter 0.087  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s75_plain_d12.txt   circle   7.7 cm  uneven  16.5 cm  crashed  5.3%  jitter 0.082  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s76_plain_d12.txt   circle   7.4 cm  uneven  19.3 cm  crashed 14.4%  jitter 0.083  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s77_plain_d12.txt   circle   8.6 cm  uneven  19.4 cm  crashed 16.9%  jitter 0.090  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r18_split16 | ALL                                      circle   8.6 cm  uneven  19.9 cm  crashed 13.7%  jitter 0.085  no-crash checkpoints 1/72
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s70_plain_d12.txt   circle   8.3 cm  uneven  17.5 cm  crashed  9.1%  jitter 0.066  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s71_plain_d12.txt   circle   8.5 cm  uneven  14.5 cm  crashed  4.4%  jitter 0.081  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s72_plain_d12.txt   circle  13.2 cm  uneven 113.5 cm  crashed 41.7%  jitter 0.106  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s73_plain_d12.txt   circle   6.9 cm  uneven  17.7 cm  crashed  3.4%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s74_plain_d12.txt   circle   7.9 cm  uneven  15.7 cm  crashed  8.4%  jitter 0.081  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s75_plain_d12.txt   circle  10.5 cm  uneven  21.1 cm  crashed 11.3%  jitter 0.076  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s76_plain_d12.txt   circle   7.9 cm  uneven  13.5 cm  crashed  3.0%  jitter 0.075  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s77_plain_d12.txt   circle   8.2 cm  uneven  15.3 cm  crashed 23.2%  jitter 0.121  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r19_split16 | ALL                                      circle   9.0 cm  uneven  18.1 cm  crashed 13.1%  jitter 0.079  no-crash checkpoints 1/72
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s70_plain_d12.txt   circle  14.4 cm  uneven  41.6 cm  crashed 35.7%  jitter 0.070  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s71_plain_d12.txt   circle   7.6 cm  uneven  17.2 cm  crashed  5.4%  jitter 0.066  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s72_plain_d12.txt   circle   6.8 cm  uneven  21.8 cm  crashed 10.0%  jitter 0.089  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s73_plain_d12.txt   circle   6.3 cm  uneven  29.5 cm  crashed 17.1%  jitter 0.071  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s74_plain_d12.txt   circle   6.8 cm  uneven  14.6 cm  crashed  3.3%  jitter 0.094  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s75_plain_d12.txt   circle   8.7 cm  uneven  28.1 cm  crashed  9.3%  jitter 0.094  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s76_plain_d12.txt   circle  11.7 cm  uneven  27.6 cm  crashed 19.3%  jitter 0.083  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s77_plain_d12.txt   circle  11.0 cm  uneven  21.7 cm  crashed  9.8%  jitter 0.082  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test plain   12 ms | arm osnmfpga_r20_split16 | ALL                                      circle   8.5 cm  uneven  20.6 cm  crashed 13.7%  jitter 0.083  no-crash checkpoints 2/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s70_simopts_d6.txt   circle   5.9 cm  uneven  10.0 cm  crashed  5.8%  jitter 0.078  no-crash checkpoints 5/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s71_simopts_d6.txt   circle  18.8 cm  uneven  68.0 cm  crashed 38.6%  jitter 0.354  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | WARNING | test simopts  6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s72_simopts_d6.txt   circle 102.8 cm  uneven 119.4 cm  crashed 100.0%  jitter 0.198  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s73_simopts_d6.txt   circle  99.5 cm  uneven 105.1 cm  crashed 73.3%  jitter 0.179  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s74_simopts_d6.txt   circle   6.4 cm  uneven  10.7 cm  crashed 10.4%  jitter 0.070  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s75_simopts_d6.txt   circle  10.1 cm  uneven  16.4 cm  crashed 15.4%  jitter 0.103  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s76_simopts_d6.txt   circle   7.0 cm  uneven  12.2 cm  crashed  1.9%  jitter 0.076  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s77_simopts_d6.txt   circle   5.4 cm  uneven   9.7 cm  crashed  0.4%  jitter 0.065  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r1_split16 | ALL                                      circle   7.7 cm  uneven  15.1 cm  crashed 30.7%  jitter 0.104  no-crash checkpoints 12/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s70_simopts_d6.txt   circle   4.8 cm  uneven  10.1 cm  crashed  3.2%  jitter 0.072  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s71_simopts_d6.txt   circle   4.7 cm  uneven   9.5 cm  crashed  0.7%  jitter 0.073  no-crash checkpoints 5/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s72_simopts_d6.txt   circle   6.0 cm  uneven  11.8 cm  crashed  1.7%  jitter 0.072  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s73_simopts_d6.txt   circle   5.4 cm  uneven  11.5 cm  crashed  2.5%  jitter 0.065  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s74_simopts_d6.txt   circle   4.4 cm  uneven   8.0 cm  crashed  0.6%  jitter 0.077  no-crash checkpoints 5/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s75_simopts_d6.txt   circle   5.2 cm  uneven  10.0 cm  crashed  2.2%  jitter 0.074  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s76_simopts_d6.txt   circle   5.0 cm  uneven  10.1 cm  crashed  6.8%  jitter 0.056  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s77_simopts_d6.txt   circle   7.2 cm  uneven  13.7 cm  crashed 13.7%  jitter 0.089  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r2_split16 | ALL                                      circle   5.0 cm  uneven  10.1 cm  crashed  3.9%  jitter 0.073  no-crash checkpoints 19/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s70_simopts_d6.txt   circle   5.1 cm  uneven  11.6 cm  crashed  2.0%  jitter 0.064  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s71_simopts_d6.txt   circle   4.9 cm  uneven   8.8 cm  crashed  2.4%  jitter 0.073  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s72_simopts_d6.txt   circle   5.6 cm  uneven   9.7 cm  crashed  1.3%  jitter 0.065  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s73_simopts_d6.txt   circle   9.3 cm  uneven  14.7 cm  crashed 16.3%  jitter 0.093  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s74_simopts_d6.txt   circle   4.9 cm  uneven   8.7 cm  crashed  0.4%  jitter 0.065  no-crash checkpoints 5/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s75_simopts_d6.txt   circle   5.0 cm  uneven   9.9 cm  crashed  1.1%  jitter 0.066  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s76_simopts_d6.txt   circle   8.5 cm  uneven  12.9 cm  crashed  4.4%  jitter 0.069  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s77_simopts_d6.txt   circle   7.2 cm  uneven  14.2 cm  crashed  4.6%  jitter 0.072  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r3_split16 | ALL                                      circle   5.7 cm  uneven  11.1 cm  crashed  4.0%  jitter 0.069  no-crash checkpoints 16/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s70_simopts_d6.txt   circle   5.1 cm  uneven   9.3 cm  crashed  1.2%  jitter 0.066  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s71_simopts_d6.txt   circle   4.5 cm  uneven  10.2 cm  crashed  0.7%  jitter 0.059  no-crash checkpoints 4/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s72_simopts_d6.txt   circle   5.6 cm  uneven   9.8 cm  crashed  3.1%  jitter 0.069  no-crash checkpoints 5/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s73_simopts_d6.txt   circle   6.0 cm  uneven  11.4 cm  crashed  0.7%  jitter 0.066  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s74_simopts_d6.txt   circle   6.1 cm  uneven  10.2 cm  crashed  2.6%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s75_simopts_d6.txt   circle   5.7 cm  uneven  11.3 cm  crashed  0.6%  jitter 0.074  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s76_simopts_d6.txt   circle   7.2 cm  uneven  11.3 cm  crashed  1.9%  jitter 0.071  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s77_simopts_d6.txt   circle   4.6 cm  uneven   8.4 cm  crashed  1.2%  jitter 0.065  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r4_split16 | ALL                                      circle   5.7 cm  uneven  10.2 cm  crashed  1.5%  jitter 0.066  no-crash checkpoints 20/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s70_simopts_d6.txt   circle   5.2 cm  uneven  11.1 cm  crashed  0.5%  jitter 0.061  no-crash checkpoints 4/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s71_simopts_d6.txt   circle   5.3 cm  uneven  10.8 cm  crashed  1.5%  jitter 0.065  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s72_simopts_d6.txt   circle   5.6 cm  uneven  10.9 cm  crashed  1.1%  jitter 0.055  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s73_simopts_d6.txt   circle   6.9 cm  uneven  11.4 cm  crashed  4.5%  jitter 0.065  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s74_simopts_d6.txt   circle   4.5 cm  uneven   9.3 cm  crashed  0.9%  jitter 0.064  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s75_simopts_d6.txt   circle   5.7 cm  uneven  10.5 cm  crashed  0.7%  jitter 0.068  no-crash checkpoints 5/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s76_simopts_d6.txt   circle  11.3 cm  uneven  16.4 cm  crashed  9.3%  jitter 0.044  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s77_simopts_d6.txt   circle   6.6 cm  uneven  11.0 cm  crashed  0.9%  jitter 0.067  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r5_split16 | ALL                                      circle   5.6 cm  uneven  10.9 cm  crashed  2.4%  jitter 0.065  no-crash checkpoints 19/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s70_simopts_d6.txt   circle   6.2 cm  uneven  11.4 cm  crashed  2.8%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s71_simopts_d6.txt   circle   6.9 cm  uneven  12.2 cm  crashed  7.4%  jitter 0.063  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s72_simopts_d6.txt   circle   5.6 cm  uneven  10.4 cm  crashed  6.4%  jitter 0.061  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s73_simopts_d6.txt   circle   7.9 cm  uneven  12.5 cm  crashed  5.3%  jitter 0.069  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s74_simopts_d6.txt   circle   6.0 cm  uneven   9.1 cm  crashed  0.1%  jitter 0.066  no-crash checkpoints 6/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s75_simopts_d6.txt   circle   6.2 cm  uneven  13.2 cm  crashed  2.9%  jitter 0.072  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s76_simopts_d6.txt   circle   7.1 cm  uneven  11.4 cm  crashed  1.1%  jitter 0.069  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s77_simopts_d6.txt   circle   7.5 cm  uneven  21.0 cm  crashed 15.1%  jitter 0.074  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r6_split16 | ALL                                      circle   6.5 cm  uneven  11.5 cm  crashed  5.1%  jitter 0.067  no-crash checkpoints 17/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s70_simopts_d6.txt   circle   5.6 cm  uneven  12.4 cm  crashed  1.6%  jitter 0.069  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s71_simopts_d6.txt   circle   8.8 cm  uneven  16.6 cm  crashed  3.0%  jitter 0.059  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s72_simopts_d6.txt   circle   6.8 cm  uneven  13.5 cm  crashed  1.3%  jitter 0.064  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s73_simopts_d6.txt   circle   6.3 cm  uneven  11.0 cm  crashed  0.8%  jitter 0.065  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s74_simopts_d6.txt   circle   5.9 cm  uneven  10.4 cm  crashed  1.3%  jitter 0.064  no-crash checkpoints 4/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s75_simopts_d6.txt   circle   6.0 cm  uneven  12.9 cm  crashed  2.7%  jitter 0.073  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s76_simopts_d6.txt   circle   8.4 cm  uneven  14.0 cm  crashed  8.6%  jitter 0.065  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s77_simopts_d6.txt   circle   5.0 cm  uneven  10.1 cm  crashed  1.9%  jitter 0.059  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r7_split16 | ALL                                      circle   6.3 cm  uneven  12.1 cm  crashed  2.7%  jitter 0.064  no-crash checkpoints 16/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s70_simopts_d6.txt   circle  17.8 cm  uneven  75.0 cm  crashed 47.3%  jitter 0.142  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s71_simopts_d6.txt   circle   8.0 cm  uneven  19.7 cm  crashed  7.7%  jitter 0.054  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s72_simopts_d6.txt   circle   5.2 cm  uneven  12.5 cm  crashed  3.2%  jitter 0.080  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s73_simopts_d6.txt   circle   7.7 cm  uneven  13.3 cm  crashed  3.4%  jitter 0.063  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s74_simopts_d6.txt   circle   6.2 cm  uneven  10.4 cm  crashed  2.0%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s75_simopts_d6.txt   circle   8.2 cm  uneven  11.0 cm  crashed  5.8%  jitter 0.061  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s76_simopts_d6.txt   circle   7.2 cm  uneven  11.3 cm  crashed  1.6%  jitter 0.067  no-crash checkpoints 4/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s77_simopts_d6.txt   circle   6.8 cm  uneven  13.0 cm  crashed  9.0%  jitter 0.070  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r8_split16 | ALL                                      circle   7.3 cm  uneven  13.2 cm  crashed 10.0%  jitter 0.067  no-crash checkpoints 8/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s70_simopts_d6.txt   circle   7.4 cm  uneven  21.4 cm  crashed  7.2%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s71_simopts_d6.txt   circle   8.2 cm  uneven  13.2 cm  crashed  1.3%  jitter 0.060  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s72_simopts_d6.txt   circle   7.9 cm  uneven  13.3 cm  crashed  3.2%  jitter 0.049  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s73_simopts_d6.txt   circle   8.4 cm  uneven  15.2 cm  crashed  3.1%  jitter 0.070  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s74_simopts_d6.txt   circle   5.2 cm  uneven  11.8 cm  crashed  2.3%  jitter 0.063  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s75_simopts_d6.txt   circle   7.0 cm  uneven  12.9 cm  crashed  3.0%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s76_simopts_d6.txt   circle   7.9 cm  uneven  13.9 cm  crashed  7.7%  jitter 0.061  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s77_simopts_d6.txt   circle   6.1 cm  uneven  13.1 cm  crashed 13.1%  jitter 0.063  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r9_split16 | ALL                                      circle   7.5 cm  uneven  13.4 cm  crashed  5.1%  jitter 0.061  no-crash checkpoints 8/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s70_simopts_d6.txt  circle   6.7 cm  uneven  11.6 cm  crashed  3.3%  jitter 0.063  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s71_simopts_d6.txt  circle   7.6 cm  uneven  14.3 cm  crashed  3.0%  jitter 0.054  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s72_simopts_d6.txt  circle   7.7 cm  uneven  12.2 cm  crashed  4.2%  jitter 0.068  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s73_simopts_d6.txt  circle   7.3 cm  uneven  12.7 cm  crashed  2.0%  jitter 0.061  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s74_simopts_d6.txt  circle   5.9 cm  uneven  10.9 cm  crashed  1.2%  jitter 0.059  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s75_simopts_d6.txt  circle   9.1 cm  uneven  12.6 cm  crashed  8.8%  jitter 0.068  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s76_simopts_d6.txt  circle   5.3 cm  uneven  12.0 cm  crashed  0.5%  jitter 0.053  no-crash checkpoints 5/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s77_simopts_d6.txt  circle   6.9 cm  uneven  13.3 cm  crashed  2.4%  jitter 0.068  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r10_split16 | ALL                                      circle   6.8 cm  uneven  12.2 cm  crashed  3.2%  jitter 0.060  no-crash checkpoints 13/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s70_simopts_d6.txt  circle   6.2 cm  uneven  13.2 cm  crashed  4.4%  jitter 0.069  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s71_simopts_d6.txt  circle   7.4 cm  uneven  17.1 cm  crashed  6.1%  jitter 0.065  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s72_simopts_d6.txt  circle   6.9 cm  uneven  14.9 cm  crashed 14.9%  jitter 0.051  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s73_simopts_d6.txt  circle   7.4 cm  uneven  15.3 cm  crashed  7.2%  jitter 0.069  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s74_simopts_d6.txt  circle   5.9 cm  uneven   9.9 cm  crashed  0.7%  jitter 0.058  no-crash checkpoints 5/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s75_simopts_d6.txt  circle   8.9 cm  uneven  14.4 cm  crashed  2.2%  jitter 0.068  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s76_simopts_d6.txt  circle   5.7 cm  uneven  11.7 cm  crashed  2.0%  jitter 0.064  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s77_simopts_d6.txt  circle   7.0 cm  uneven  12.8 cm  crashed  2.3%  jitter 0.065  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r11_split16 | ALL                                      circle   6.9 cm  uneven  13.1 cm  crashed  5.0%  jitter 0.064  no-crash checkpoints 12/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s70_simopts_d6.txt  circle   6.6 cm  uneven  12.2 cm  crashed  2.0%  jitter 0.059  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s71_simopts_d6.txt  circle   8.4 cm  uneven  14.3 cm  crashed  4.9%  jitter 0.060  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s72_simopts_d6.txt  circle   9.0 cm  uneven  22.8 cm  crashed  7.6%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s73_simopts_d6.txt  circle   6.3 cm  uneven  14.1 cm  crashed  5.6%  jitter 0.073  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s74_simopts_d6.txt  circle   5.5 cm  uneven  10.6 cm  crashed  2.0%  jitter 0.058  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s75_simopts_d6.txt  circle   7.2 cm  uneven  13.8 cm  crashed  2.1%  jitter 0.063  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s76_simopts_d6.txt  circle   7.5 cm  uneven  14.7 cm  crashed  6.5%  jitter 0.055  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s77_simopts_d6.txt  circle   7.3 cm  uneven  12.7 cm  crashed  7.2%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r12_split16 | ALL                                      circle   7.3 cm  uneven  14.1 cm  crashed  4.8%  jitter 0.059  no-crash checkpoints 6/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s70_simopts_d6.txt  circle   6.5 cm  uneven  13.3 cm  crashed  3.1%  jitter 0.065  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s71_simopts_d6.txt  circle   7.4 cm  uneven  15.0 cm  crashed  4.3%  jitter 0.062  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s72_simopts_d6.txt  circle   9.4 cm  uneven  15.5 cm  crashed  6.4%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s73_simopts_d6.txt  circle   7.1 cm  uneven  13.7 cm  crashed  7.9%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s74_simopts_d6.txt  circle   7.1 cm  uneven  13.3 cm  crashed  4.8%  jitter 0.063  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s75_simopts_d6.txt  circle  11.0 cm  uneven  20.5 cm  crashed  5.4%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s76_simopts_d6.txt  circle   9.5 cm  uneven  17.0 cm  crashed 15.3%  jitter 0.059  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s77_simopts_d6.txt  circle   7.1 cm  uneven  14.1 cm  crashed  3.5%  jitter 0.068  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r13_split16 | ALL                                      circle   7.6 cm  uneven  15.3 cm  crashed  6.3%  jitter 0.062  no-crash checkpoints 3/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s70_simopts_d6.txt  circle   8.9 cm  uneven  19.9 cm  crashed 14.6%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s71_simopts_d6.txt  circle  13.1 cm  uneven  27.8 cm  crashed 24.2%  jitter 0.072  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s72_simopts_d6.txt  circle   9.9 cm  uneven  28.1 cm  crashed 16.0%  jitter 0.067  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s73_simopts_d6.txt  circle   8.8 cm  uneven  16.8 cm  crashed  8.8%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s74_simopts_d6.txt  circle   5.3 cm  uneven  11.8 cm  crashed  2.2%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s75_simopts_d6.txt  circle   6.1 cm  uneven  13.6 cm  crashed  2.2%  jitter 0.062  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s76_simopts_d6.txt  circle   6.7 cm  uneven  14.9 cm  crashed  3.0%  jitter 0.065  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s77_simopts_d6.txt  circle   7.7 cm  uneven  16.7 cm  crashed 14.6%  jitter 0.052  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r14_split16 | ALL                                      circle   8.1 cm  uneven  16.8 cm  crashed 10.7%  jitter 0.063  no-crash checkpoints 3/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s70_simopts_d6.txt  circle   8.9 cm  uneven  16.2 cm  crashed  7.1%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s71_simopts_d6.txt  circle  10.1 cm  uneven  18.2 cm  crashed 22.2%  jitter 0.066  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s72_simopts_d6.txt  circle  11.0 cm  uneven  39.6 cm  crashed 14.9%  jitter 0.071  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s73_simopts_d6.txt  circle   6.7 cm  uneven  13.1 cm  crashed  6.2%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s74_simopts_d6.txt  circle   6.4 cm  uneven  11.9 cm  crashed  2.9%  jitter 0.059  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s75_simopts_d6.txt  circle   7.0 cm  uneven  11.8 cm  crashed  2.8%  jitter 0.058  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s76_simopts_d6.txt  circle   7.9 cm  uneven  16.4 cm  crashed  5.7%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s77_simopts_d6.txt  circle   7.6 cm  uneven  11.7 cm  crashed  1.6%  jitter 0.057  no-crash checkpoints 3/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r15_split16 | ALL                                      circle   7.9 cm  uneven  15.4 cm  crashed  7.9%  jitter 0.061  no-crash checkpoints 5/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s70_simopts_d6.txt  circle   9.3 cm  uneven  32.2 cm  crashed  8.2%  jitter 0.054  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s71_simopts_d6.txt  circle   7.2 cm  uneven  14.2 cm  crashed 10.0%  jitter 0.060  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s72_simopts_d6.txt  circle  11.4 cm  uneven  38.5 cm  crashed 20.1%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s73_simopts_d6.txt  circle   7.3 cm  uneven  15.0 cm  crashed  5.9%  jitter 0.060  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s74_simopts_d6.txt  circle   9.1 cm  uneven  16.9 cm  crashed  8.6%  jitter 0.060  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s75_simopts_d6.txt  circle   6.0 cm  uneven  11.3 cm  crashed  2.1%  jitter 0.058  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s76_simopts_d6.txt  circle   9.1 cm  uneven  14.4 cm  crashed  3.0%  jitter 0.057  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s77_simopts_d6.txt  circle   7.4 cm  uneven  13.1 cm  crashed  1.9%  jitter 0.062  no-crash checkpoints 1/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r16_split16 | ALL                                      circle   8.2 cm  uneven  15.2 cm  crashed  7.5%  jitter 0.060  no-crash checkpoints 5/72
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s70_simopts_d6.txt  circle  97.9 cm  uneven  99.5 cm  crashed 72.2%  jitter 0.144  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s71_simopts_d6.txt  circle   9.8 cm  uneven  21.8 cm  crashed 17.0%  jitter 0.064  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s72_simopts_d6.txt  circle   8.3 cm  uneven  19.0 cm  crashed  6.9%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s73_simopts_d6.txt  circle   6.7 cm  uneven  18.2 cm  crashed  7.9%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s74_simopts_d6.txt  circle   7.7 cm  uneven  13.3 cm  crashed  2.4%  jitter 0.064  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s75_simopts_d6.txt  circle   6.0 cm  uneven  12.2 cm  crashed  2.1%  jitter 0.060  no-crash checkpoints 2/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s76_simopts_d6.txt  circle   8.1 cm  uneven  14.0 cm  crashed  6.4%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s77_simopts_d6.txt  circle   7.9 cm  uneven  18.8 cm  crashed 14.7%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:13 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r17_split16 | ALL                                      circle   8.3 cm  uneven  18.1 cm  crashed 16.2%  jitter 0.065  no-crash checkpoints 4/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s70_simopts_d6.txt  circle  12.6 cm  uneven  34.0 cm  crashed 10.5%  jitter 0.070  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s71_simopts_d6.txt  circle   9.4 cm  uneven  38.0 cm  crashed 16.0%  jitter 0.056  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s72_simopts_d6.txt  circle  13.7 cm  uneven  43.1 cm  crashed 42.0%  jitter 0.065  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s73_simopts_d6.txt  circle   9.5 cm  uneven  14.7 cm  crashed  5.0%  jitter 0.064  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s74_simopts_d6.txt  circle   7.0 cm  uneven  13.4 cm  crashed  1.3%  jitter 0.069  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s75_simopts_d6.txt  circle   8.1 cm  uneven  17.3 cm  crashed  7.1%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s76_simopts_d6.txt  circle   7.6 cm  uneven  19.1 cm  crashed 14.5%  jitter 0.060  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s77_simopts_d6.txt  circle   9.0 cm  uneven  20.2 cm  crashed 17.0%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r18_split16 | ALL                                      circle   9.1 cm  uneven  20.6 cm  crashed 14.2%  jitter 0.063  no-crash checkpoints 1/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s70_simopts_d6.txt  circle  10.0 cm  uneven  21.2 cm  crashed  8.7%  jitter 0.052  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s71_simopts_d6.txt  circle   8.9 cm  uneven  15.9 cm  crashed  4.9%  jitter 0.070  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s72_simopts_d6.txt  circle  17.0 cm  uneven 103.7 cm  crashed 41.4%  jitter 0.079  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s73_simopts_d6.txt  circle   7.3 cm  uneven  18.6 cm  crashed  5.1%  jitter 0.052  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s74_simopts_d6.txt  circle   8.8 cm  uneven  17.2 cm  crashed  9.4%  jitter 0.055  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s75_simopts_d6.txt  circle  11.3 cm  uneven  24.9 cm  crashed 10.9%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s76_simopts_d6.txt  circle   8.2 cm  uneven  14.0 cm  crashed  4.4%  jitter 0.055  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s77_simopts_d6.txt  circle   8.6 cm  uneven  17.1 cm  crashed 22.5%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r19_split16 | ALL                                      circle  10.0 cm  uneven  20.0 cm  crashed 13.4%  jitter 0.062  no-crash checkpoints 0/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s70_simopts_d6.txt  circle  13.2 cm  uneven  40.9 cm  crashed 35.7%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s71_simopts_d6.txt  circle   8.2 cm  uneven  19.1 cm  crashed  5.6%  jitter 0.057  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s72_simopts_d6.txt  circle   8.1 cm  uneven  18.2 cm  crashed 11.1%  jitter 0.061  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s73_simopts_d6.txt  circle   6.5 cm  uneven  27.4 cm  crashed 18.5%  jitter 0.061  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s74_simopts_d6.txt  circle   7.5 cm  uneven  16.1 cm  crashed  4.0%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s75_simopts_d6.txt  circle  10.2 cm  uneven  25.8 cm  crashed 10.0%  jitter 0.063  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s76_simopts_d6.txt  circle  11.8 cm  uneven  29.3 cm  crashed 20.9%  jitter 0.069  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s77_simopts_d6.txt  circle  11.8 cm  uneven  23.0 cm  crashed 10.5%  jitter 0.071  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts  6 ms | arm osnmfpga_r20_split16 | ALL                                      circle   8.7 cm  uneven  21.6 cm  crashed 14.5%  jitter 0.063  no-crash checkpoints 2/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s70_simopts_d12.txt  circle   5.9 cm  uneven  10.0 cm  crashed  5.9%  jitter 0.090  no-crash checkpoints 5/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s71_simopts_d12.txt  circle  18.1 cm  uneven  69.1 cm  crashed 40.5%  jitter 0.357  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | WARNING | test simopts 12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s72_simopts_d12.txt  circle 105.6 cm  uneven 119.5 cm  crashed 100.0%  jitter 0.208  no-crash checkpoints 0/9  <- COLLAPSED SEED
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s73_simopts_d12.txt  circle  99.0 cm  uneven 106.4 cm  crashed 73.4%  jitter 0.180  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s74_simopts_d12.txt  circle   6.3 cm  uneven  10.7 cm  crashed 10.4%  jitter 0.073  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s75_simopts_d12.txt  circle  10.0 cm  uneven  17.1 cm  crashed 16.4%  jitter 0.112  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s76_simopts_d12.txt  circle   6.9 cm  uneven  12.1 cm  crashed  2.0%  jitter 0.079  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r1_split16 | osnmfpga_r1_split16_s77_simopts_d12.txt  circle   5.3 cm  uneven   9.6 cm  crashed  0.5%  jitter 0.073  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r1_split16 | ALL                                      circle   7.7 cm  uneven  15.4 cm  crashed 31.1%  jitter 0.111  no-crash checkpoints 11/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s70_simopts_d12.txt  circle   4.7 cm  uneven  10.0 cm  crashed  3.4%  jitter 0.078  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s71_simopts_d12.txt  circle   4.7 cm  uneven   9.5 cm  crashed  0.7%  jitter 0.092  no-crash checkpoints 5/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s72_simopts_d12.txt  circle   5.9 cm  uneven  11.6 cm  crashed  1.7%  jitter 0.078  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s73_simopts_d12.txt  circle   5.4 cm  uneven  11.5 cm  crashed  2.8%  jitter 0.076  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s74_simopts_d12.txt  circle   4.2 cm  uneven   8.0 cm  crashed  0.7%  jitter 0.089  no-crash checkpoints 5/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s75_simopts_d12.txt  circle   4.8 cm  uneven  10.0 cm  crashed  2.4%  jitter 0.080  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s76_simopts_d12.txt  circle   5.0 cm  uneven  10.1 cm  crashed  6.6%  jitter 0.069  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | osnmfpga_r2_split16_s77_simopts_d12.txt  circle   7.1 cm  uneven  13.7 cm  crashed 13.7%  jitter 0.091  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r2_split16 | ALL                                      circle   5.0 cm  uneven  10.0 cm  crashed  4.0%  jitter 0.083  no-crash checkpoints 17/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s70_simopts_d12.txt  circle   4.8 cm  uneven  11.4 cm  crashed  2.1%  jitter 0.076  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s71_simopts_d12.txt  circle   4.9 cm  uneven   8.9 cm  crashed  2.4%  jitter 0.090  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s72_simopts_d12.txt  circle   5.4 cm  uneven   9.6 cm  crashed  1.4%  jitter 0.083  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s73_simopts_d12.txt  circle   9.9 cm  uneven  14.6 cm  crashed 17.2%  jitter 0.102  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s74_simopts_d12.txt  circle   4.8 cm  uneven   8.7 cm  crashed  0.4%  jitter 0.078  no-crash checkpoints 5/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s75_simopts_d12.txt  circle   4.9 cm  uneven   9.9 cm  crashed  1.5%  jitter 0.086  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s76_simopts_d12.txt  circle   8.4 cm  uneven  12.9 cm  crashed  3.4%  jitter 0.088  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | osnmfpga_r3_split16_s77_simopts_d12.txt  circle   7.2 cm  uneven  14.1 cm  crashed  4.9%  jitter 0.087  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r3_split16 | ALL                                      circle   5.6 cm  uneven  11.1 cm  crashed  4.2%  jitter 0.084  no-crash checkpoints 15/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s70_simopts_d12.txt  circle   5.0 cm  uneven   9.5 cm  crashed  1.3%  jitter 0.075  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s71_simopts_d12.txt  circle   4.5 cm  uneven   9.9 cm  crashed  0.8%  jitter 0.078  no-crash checkpoints 4/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s72_simopts_d12.txt  circle   5.6 cm  uneven   9.8 cm  crashed  2.3%  jitter 0.090  no-crash checkpoints 5/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s73_simopts_d12.txt  circle   5.9 cm  uneven  11.4 cm  crashed  0.9%  jitter 0.077  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s74_simopts_d12.txt  circle   5.7 cm  uneven  10.1 cm  crashed  2.6%  jitter 0.085  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s75_simopts_d12.txt  circle   5.6 cm  uneven  11.4 cm  crashed  0.6%  jitter 0.087  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s76_simopts_d12.txt  circle   7.1 cm  uneven  11.2 cm  crashed  1.9%  jitter 0.086  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | osnmfpga_r4_split16_s77_simopts_d12.txt  circle   4.6 cm  uneven   8.4 cm  crashed  1.3%  jitter 0.075  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r4_split16 | ALL                                      circle   5.6 cm  uneven  10.2 cm  crashed  1.4%  jitter 0.083  no-crash checkpoints 19/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s70_simopts_d12.txt  circle   5.2 cm  uneven  10.7 cm  crashed  0.5%  jitter 0.091  no-crash checkpoints 4/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s71_simopts_d12.txt  circle   5.2 cm  uneven  10.9 cm  crashed  1.6%  jitter 0.087  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s72_simopts_d12.txt  circle   5.6 cm  uneven  10.8 cm  crashed  1.1%  jitter 0.068  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s73_simopts_d12.txt  circle   6.8 cm  uneven  11.0 cm  crashed  5.0%  jitter 0.079  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s74_simopts_d12.txt  circle   4.2 cm  uneven   9.7 cm  crashed  1.0%  jitter 0.070  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s75_simopts_d12.txt  circle   5.7 cm  uneven  10.5 cm  crashed  0.8%  jitter 0.093  no-crash checkpoints 4/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s76_simopts_d12.txt  circle  11.2 cm  uneven  15.8 cm  crashed  9.2%  jitter 0.054  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | osnmfpga_r5_split16_s77_simopts_d12.txt  circle   6.4 cm  uneven  10.9 cm  crashed  1.0%  jitter 0.091  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r5_split16 | ALL                                      circle   5.6 cm  uneven  10.9 cm  crashed  2.5%  jitter 0.081  no-crash checkpoints 16/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s70_simopts_d12.txt  circle   6.2 cm  uneven  11.4 cm  crashed  2.7%  jitter 0.063  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s71_simopts_d12.txt  circle   6.8 cm  uneven  12.1 cm  crashed  7.6%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s72_simopts_d12.txt  circle   5.5 cm  uneven  10.3 cm  crashed  6.5%  jitter 0.076  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s73_simopts_d12.txt  circle   7.8 cm  uneven  12.3 cm  crashed  5.1%  jitter 0.091  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s74_simopts_d12.txt  circle   5.6 cm  uneven   9.1 cm  crashed  0.1%  jitter 0.089  no-crash checkpoints 6/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s75_simopts_d12.txt  circle   6.2 cm  uneven  13.1 cm  crashed  2.7%  jitter 0.082  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s76_simopts_d12.txt  circle   7.0 cm  uneven  11.3 cm  crashed  1.1%  jitter 0.087  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | osnmfpga_r6_split16_s77_simopts_d12.txt  circle   7.5 cm  uneven  20.3 cm  crashed 14.8%  jitter 0.096  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r6_split16 | ALL                                      circle   6.2 cm  uneven  11.4 cm  crashed  5.1%  jitter 0.083  no-crash checkpoints 17/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s70_simopts_d12.txt  circle   5.6 cm  uneven  12.6 cm  crashed  1.6%  jitter 0.082  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s71_simopts_d12.txt  circle   8.7 cm  uneven  16.2 cm  crashed  3.2%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s72_simopts_d12.txt  circle   6.7 cm  uneven  13.4 cm  crashed  1.4%  jitter 0.067  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s73_simopts_d12.txt  circle   6.1 cm  uneven  11.2 cm  crashed  0.9%  jitter 0.091  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s74_simopts_d12.txt  circle   5.9 cm  uneven  10.5 cm  crashed  1.5%  jitter 0.085  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s75_simopts_d12.txt  circle   6.0 cm  uneven  13.1 cm  crashed  2.8%  jitter 0.090  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s76_simopts_d12.txt  circle   8.4 cm  uneven  14.4 cm  crashed  9.0%  jitter 0.070  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | osnmfpga_r7_split16_s77_simopts_d12.txt  circle   4.9 cm  uneven  10.2 cm  crashed  1.8%  jitter 0.067  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r7_split16 | ALL                                      circle   6.2 cm  uneven  12.2 cm  crashed  2.8%  jitter 0.075  no-crash checkpoints 15/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s70_simopts_d12.txt  circle  17.3 cm  uneven  73.1 cm  crashed 47.9%  jitter 0.161  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s71_simopts_d12.txt  circle   7.9 cm  uneven  19.9 cm  crashed  7.7%  jitter 0.079  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s72_simopts_d12.txt  circle   5.1 cm  uneven  12.2 cm  crashed  3.3%  jitter 0.112  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s73_simopts_d12.txt  circle   7.7 cm  uneven  13.2 cm  crashed  3.0%  jitter 0.074  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s74_simopts_d12.txt  circle   6.2 cm  uneven  10.4 cm  crashed  1.9%  jitter 0.066  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s75_simopts_d12.txt  circle   8.0 cm  uneven  11.1 cm  crashed  6.4%  jitter 0.076  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s76_simopts_d12.txt  circle   7.2 cm  uneven  11.4 cm  crashed  1.6%  jitter 0.074  no-crash checkpoints 4/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | osnmfpga_r8_split16_s77_simopts_d12.txt  circle   6.7 cm  uneven  13.0 cm  crashed  9.5%  jitter 0.090  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r8_split16 | ALL                                      circle   7.3 cm  uneven  13.1 cm  crashed 10.2%  jitter 0.089  no-crash checkpoints 8/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s70_simopts_d12.txt  circle   7.3 cm  uneven  21.9 cm  crashed  7.4%  jitter 0.073  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s71_simopts_d12.txt  circle   7.9 cm  uneven  13.3 cm  crashed  1.4%  jitter 0.065  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s72_simopts_d12.txt  circle   7.6 cm  uneven  13.3 cm  crashed  3.3%  jitter 0.070  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s73_simopts_d12.txt  circle   8.4 cm  uneven  15.1 cm  crashed  3.0%  jitter 0.079  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s74_simopts_d12.txt  circle   5.1 cm  uneven  11.8 cm  crashed  2.3%  jitter 0.076  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s75_simopts_d12.txt  circle   6.9 cm  uneven  12.7 cm  crashed  3.0%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s76_simopts_d12.txt  circle   6.9 cm  uneven  14.0 cm  crashed  8.1%  jitter 0.097  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | osnmfpga_r9_split16_s77_simopts_d12.txt  circle   6.1 cm  uneven  13.0 cm  crashed 13.3%  jitter 0.076  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r9_split16 | ALL                                      circle   7.3 cm  uneven  13.3 cm  crashed  5.2%  jitter 0.075  no-crash checkpoints 6/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s70_simopts_d12.txt circle   6.6 cm  uneven  11.6 cm  crashed  3.3%  jitter 0.079  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s71_simopts_d12.txt circle   7.4 cm  uneven  14.2 cm  crashed  3.1%  jitter 0.066  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s72_simopts_d12.txt circle   7.5 cm  uneven  12.7 cm  crashed  4.3%  jitter 0.076  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s73_simopts_d12.txt circle   7.0 cm  uneven  12.7 cm  crashed  2.1%  jitter 0.091  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s74_simopts_d12.txt circle   5.9 cm  uneven  11.1 cm  crashed  1.3%  jitter 0.082  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s75_simopts_d12.txt circle   8.7 cm  uneven  12.5 cm  crashed  9.1%  jitter 0.086  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s76_simopts_d12.txt circle   5.2 cm  uneven  11.4 cm  crashed  0.6%  jitter 0.063  no-crash checkpoints 4/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | osnmfpga_r10_split16_s77_simopts_d12.txt circle   6.7 cm  uneven  13.3 cm  crashed  2.4%  jitter 0.084  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r10_split16 | ALL                                      circle   6.5 cm  uneven  12.2 cm  crashed  3.3%  jitter 0.079  no-crash checkpoints 12/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s70_simopts_d12.txt circle   6.0 cm  uneven  13.3 cm  crashed  4.5%  jitter 0.079  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s71_simopts_d12.txt circle   7.3 cm  uneven  17.7 cm  crashed  6.4%  jitter 0.095  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s72_simopts_d12.txt circle   6.8 cm  uneven  14.8 cm  crashed 14.7%  jitter 0.066  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s73_simopts_d12.txt circle   7.3 cm  uneven  16.0 cm  crashed  7.3%  jitter 0.086  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s74_simopts_d12.txt circle   5.9 cm  uneven   9.8 cm  crashed  0.7%  jitter 0.069  no-crash checkpoints 5/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s75_simopts_d12.txt circle   8.6 cm  uneven  14.5 cm  crashed  2.2%  jitter 0.089  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s76_simopts_d12.txt circle   5.5 cm  uneven  11.7 cm  crashed  2.0%  jitter 0.073  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | osnmfpga_r11_split16_s77_simopts_d12.txt circle   6.9 cm  uneven  12.8 cm  crashed  2.4%  jitter 0.099  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r11_split16 | ALL                                      circle   6.8 cm  uneven  13.1 cm  crashed  5.0%  jitter 0.081  no-crash checkpoints 11/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s70_simopts_d12.txt circle   6.5 cm  uneven  12.3 cm  crashed  2.1%  jitter 0.080  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s71_simopts_d12.txt circle   7.3 cm  uneven  14.3 cm  crashed  5.0%  jitter 0.079  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s72_simopts_d12.txt circle   8.9 cm  uneven  23.1 cm  crashed  7.8%  jitter 0.069  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s73_simopts_d12.txt circle   6.3 cm  uneven  14.0 cm  crashed  5.6%  jitter 0.081  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s74_simopts_d12.txt circle   5.5 cm  uneven  10.6 cm  crashed  2.1%  jitter 0.078  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s75_simopts_d12.txt circle   7.0 cm  uneven  14.3 cm  crashed  2.2%  jitter 0.070  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s76_simopts_d12.txt circle   7.3 cm  uneven  14.7 cm  crashed  6.7%  jitter 0.070  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | osnmfpga_r12_split16_s77_simopts_d12.txt circle   7.1 cm  uneven  12.5 cm  crashed  7.3%  jitter 0.078  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r12_split16 | ALL                                      circle   7.1 cm  uneven  14.2 cm  crashed  4.9%  jitter 0.077  no-crash checkpoints 5/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s70_simopts_d12.txt circle   6.4 cm  uneven  13.3 cm  crashed  3.3%  jitter 0.081  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s71_simopts_d12.txt circle   7.2 cm  uneven  15.1 cm  crashed  4.3%  jitter 0.073  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s72_simopts_d12.txt circle   9.4 cm  uneven  15.4 cm  crashed  6.9%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s73_simopts_d12.txt circle   7.0 cm  uneven  13.7 cm  crashed  7.0%  jitter 0.091  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s74_simopts_d12.txt circle   6.8 cm  uneven  12.2 cm  crashed  5.0%  jitter 0.072  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s75_simopts_d12.txt circle  10.9 cm  uneven  20.5 cm  crashed  5.5%  jitter 0.072  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s76_simopts_d12.txt circle   9.0 cm  uneven  17.6 cm  crashed 16.5%  jitter 0.088  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | osnmfpga_r13_split16_s77_simopts_d12.txt circle   6.9 cm  uneven  13.9 cm  crashed  3.7%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r13_split16 | ALL                                      circle   7.5 cm  uneven  15.2 cm  crashed  6.5%  jitter 0.074  no-crash checkpoints 2/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s70_simopts_d12.txt circle   8.7 cm  uneven  19.9 cm  crashed 14.4%  jitter 0.079  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s71_simopts_d12.txt circle  11.9 cm  uneven  27.7 cm  crashed 23.8%  jitter 0.083  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s72_simopts_d12.txt circle   9.8 cm  uneven  28.6 cm  crashed 16.0%  jitter 0.082  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s73_simopts_d12.txt circle   8.7 cm  uneven  16.6 cm  crashed  9.0%  jitter 0.067  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s74_simopts_d12.txt circle   5.2 cm  uneven  11.7 cm  crashed  2.3%  jitter 0.083  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s75_simopts_d12.txt circle   6.0 cm  uneven  13.5 cm  crashed  2.2%  jitter 0.070  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s76_simopts_d12.txt circle   6.7 cm  uneven  14.6 cm  crashed  3.0%  jitter 0.080  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | osnmfpga_r14_split16_s77_simopts_d12.txt circle   7.7 cm  uneven  16.7 cm  crashed 14.8%  jitter 0.062  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r14_split16 | ALL                                      circle   7.8 cm  uneven  16.8 cm  crashed 10.7%  jitter 0.076  no-crash checkpoints 3/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s70_simopts_d12.txt circle   8.8 cm  uneven  15.8 cm  crashed  7.7%  jitter 0.074  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s71_simopts_d12.txt circle  10.0 cm  uneven  17.8 cm  crashed 22.5%  jitter 0.078  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s72_simopts_d12.txt circle  11.8 cm  uneven  35.8 cm  crashed 16.0%  jitter 0.087  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s73_simopts_d12.txt circle   6.8 cm  uneven  12.8 cm  crashed  6.1%  jitter 0.087  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s74_simopts_d12.txt circle   6.0 cm  uneven  12.2 cm  crashed  2.9%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s75_simopts_d12.txt circle   7.0 cm  uneven  11.8 cm  crashed  2.9%  jitter 0.085  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s76_simopts_d12.txt circle   7.8 cm  uneven  16.4 cm  crashed  6.0%  jitter 0.083  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | osnmfpga_r15_split16_s77_simopts_d12.txt circle   7.0 cm  uneven  11.7 cm  crashed  1.6%  jitter 0.073  no-crash checkpoints 3/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r15_split16 | ALL                                      circle   7.7 cm  uneven  15.3 cm  crashed  8.2%  jitter 0.080  no-crash checkpoints 5/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s70_simopts_d12.txt circle   8.5 cm  uneven  31.6 cm  crashed  8.6%  jitter 0.078  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s71_simopts_d12.txt circle   7.1 cm  uneven  14.2 cm  crashed 10.7%  jitter 0.071  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s72_simopts_d12.txt circle  11.0 cm  uneven  38.6 cm  crashed 20.9%  jitter 0.121  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s73_simopts_d12.txt circle   7.1 cm  uneven  14.3 cm  crashed  6.1%  jitter 0.078  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s74_simopts_d12.txt circle   8.8 cm  uneven  18.0 cm  crashed  8.8%  jitter 0.080  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s75_simopts_d12.txt circle   5.9 cm  uneven  11.3 cm  crashed  2.0%  jitter 0.067  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s76_simopts_d12.txt circle   9.1 cm  uneven  14.4 cm  crashed  3.2%  jitter 0.081  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | osnmfpga_r16_split16_s77_simopts_d12.txt circle   7.2 cm  uneven  13.1 cm  crashed  1.9%  jitter 0.096  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r16_split16 | ALL                                      circle   8.1 cm  uneven  15.1 cm  crashed  7.8%  jitter 0.081  no-crash checkpoints 5/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s70_simopts_d12.txt circle  98.4 cm  uneven 102.4 cm  crashed 72.5%  jitter 0.154  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s71_simopts_d12.txt circle   9.3 cm  uneven  24.4 cm  crashed 16.9%  jitter 0.083  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s72_simopts_d12.txt circle   8.3 cm  uneven  19.2 cm  crashed  7.5%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s73_simopts_d12.txt circle   6.6 cm  uneven  18.2 cm  crashed  8.4%  jitter 0.076  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s74_simopts_d12.txt circle   7.1 cm  uneven  13.1 cm  crashed  2.3%  jitter 0.084  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s75_simopts_d12.txt circle   5.5 cm  uneven  12.3 cm  crashed  2.2%  jitter 0.105  no-crash checkpoints 2/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s76_simopts_d12.txt circle   7.8 cm  uneven  14.1 cm  crashed  6.4%  jitter 0.082  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | osnmfpga_r17_split16_s77_simopts_d12.txt circle   7.5 cm  uneven  17.9 cm  crashed 14.7%  jitter 0.098  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r17_split16 | ALL                                      circle   8.1 cm  uneven  17.9 cm  crashed 16.4%  jitter 0.086  no-crash checkpoints 4/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s70_simopts_d12.txt circle  12.2 cm  uneven  36.9 cm  crashed 11.9%  jitter 0.118  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s71_simopts_d12.txt circle   9.0 cm  uneven  37.0 cm  crashed 16.5%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s72_simopts_d12.txt circle  13.6 cm  uneven  43.9 cm  crashed 42.2%  jitter 0.086  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s73_simopts_d12.txt circle   9.5 cm  uneven  15.2 cm  crashed  5.7%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s74_simopts_d12.txt circle   6.8 cm  uneven  13.5 cm  crashed  1.4%  jitter 0.093  no-crash checkpoints 1/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s75_simopts_d12.txt circle   8.0 cm  uneven  17.3 cm  crashed  7.3%  jitter 0.084  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s76_simopts_d12.txt circle   7.5 cm  uneven  18.5 cm  crashed 14.6%  jitter 0.090  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | osnmfpga_r18_split16_s77_simopts_d12.txt circle   8.9 cm  uneven  21.4 cm  crashed 17.4%  jitter 0.092  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r18_split16 | ALL                                      circle   8.9 cm  uneven  20.9 cm  crashed 14.6%  jitter 0.088  no-crash checkpoints 1/72
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s70_simopts_d12.txt circle   9.0 cm  uneven  18.8 cm  crashed  8.7%  jitter 0.069  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s71_simopts_d12.txt circle   8.7 cm  uneven  15.9 cm  crashed  5.3%  jitter 0.083  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s72_simopts_d12.txt circle  18.6 cm  uneven 103.6 cm  crashed 42.3%  jitter 0.110  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s73_simopts_d12.txt circle   7.3 cm  uneven  18.6 cm  crashed  5.2%  jitter 0.060  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s74_simopts_d12.txt circle   8.3 cm  uneven  15.3 cm  crashed  9.3%  jitter 0.083  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s75_simopts_d12.txt circle  11.2 cm  uneven  23.8 cm  crashed 10.9%  jitter 0.077  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s76_simopts_d12.txt circle   8.1 cm  uneven  13.9 cm  crashed  4.5%  jitter 0.076  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | osnmfpga_r19_split16_s77_simopts_d12.txt circle   8.3 cm  uneven  17.1 cm  crashed 22.9%  jitter 0.118  no-crash checkpoints 0/9
+2026-12-12 10:33:14 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r19_split16 | ALL                                      circle   9.8 cm  uneven  19.7 cm  crashed 13.6%  jitter 0.082  no-crash checkpoints 0/72
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s70_simopts_d12.txt circle  14.5 cm  uneven  43.1 cm  crashed 35.7%  jitter 0.073  no-crash checkpoints 0/9
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s71_simopts_d12.txt circle   7.8 cm  uneven  19.1 cm  crashed  5.5%  jitter 0.070  no-crash checkpoints 0/9
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s72_simopts_d12.txt circle   7.5 cm  uneven  16.8 cm  crashed 11.1%  jitter 0.092  no-crash checkpoints 1/9
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s73_simopts_d12.txt circle   6.4 cm  uneven  24.8 cm  crashed 17.6%  jitter 0.075  no-crash checkpoints 0/9
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s74_simopts_d12.txt circle   7.3 cm  uneven  16.4 cm  crashed  4.1%  jitter 0.097  no-crash checkpoints 0/9
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s75_simopts_d12.txt circle   8.9 cm  uneven  25.9 cm  crashed 10.0%  jitter 0.097  no-crash checkpoints 0/9
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s76_simopts_d12.txt circle  12.0 cm  uneven  27.0 cm  crashed 21.1%  jitter 0.089  no-crash checkpoints 0/9
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | osnmfpga_r20_split16_s77_simopts_d12.txt circle  11.7 cm  uneven  24.6 cm  crashed 11.0%  jitter 0.084  no-crash checkpoints 0/9
+2026-12-12 10:33:15 | ablation.py | INFO | test simopts 12 ms | arm osnmfpga_r20_split16 | ALL                                      circle   8.6 cm  uneven  22.7 cm  crashed 14.5%  jitter 0.089  no-crash checkpoints 1/72
+2026-12-12 10:33:15 | ablation.py | INFO | waypoint testing: 160 runs x 2 conditions
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r1_split16 | crashed  2.0% (s70 0%, s71 20%, s72 100%, s73 84%, s74 0%, s75 4%, s76 0%, s77 0%)  arrived 5 cm 11.5% in 1.69 s, 10 cm 53.0% in 1.62 s  overshoot  8.0 cm  final error  9.4 cm  peak speed 0.74 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r2_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 39.5% in 1.83 s, 10 cm 86.0% in 1.55 s  overshoot  7.6 cm  final error  8.0 cm  peak speed 0.71 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r3_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 34.0% in 1.85 s, 10 cm 79.5% in 1.58 s  overshoot  8.4 cm  final error  8.4 cm  peak speed 0.71 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r4_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 2%, s76 0%, s77 0%)  arrived 5 cm 35.0% in 1.78 s, 10 cm 80.0% in 1.52 s  overshoot  7.6 cm  final error  8.6 cm  peak speed 0.69 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r5_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 31.5% in 1.81 s, 10 cm 76.5% in 1.58 s  overshoot  7.5 cm  final error  9.0 cm  peak speed 0.67 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r6_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 26.0% in 1.81 s, 10 cm 68.0% in 1.59 s  overshoot  8.1 cm  final error  9.9 cm  peak speed 0.68 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r7_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 28.5% in 1.86 s, 10 cm 72.0% in 1.62 s  overshoot  7.9 cm  final error  9.3 cm  peak speed 0.66 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r8_split16 | crashed  0.0% (s70 32%, s71 4%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 20.5% in 1.82 s, 10 cm 68.0% in 1.69 s  overshoot  8.6 cm  final error 10.4 cm  peak speed 0.68 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r9_split16 | crashed  0.0% (s70 2%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 21.5% in 1.83 s, 10 cm 61.0% in 1.62 s  overshoot  8.4 cm  final error 11.2 cm  peak speed 0.65 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r10_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 26.5% in 1.75 s, 10 cm 68.5% in 1.60 s  overshoot  8.1 cm  final error 10.1 cm  peak speed 0.64 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r11_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 2%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 26.0% in 1.85 s, 10 cm 67.5% in 1.69 s  overshoot  8.9 cm  final error 10.8 cm  peak speed 0.65 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r12_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 2%, s77 0%)  arrived 5 cm 23.0% in 1.85 s, 10 cm 63.0% in 1.62 s  overshoot  8.8 cm  final error 11.1 cm  peak speed 0.66 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r13_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 2%, s76 2%, s77 0%)  arrived 5 cm 18.0% in 1.81 s, 10 cm 57.0% in 1.66 s  overshoot  9.3 cm  final error 12.3 cm  peak speed 0.64 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r14_split16 | crashed  0.0% (s70 0%, s71 4%, s72 4%, s73 0%, s74 0%, s75 0%, s76 0%, s77 2%)  arrived 5 cm 18.0% in 1.87 s, 10 cm 52.0% in 1.71 s  overshoot  9.6 cm  final error 13.1 cm  peak speed 0.66 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r15_split16 | crashed  0.0% (s70 0%, s71 0%, s72 4%, s73 2%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 19.0% in 1.86 s, 10 cm 56.5% in 1.73 s  overshoot  9.2 cm  final error 11.7 cm  peak speed 0.64 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r16_split16 | crashed  0.0% (s70 2%, s71 0%, s72 8%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 19.5% in 1.81 s, 10 cm 55.0% in 1.69 s  overshoot 10.2 cm  final error 12.6 cm  peak speed 0.63 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r17_split16 | crashed  0.0% (s70 92%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 16.0% in 1.81 s, 10 cm 50.5% in 1.66 s  overshoot  9.7 cm  final error 12.1 cm  peak speed 0.65 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r18_split16 | crashed  2.0% (s70 2%, s71 6%, s72 18%, s73 0%, s74 0%, s75 0%, s76 0%, s77 2%)  arrived 5 cm 14.0% in 1.88 s, 10 cm 45.5% in 1.80 s  overshoot 10.4 cm  final error 13.6 cm  peak speed 0.66 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r19_split16 | crashed  0.0% (s70 0%, s71 0%, s72 36%, s73 2%, s74 0%, s75 2%, s76 0%, s77 0%)  arrived 5 cm 13.0% in 1.94 s, 10 cm 41.5% in 1.75 s  overshoot 10.6 cm  final error 14.7 cm  peak speed 0.68 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp05L    | arm osnmfpga_r20_split16 | crashed  2.0% (s70 4%, s71 0%, s72 2%, s73 0%, s74 0%, s75 4%, s76 0%, s77 2%)  arrived 5 cm 14.5% in 1.87 s, 10 cm 46.0% in 1.73 s  overshoot 10.6 cm  final error 14.1 cm  peak speed 0.66 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r1_split16 | crashed  2.0% (s70 0%, s71 28%, s72 100%, s73 82%, s74 0%, s75 2%, s76 0%, s77 0%)  arrived 5 cm 10.5% in 1.81 s, 10 cm 50.0% in 1.73 s  overshoot 10.3 cm  final error 10.9 cm  peak speed 0.99 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r2_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 32.5% in 1.88 s, 10 cm 79.5% in 1.73 s  overshoot  9.8 cm  final error  8.5 cm  peak speed 0.93 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r3_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 2%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 30.5% in 1.98 s, 10 cm 72.5% in 1.74 s  overshoot 10.1 cm  final error  9.6 cm  peak speed 0.93 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r4_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 2%, s76 0%, s77 0%)  arrived 5 cm 29.5% in 1.86 s, 10 cm 76.0% in 1.71 s  overshoot 10.2 cm  final error  8.9 cm  peak speed 0.88 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r5_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 27.0% in 1.85 s, 10 cm 70.0% in 1.72 s  overshoot  9.6 cm  final error  9.9 cm  peak speed 0.86 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r6_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 20.0% in 1.96 s, 10 cm 60.5% in 1.75 s  overshoot 10.8 cm  final error 11.1 cm  peak speed 0.87 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r7_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 24.0% in 1.95 s, 10 cm 67.0% in 1.72 s  overshoot 10.1 cm  final error 10.1 cm  peak speed 0.85 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r8_split16 | crashed  0.0% (s70 42%, s71 2%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 19.0% in 1.89 s, 10 cm 59.5% in 1.81 s  overshoot 11.2 cm  final error 11.4 cm  peak speed 0.85 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r9_split16 | crashed  0.0% (s70 2%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 2%, s77 0%)  arrived 5 cm 19.0% in 1.91 s, 10 cm 56.0% in 1.71 s  overshoot 10.8 cm  final error 12.1 cm  peak speed 0.82 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r10_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 22.0% in 1.83 s, 10 cm 61.5% in 1.70 s  overshoot 10.3 cm  final error 11.1 cm  peak speed 0.81 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r11_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 2%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 20.5% in 1.94 s, 10 cm 58.5% in 1.83 s  overshoot 11.3 cm  final error 11.4 cm  peak speed 0.83 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r12_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 0%, s76 2%, s77 0%)  arrived 5 cm 18.0% in 1.94 s, 10 cm 55.0% in 1.75 s  overshoot 10.8 cm  final error 12.0 cm  peak speed 0.83 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r13_split16 | crashed  0.0% (s70 0%, s71 0%, s72 0%, s73 0%, s74 0%, s75 4%, s76 2%, s77 2%)  arrived 5 cm 13.5% in 1.92 s, 10 cm 46.0% in 1.80 s  overshoot 11.2 cm  final error 13.5 cm  peak speed 0.81 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r14_split16 | crashed  0.0% (s70 0%, s71 4%, s72 0%, s73 2%, s74 0%, s75 0%, s76 0%, s77 2%)  arrived 5 cm 13.0% in 2.02 s, 10 cm 45.5% in 1.86 s  overshoot 12.2 cm  final error 14.5 cm  peak speed 0.82 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r15_split16 | crashed  0.0% (s70 0%, s71 0%, s72 8%, s73 2%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 16.0% in 1.95 s, 10 cm 51.0% in 1.80 s  overshoot 11.6 cm  final error 12.4 cm  peak speed 0.82 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r16_split16 | crashed  0.0% (s70 2%, s71 0%, s72 6%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 15.0% in 1.98 s, 10 cm 44.5% in 1.85 s  overshoot 12.2 cm  final error 14.1 cm  peak speed 0.81 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r17_split16 | crashed  0.0% (s70 92%, s71 2%, s72 0%, s73 0%, s74 0%, s75 0%, s76 0%, s77 0%)  arrived 5 cm 13.0% in 1.90 s, 10 cm 44.5% in 1.79 s  overshoot 11.9 cm  final error 13.8 cm  peak speed 0.81 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r18_split16 | crashed  2.0% (s70 2%, s71 10%, s72 14%, s73 0%, s74 0%, s75 0%, s76 0%, s77 4%)  arrived 5 cm 10.0% in 1.94 s, 10 cm 36.5% in 1.92 s  overshoot 12.8 cm  final error 15.2 cm  peak speed 0.81 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r19_split16 | crashed  0.0% (s70 0%, s71 0%, s72 34%, s73 2%, s74 0%, s75 2%, s76 0%, s77 0%)  arrived 5 cm  9.0% in 1.92 s, 10 cm 35.0% in 1.88 s  overshoot 13.6 cm  final error 16.1 cm  peak speed 0.83 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | waypoint wp08L    | arm osnmfpga_r20_split16 | crashed  2.0% (s70 8%, s71 0%, s72 2%, s73 2%, s74 0%, s75 2%, s76 0%, s77 4%)  arrived 5 cm 14.0% in 1.98 s, 10 cm 39.0% in 1.89 s  overshoot 12.7 cm  final error 15.4 cm  peak speed 0.83 m/s
+2026-12-12 10:33:33 | ablation.py | INFO | outputs in l2f/out/runs/ablation_rank20_20261211

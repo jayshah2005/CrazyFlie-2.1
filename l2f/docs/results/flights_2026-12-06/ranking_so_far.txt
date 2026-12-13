@@ -1,0 +1,85 @@
+# Per-task ranking, ROUND 1 only, 2026-12-06 (regenerated 22:00). Tasks: 8 (yaw starts and spiro dropped by user). Score = average place over metrics (equal weights); crash = last.
+== vcircle  (metrics: jitter, err, wobble, tilt_rms, tilt_max)
+  1. OS-NMF9       avg rank 1.30  jitter 0.0468  err 7.8  wobble 1.25  tilt_rms 3.8  tilt_max 9.5
+  2. Aligned-MTL9  avg rank 3.10  jitter 0.189  err 9.6  wobble 1.4  tilt_rms 3.8  tilt_max 7.7
+  3. Sum9          avg rank 3.80  jitter 0.154  err 8  wobble 2.28  tilt_rms 4.6  tilt_max 11.8
+  4. OS-NMF16      avg rank 5.20  jitter 0.229  err 11  wobble 2.11  tilt_rms 4.5  tilt_max 10
+  5. DualProj9     avg rank 5.70  jitter 0.202  err 10.3  wobble 2.1  tilt_rms 5.2  tilt_max 14.3
+  6. Variant E     avg rank 6.40  jitter 0.158  err 8.4  wobble 4.17  tilt_rms 9.6  tilt_max 20.2
+  7. SVD9          avg rank 6.60  jitter 0.0772  err 9.5  wobble 7.46  tilt_rms 15.8  tilt_max 28.5
+  8. UPGrad9       avg rank 7.10  jitter 0.289  err 12.8  wobble 2.35  tilt_rms 5.2  tilt_max 13.5
+  9. CAGrad9       avg rank 7.80  jitter 0.136  err 10  wobble 9.05  tilt_rms 19.7  tilt_max 43.9
+  10. PCGrad9       avg rank 8.00  jitter 0.313  err 11.5  wobble 3.49  tilt_rms 7  tilt_max 19.5
+== dhelix  (metrics: jitter, err, wobble, tilt_rms, tilt_max)
+  1. Sum9          avg rank 2.80  jitter 0.132  err 8.4  wobble 2.31  tilt_rms 4.7  tilt_max 19.6
+  2. OS-NMF9       avg rank 3.40  jitter 0.0962  err 9.7  wobble 2.69  tilt_rms 6.5  tilt_max 17.8
+  3. Variant E     avg rank 3.60  jitter 0.17  err 8  wobble 1.97  tilt_rms 5.8  tilt_max 22.3
+  4. UPGrad9       avg rank 4.90  jitter 0.301  err 14.2  wobble 2.28  tilt_rms 5.1  tilt_max 18.7
+  5. OS-NMF16      avg rank 5.20  jitter 0.231  err 11.9  wobble 2.8  tilt_rms 5.7  tilt_max 18.7
+  6. Aligned-MTL9  avg rank 5.40  jitter 0.152  err 9.5  wobble 3.32  tilt_rms 5.9  tilt_max 32.8
+  7. PCGrad9       avg rank 6.80  jitter 0.304  err 14.3  wobble 3.82  tilt_rms 8.4  tilt_max 17.7
+  8. CAGrad9       avg rank 6.90  jitter 0.141  err 11.9  wobble 7.42  tilt_rms 15.4  tilt_max 32.4
+  9. SVD9          avg rank 7.40  jitter 0.109  err 11.2  wobble 8.16  tilt_rms 18.2  tilt_max 61.8
+  10. DualProj9     avg rank 8.60  jitter 0.217  err 14.7  wobble 6.41  tilt_rms 16  tilt_max 37.5
+== vsine  (metrics: jitter, err, wobble, tilt_rms, tilt_max)
+  1. Variant E     avg rank 1.60  jitter 0.142  err 9  wobble 3.26  tilt_rms 7.1  tilt_max 21.6
+  2. Aligned-MTL9  avg rank 2.80  jitter 0.167  err 11.1  wobble 3.22  tilt_rms 7.4  tilt_max 27.2
+  3. OS-NMF9       avg rank 3.20  jitter 0.0615  err 10.5  wobble 3.65  tilt_rms 8.9  tilt_max 30.6
+  4. OS-NMF16      avg rank 3.60  jitter 0.244  err 13.9  wobble 3.23  tilt_rms 7.9  tilt_max 27
+  5. Sum9          avg rank 5.00  jitter 0.157  err 12.8  wobble 5.99  tilt_rms 14.8  tilt_max 34.2
+  6. UPGrad9       avg rank 5.00  jitter 0.305  err 18.2  wobble 4.7  tilt_rms 10.8  tilt_max 24.6
+  7. PCGrad9       avg rank 6.80  jitter 0.275  err 18.7  wobble 8.75  tilt_rms 20.9  tilt_max 46.3
+  8. DualProj9     FAILED/CRASH
+  9. CAGrad9       FAILED/CRASH
+== fast circle  (metrics: jitter, err, wobble, tilt_rms, tilt_max)
+  1. Sum9          avg rank 3.00  jitter 0.147  err 14.6  wobble 3.95  tilt_rms 9.9  tilt_max 27.8
+  2. OS-NMF16      avg rank 3.20  jitter 0.218  err 23.1  wobble 3.18  tilt_rms 9.4  tilt_max 20.2
+  3. Aligned-MTL9  avg rank 3.20  jitter 0.19  err 17.4  wobble 3.85  tilt_rms 9.7  tilt_max 27.4
+  4. UPGrad9       avg rank 4.00  jitter 0.298  err 21.9  wobble 3.56  tilt_rms 10.1  tilt_max 25.7
+  5. OS-NMF9       avg rank 4.20  jitter 0.0753  err 20.6  wobble 4.26  tilt_rms 10.9  tilt_max 29.4
+  6. SVD9          avg rank 4.80  jitter 0.0552  err 15.3  wobble 7.82  tilt_rms 17.2  tilt_max 39.7
+  7. Variant E     avg rank 6.80  jitter 0.155  err 22.1  wobble 10  tilt_rms 24.1  tilt_max 51.4
+  8. PCGrad9       avg rank 6.80  jitter 0.299  err 24.4  wobble 6.12  tilt_rms 16.4  tilt_max 34
+  9. DualProj9     FAILED/CRASH
+== lissa32  (metrics: jitter, err, wobble, tilt_rms, tilt_max)
+  1. OS-NMF16      avg rank 2.40  jitter 0.221  err 21.7  wobble 3.39  tilt_rms 11.5  tilt_max 28.4
+  2. Sum9          avg rank 2.40  jitter 0.134  err 15.9  wobble 4.66  tilt_rms 13.6  tilt_max 41.6
+  3. Aligned-MTL9  avg rank 3.20  jitter 0.183  err 18.1  wobble 5.3  tilt_rms 13.5  tilt_max 42.2
+  4. UPGrad9       avg rank 3.60  jitter 0.304  err 20.2  wobble 4.66  tilt_rms 13.6  tilt_max 35.9
+  5. OS-NMF9       avg rank 4.20  jitter 0.0645  err 18.4  wobble 5.61  tilt_rms 15.3  tilt_max 45.1
+  6. PCGrad9       avg rank 5.20  jitter 0.294  err 22.3  wobble 5.55  tilt_rms 15.8  tilt_max 41.7
+  7. Variant E     FAILED/CRASH
+  8. DualProj9     FAILED/CRASH
+== eight3d  (metrics: jitter, err, wobble, tilt_rms, tilt_max)
+  1. OS-NMF9       avg rank 1.30  jitter 0.0441  err 14.9  wobble 3.37  tilt_rms 11.6  tilt_max 27.9
+  2. Sum9          avg rank 2.70  jitter 0.12  err 14.9  wobble 4.69  tilt_rms 13.1  tilt_max 30.6
+  3. OS-NMF16      avg rank 2.80  jitter 0.237  err 20.5  wobble 4.12  tilt_rms 12.4  tilt_max 23.6
+  4. UPGrad9       avg rank 4.00  jitter 0.319  err 18.1  wobble 4.79  tilt_rms 13.7  tilt_max 30
+  5. Aligned-MTL9  avg rank 4.20  jitter 0.227  err 16.8  wobble 6.87  tilt_rms 15.4  tilt_max 48.8
+  6. PCGrad9       FAILED/CRASH
+== helix 3x  (metrics: jitter, err, wobble, tilt_rms, tilt_max)
+  1. OS-NMF9       avg rank 2.20  jitter 0.0444  err 21.5  wobble 3.78  tilt_rms 12.3  tilt_max 29.6
+  2. PCGrad9       avg rank 2.40  jitter 0.299  err 24  wobble 3.23  tilt_rms 11.4  tilt_max 27.7
+  3. Aligned-MTL9  avg rank 2.80  jitter 0.189  err 20.7  wobble 5.4  tilt_rms 13.3  tilt_max 29.3
+  4. Sum9          avg rank 3.80  jitter 0.144  err 20.5  wobble 5.54  tilt_rms 14  tilt_max 37.3
+  5. OS-NMF16      avg rank 4.20  jitter 0.227  err 29.5  wobble 4.9  tilt_rms 13.4  tilt_max 29.8
+  6. UPGrad9       avg rank 5.60  jitter 0.32  err 24.3  wobble 7.3  tilt_rms 17.3  tilt_max 36.6
+== waypoints  (metrics: jitter, legs, overshoot, end_err, tilt_rms, tilt_max)
+  1. OS-NMF9       avg rank 2.50  jitter 0.0488  legs 100  overshoot 20.3  end_err 15.9  tilt_rms 8.3  tilt_max 23.2
+  2. Sum9          avg rank 3.08  jitter 0.134  legs 100  overshoot 21.5  end_err 21.6  tilt_rms 7.6  tilt_max 19.1
+  3. UPGrad9       avg rank 3.08  jitter 0.29  legs 80  overshoot 19.9  end_err 16.8  tilt_rms 7.3  tilt_max 21.7
+  4. Aligned-MTL9  avg rank 3.67  jitter 0.213  legs 80  overshoot 17.4  end_err 15.9  tilt_rms 9.7  tilt_max 32.3
+  5. OS-NMF16      avg rank 4.83  jitter 0.219  legs 60  overshoot 22.9  end_err 18.1  tilt_rms 8  tilt_max 22.4
+  6. Variant E     avg rank 5.42  jitter 0.171  legs 80  overshoot 26.8  end_err 17.4  tilt_rms 14.1  tilt_max 36.3
+  7. PCGrad9       avg rank 5.42  jitter 0.295  legs 80  overshoot 20.9  end_err 21.2  tilt_rms 11  tilt_max 29.2
+== overall (mean of task places; lower = better)
+  OS-NMF9       tasks  8  mean place 2.38  wins 4  vcircle:1/10 dhelix:2/10 vsine:3/9 fast circle:5/9 lissa32:5/8 eight3d:1/6 helix 3x:1/6 waypoints:1/7
+  Sum9          tasks  8  mean place 2.50  wins 2  vcircle:3/10 dhelix:1/10 vsine:5/9 fast circle:1/9 lissa32:2/8 eight3d:2/6 helix 3x:4/6 waypoints:2/7
+  Aligned-MTL9  tasks  8  mean place 3.50  wins 0  vcircle:2/10 dhelix:6/10 vsine:2/9 fast circle:3/9 lissa32:3/8 eight3d:5/6 helix 3x:3/6 waypoints:4/7
+  OS-NMF16      tasks  8  mean place 3.62  wins 1  vcircle:4/10 dhelix:5/10 vsine:4/9 fast circle:2/9 lissa32:1/8 eight3d:3/6 helix 3x:5/6 waypoints:5/7
+  UPGrad9       tasks  8  mean place 4.88  wins 0  vcircle:8/10 dhelix:4/10 vsine:6/9 fast circle:4/9 lissa32:4/8 eight3d:4/6 helix 3x:6/6 waypoints:3/7
+  Variant E     tasks  6  mean place 5.17  wins 1  vcircle:6/10 dhelix:3/10 vsine:1/9 fast circle:7/9 lissa32:8/8 waypoints:6/7
+  PCGrad9       tasks  8  mean place 6.62  wins 0  vcircle:10/10 dhelix:7/10 vsine:7/9 fast circle:8/9 lissa32:6/8 eight3d:6/6 helix 3x:2/6 waypoints:7/7
+  SVD9          tasks  3  mean place 7.33  wins 0  vcircle:7/10 dhelix:9/10 fast circle:6/9
+  DualProj9     tasks  5  mean place 8.20  wins 0  vcircle:5/10 dhelix:10/10 vsine:9/9 fast circle:9/9 lissa32:8/8
+  CAGrad9       tasks  3  mean place 8.67  wins 0  vcircle:9/10 dhelix:8/10 vsine:9/9

@@ -1,0 +1,319 @@
+# FINAL RANKINGS so far (2026-12-07 ~21:30). Old-return crashes of OS-NMF16b (lissa32 x2, round 1) left out in all tables.
+# Rounds: OS-NMF9, Sum9 3 (12-06); OS-NMF16b, OS-NMF20 3; Sum16b, Sum20 2 (round 3 pending).
+# Variants:
+#   err      pattern only: err (vs moving target), wobble, tilt rms, tilt max, hover jitter (motor spread in the hovers)
+#   pathlag  pattern only, err replaced by distance to path + lag
+#   mission  whole flight take-off to touchdown: pattern err, wobble, tilt rms, tilt max, motor chatter (mean |change| of
+#            each motor command per step), landing error (touchdown position vs take-off point, horizontal)
+# Every variant: per task crash rate first, then equal-weight mean of metric places; overall = mean task place.
+# Fixes made before this table: Sum16b round 2 had been dropped by a label filter; flight_report's landing_cm (last logged
+# position, after the drone may be picked up) replaced by the touchdown position.
+
+######## fin3_err
+== vcircle  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.00  jitter 0.0479  tilt_rms 4.2  tilt_max 10.4  err 7.97  wobble 1.63
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.40  jitter 0.0851  tilt_rms 5.37  tilt_max 12.8  err 11.1  wobble 2.24
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.60  jitter 0.0527  tilt_rms 7.1  tilt_max 16.8  err 8.53  wobble 3.01
+== dhelix  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.60  jitter 0.0603  tilt_rms 5.43  tilt_max 16.4  err 10.4  wobble 2.14
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.00  jitter 0.0681  tilt_rms 6  tilt_max 20.7  err 9.5  wobble 2.62
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.40  jitter 0.0539  tilt_rms 7.97  tilt_max 22.7  err 9.87  wobble 3.43
+== vsine  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.60  jitter 0.0715  tilt_rms 8.37  tilt_max 23  err 13.8  wobble 3.23
+  2. OS-NMF9       flights 3 crashes 0  metric rank 1.80  jitter 0.0681  tilt_rms 10.7  tilt_max 33.8  err 10.6  wobble 4.43
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.60  jitter 0.056  tilt_rms 23  tilt_max 46.2  err 15.1  wobble 10.6
+== fast circle  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 2.00  jitter 0.067  tilt_rms 10.2  tilt_max 24.6  err 24.8  wobble 3.01
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.60  jitter 0.0598  tilt_rms 10.5  tilt_max 28.9  err 20  wobble 4.02
+  3. OS-NMF16b     flights 3 crashes 1  metric rank 1.40  jitter 0.0566  tilt_rms 10.2  tilt_max 23.4  err 16.2  wobble 3.24
+== lissa32  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.80  jitter 0.0857  tilt_rms 13.6  tilt_max 30.8  err 21.2  wobble 4.3
+  2. OS-NMF9       flights 3 crashes 0  metric rank 1.80  jitter 0.0667  tilt_rms 14.2  tilt_max 39.3  err 17.3  wobble 4.82
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.40  jitter 0.0518  tilt_rms 18.9  tilt_max 48.1  err 19.1  wobble 7.49
+== eight3d  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.40  jitter 0.0731  tilt_rms 11.7  tilt_max 29  err 15.4  wobble 3.87
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.20  jitter 0.0492  tilt_rms 15.6  tilt_max 37.2  err 15  wobble 5.68
+  3. OS-NMF20      flights 3 crashes 0  metric rank 2.40  jitter 0.0751  tilt_rms 13.1  tilt_max 29.1  err 18.1  wobble 4.64
+== helix 3x  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.80  jitter 0.0691  tilt_rms 13.1  tilt_max 29.8  err 27.7  wobble 4.48
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.00  jitter 0.0505  tilt_rms 15.5  tilt_max 32.1  err 21.8  wobble 5.65
+  3. OS-NMF9       flights 3 crashes 0  metric rank 2.20  jitter 0.053  tilt_rms 13.2  tilt_max 32.2  err 22.2  wobble 4.58
+== waypoints  (metrics: jitter, tilt_rms, tilt_max, legs, overshoot, end_err)
+  1. OS-NMF16b     flights 3 crashes 0  metric rank 1.75  jitter 0.0495  tilt_rms 12.5  tilt_max 38.1  legs 100  overshoot 15.5  end_err 9.87
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.08  jitter 0.0509  tilt_rms 9.07  tilt_max 23.5  legs 100  overshoot 22.1  end_err 16.3
+  3. OS-NMF20      flights 3 crashes 0  metric rank 2.17  jitter 0.0759  tilt_rms 7.57  tilt_max 24.4  legs 86.7  overshoot 18  end_err 14.1
+== overall (mean task place, lower = better)
+  OS-NMF20      rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.62  wins 5  vcircle:2/3 dhelix:1/3 vsine:1/3 fast circle:1/3 lissa32:1/3 eight3d:3/3 helix 3x:1/3 waypoints:3/3
+  OS-NMF9       rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.88  wins 2  vcircle:1/3 dhelix:2/3 vsine:2/3 fast circle:2/3 lissa32:2/3 eight3d:1/3 helix 3x:3/3 waypoints:2/3
+  OS-NMF16b     rounds R1,R2,R3  tasks 8  flights 24  crashes 1  mean place 2.50  wins 1  vcircle:3/3 dhelix:3/3 vsine:3/3 fast circle:3/3 lissa32:3/3 eight3d:2/3 helix 3x:2/3 waypoints:1/3
+
+######## fin3_pathlag
+== vcircle  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.00  jitter 0.0479  tilt_rms 4.2  tilt_max 10.4  path 4.2  lag 0.12  wobble 1.63
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.50  jitter 0.0527  tilt_rms 7.1  tilt_max 16.8  path 5.64  lag 0.12  wobble 3.01
+  3. OS-NMF20      flights 3 crashes 0  metric rank 2.50  jitter 0.0851  tilt_rms 5.37  tilt_max 12.8  path 5.84  lag 0.173  wobble 2.24
+== dhelix  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.83  jitter 0.0603  tilt_rms 5.43  tilt_max 16.4  path 7.42  lag 0.133  wobble 2.14
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.00  jitter 0.0539  tilt_rms 7.97  tilt_max 22.7  path 5.66  lag 0.12  wobble 3.43
+  3. OS-NMF9       flights 3 crashes 0  metric rank 2.17  jitter 0.0681  tilt_rms 6  tilt_max 20.7  path 7.22  lag 0.12  wobble 2.62
+== vsine  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.67  jitter 0.0715  tilt_rms 8.37  tilt_max 23  path 7.08  lag 0.0933  wobble 3.23
+  2. OS-NMF9       flights 3 crashes 0  metric rank 1.67  jitter 0.0681  tilt_rms 10.7  tilt_max 33.8  path 5.68  lag 0.0667  wobble 4.43
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.67  jitter 0.056  tilt_rms 23  tilt_max 46.2  path 8.34  lag 0.12  wobble 10.6
+== fast circle  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 2.17  jitter 0.067  tilt_rms 10.2  tilt_max 24.6  path 10.3  lag 0.28  wobble 3.01
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.50  jitter 0.0598  tilt_rms 10.5  tilt_max 28.9  path 8.17  lag 0.227  wobble 4.02
+  3. OS-NMF16b     flights 3 crashes 1  metric rank 1.33  jitter 0.0566  tilt_rms 10.2  tilt_max 23.4  path 5.51  lag 0.183  wobble 3.24
+== lissa32  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.67  jitter 0.0667  tilt_rms 14.2  tilt_max 39.3  path 5.26  lag 0.187  wobble 4.82
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.00  jitter 0.0857  tilt_rms 13.6  tilt_max 30.8  path 6.14  lag 0.227  wobble 4.3
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.33  jitter 0.0518  tilt_rms 18.9  tilt_max 48.1  path 5.7  lag 0.187  wobble 7.49
+== eight3d  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.33  jitter 0.0731  tilt_rms 11.7  tilt_max 29  path 7.59  lag 0.16  wobble 3.87
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.17  jitter 0.0492  tilt_rms 15.6  tilt_max 37.2  path 5.87  lag 0.173  wobble 5.68
+  3. OS-NMF20      flights 3 crashes 0  metric rank 2.50  jitter 0.0751  tilt_rms 13.1  tilt_max 29.1  path 8.73  lag 0.187  wobble 4.64
+== helix 3x  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.83  jitter 0.0691  tilt_rms 13.1  tilt_max 29.8  path 7.64  lag 0.293  wobble 4.48
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.00  jitter 0.0505  tilt_rms 15.5  tilt_max 32.1  path 7.34  lag 0.213  wobble 5.65
+  3. OS-NMF9       flights 3 crashes 0  metric rank 2.17  jitter 0.053  tilt_rms 13.2  tilt_max 32.2  path 8.86  lag 0.213  wobble 4.58
+== waypoints  (metrics: jitter, tilt_rms, tilt_max, legs, overshoot, end_err)
+  1. OS-NMF16b     flights 3 crashes 0  metric rank 1.75  jitter 0.0495  tilt_rms 12.5  tilt_max 38.1  legs 100  overshoot 15.5  end_err 9.87
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.08  jitter 0.0509  tilt_rms 9.07  tilt_max 23.5  legs 100  overshoot 22.1  end_err 16.3
+  3. OS-NMF20      flights 3 crashes 0  metric rank 2.17  jitter 0.0759  tilt_rms 7.57  tilt_max 24.4  legs 86.7  overshoot 18  end_err 14.1
+== overall (mean task place, lower = better)
+  OS-NMF9       rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.88  wins 3  vcircle:1/3 dhelix:3/3 vsine:2/3 fast circle:2/3 lissa32:1/3 eight3d:1/3 helix 3x:3/3 waypoints:2/3
+  OS-NMF20      rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.88  wins 4  vcircle:3/3 dhelix:1/3 vsine:1/3 fast circle:1/3 lissa32:2/3 eight3d:3/3 helix 3x:1/3 waypoints:3/3
+  OS-NMF16b     rounds R1,R2,R3  tasks 8  flights 24  crashes 1  mean place 2.25  wins 1  vcircle:2/3 dhelix:2/3 vsine:3/3 fast circle:3/3 lissa32:3/3 eight3d:2/3 helix 3x:2/3 waypoints:1/3
+
+######## fin3_mission
+== vcircle  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.17  err 7.97  m_wobble 1.62  m_tilt_rms 3.65  m_tilt_max 13.1  m_chatter 0.0492  landing_err 3.33
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.17  err 11.1  m_wobble 1.79  m_tilt_rms 4.1  m_tilt_max 12.8  m_chatter 0.0721  landing_err 4.83
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.67  err 8.53  m_wobble 3.76  m_tilt_rms 7.96  m_tilt_max 27.3  m_chatter 0.063  landing_err 6.15
+== dhelix  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.50  err 9.5  m_wobble 2.33  m_tilt_rms 5.01  m_tilt_max 20.7  m_chatter 0.0548  landing_err 1.29
+  2. OS-NMF20      flights 3 crashes 0  metric rank 1.83  err 10.4  m_wobble 1.83  m_tilt_rms 4.39  m_tilt_max 16.4  m_chatter 0.056  landing_err 6.35
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.67  err 9.87  m_wobble 2.85  m_tilt_rms 6.52  m_tilt_max 23.3  m_chatter 0.0627  landing_err 3.37
+== vsine  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.50  err 13.8  m_wobble 2.31  m_tilt_rms 5.47  m_tilt_max 23  m_chatter 0.074  landing_err 5.01
+  2. OS-NMF9       flights 3 crashes 0  metric rank 1.50  err 10.6  m_wobble 3.63  m_tilt_rms 7.75  m_tilt_max 33.8  m_chatter 0.0737  landing_err 2.14
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 3.00  err 15.1  m_wobble 6.31  m_tilt_rms 14.1  m_tilt_max 46.4  m_chatter 0.101  landing_err 13.5
+== fast circle  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.83  err 24.8  m_wobble 2.33  m_tilt_rms 7.05  m_tilt_max 24.5  m_chatter 0.0779  landing_err 6.01
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.17  err 20  m_wobble 3.32  m_tilt_rms 7.9  m_tilt_max 28.9  m_chatter 0.0881  landing_err 1.7
+  3. OS-NMF16b     flights 3 crashes 1  metric rank 2.00  err 16.2  m_wobble 3.1  m_tilt_rms 8.52  m_tilt_max 30.9  m_chatter 0.0689  landing_err 5.21
+== lissa32  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.67  err 17.3  m_wobble 4.52  m_tilt_rms 12  m_tilt_max 45.1  m_chatter 0.0919  landing_err 2.93
+  2. OS-NMF20      flights 3 crashes 0  metric rank 1.83  err 21.2  m_wobble 3.52  m_tilt_rms 10.6  m_tilt_max 30.9  m_chatter 0.0973  landing_err 5.87
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.50  err 19.1  m_wobble 5.94  m_tilt_rms 14.8  m_tilt_max 48.1  m_chatter 0.111  landing_err 1.48
+== eight3d  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF16b     flights 3 crashes 0  metric rank 2.00  err 15  m_wobble 4.09  m_tilt_rms 10.7  m_tilt_max 37.2  m_chatter 0.0832  landing_err 4.89
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.00  err 18.1  m_wobble 3.35  m_tilt_rms 8.92  m_tilt_max 29.1  m_chatter 0.0887  landing_err 5.37
+  3. OS-NMF9       flights 3 crashes 0  metric rank 2.00  err 15.4  m_wobble 4.22  m_tilt_rms 10.1  m_tilt_max 40  m_chatter 0.0787  landing_err 1.61
+== helix 3x  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.67  err 27.7  m_wobble 3  m_tilt_rms 8.43  m_tilt_max 29.8  m_chatter 0.0821  landing_err 3.52
+  2. OS-NMF9       flights 3 crashes 0  metric rank 1.83  err 22.2  m_wobble 3.56  m_tilt_rms 9.05  m_tilt_max 33.6  m_chatter 0.0727  landing_err 1.4
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.50  err 21.8  m_wobble 4.12  m_tilt_rms 10.6  m_tilt_max 32.1  m_chatter 0.0845  landing_err 3.87
+== waypoints  (metrics: legs, overshoot, end_err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.81  legs 100  overshoot 22.1  end_err 16.3  m_wobble 3.17  m_tilt_rms 7.02  m_tilt_max 23.5  m_chatter 0.0746  landing_err 1.63
+  2. OS-NMF20      flights 3 crashes 0  metric rank 1.88  legs 86.7  overshoot 18  end_err 14.1  m_wobble 2.48  m_tilt_rms 5.95  m_tilt_max 24.4  m_chatter 0.078  landing_err 3.67
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 2.31  legs 100  overshoot 15.5  end_err 9.87  m_wobble 4.2  m_tilt_rms 9.83  m_tilt_max 38.1  m_chatter 0.0897  landing_err 5.02
+== overall (mean task place, lower = better)
+  OS-NMF9       rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.62  wins 4  vcircle:1/3 dhelix:1/3 vsine:2/3 fast circle:2/3 lissa32:1/3 eight3d:3/3 helix 3x:2/3 waypoints:1/3
+  OS-NMF20      rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.62  wins 3  vcircle:2/3 dhelix:2/3 vsine:1/3 fast circle:1/3 lissa32:2/3 eight3d:2/3 helix 3x:1/3 waypoints:2/3
+  OS-NMF16b     rounds R1,R2,R3  tasks 8  flights 24  crashes 1  mean place 2.75  wins 1  vcircle:3/3 dhelix:3/3 vsine:3/3 fast circle:3/3 lissa32:3/3 eight3d:1/3 helix 3x:3/3 waypoints:3/3
+
+######## fin6_err
+== vcircle  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.10  jitter 0.0479  tilt_rms 4.2  tilt_max 10.4  err 7.97  wobble 1.63
+  2. Sum9          flights 3 crashes 0  metric rank 2.50  jitter 0.14  tilt_rms 4.77  tilt_max 12  err 7.97  wobble 2.24
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 4.00  jitter 0.0527  tilt_rms 7.1  tilt_max 16.8  err 8.53  wobble 3.01
+  4. OS-NMF20      flights 3 crashes 0  metric rank 4.00  jitter 0.0851  tilt_rms 5.37  tilt_max 12.8  err 11.1  wobble 2.24
+  5. Sum16b        flights 2 crashes 0  metric rank 4.20  jitter 0.218  tilt_rms 5.1  tilt_max 13.5  err 10.1  wobble 2.44
+  6. Sum20         flights 2 crashes 0  metric rank 5.20  jitter 0.0638  tilt_rms 15.2  tilt_max 39.8  err 10.2  wobble 7.47
+== dhelix  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 2.00  jitter 0.0603  tilt_rms 5.43  tilt_max 16.4  err 10.4  wobble 2.14
+  2. Sum9          flights 3 crashes 0  metric rank 2.60  jitter 0.137  tilt_rms 5.73  tilt_max 19.5  err 8.77  wobble 2.85
+  3. OS-NMF9       flights 3 crashes 0  metric rank 2.80  jitter 0.0681  tilt_rms 6  tilt_max 20.7  err 9.5  wobble 2.62
+  4. OS-NMF16b     flights 3 crashes 0  metric rank 3.20  jitter 0.0539  tilt_rms 7.97  tilt_max 22.7  err 9.87  wobble 3.43
+  5. Sum20         flights 2 crashes 0  metric rank 5.00  jitter 0.0542  tilt_rms 13.2  tilt_max 37.2  err 11.2  wobble 6.38
+  6. Sum16b        flights 2 crashes 0  metric rank 5.40  jitter 0.224  tilt_rms 9.1  tilt_max 31.9  err 12.9  wobble 4.13
+== vsine  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 1.80  jitter 0.0715  tilt_rms 8.37  tilt_max 23  err 13.8  wobble 3.23
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.00  jitter 0.0681  tilt_rms 10.7  tilt_max 33.8  err 10.6  wobble 4.43
+  3. Sum9          flights 3 crashes 0  metric rank 3.00  jitter 0.142  tilt_rms 14.1  tilt_max 32.3  err 12.1  wobble 6.26
+  4. OS-NMF16b     flights 3 crashes 0  metric rank 4.20  jitter 0.056  tilt_rms 23  tilt_max 46.2  err 15.1  wobble 10.6
+  5. Sum20         flights 2 crashes 0  metric rank 4.20  jitter 0.0912  tilt_rms 16.4  tilt_max 45  err 17.1  wobble 7.12
+  6. Sum16b        flights 2 crashes 0  metric rank 5.80  jitter 0.199  tilt_rms 24.2  tilt_max 45.9  err 18.4  wobble 11.2
+== fast circle  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. Sum9          flights 3 crashes 0  metric rank 2.60  jitter 0.138  tilt_rms 10  tilt_max 27.6  err 15.6  wobble 3.95
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.80  jitter 0.067  tilt_rms 10.2  tilt_max 24.6  err 24.8  wobble 3.01
+  3. OS-NMF9       flights 3 crashes 0  metric rank 3.60  jitter 0.0598  tilt_rms 10.5  tilt_max 28.9  err 20  wobble 4.02
+  4. Sum20         flights 2 crashes 0  metric rank 4.40  jitter 0.0805  tilt_rms 15.4  tilt_max 31.9  err 19.1  wobble 6.87
+  5. Sum16b        flights 2 crashes 0  metric rank 5.80  jitter 0.213  tilt_rms 18.7  tilt_max 51.4  err 24.4  wobble 8.12
+  6. OS-NMF16b     flights 3 crashes 1  metric rank 1.80  jitter 0.0566  tilt_rms 10.2  tilt_max 23.4  err 16.2  wobble 3.24
+== lissa32  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 2.60  jitter 0.0857  tilt_rms 13.6  tilt_max 30.8  err 21.2  wobble 4.3
+  2. OS-NMF9       flights 3 crashes 0  metric rank 2.80  jitter 0.0667  tilt_rms 14.2  tilt_max 39.3  err 17.3  wobble 4.82
+  3. Sum9          flights 3 crashes 0  metric rank 2.80  jitter 0.135  tilt_rms 13.6  tilt_max 40.4  err 16.4  wobble 4.73
+  4. Sum16b        flights 2 crashes 0  metric rank 4.20  jitter 0.191  tilt_rms 15.8  tilt_max 39  err 20.9  wobble 5.7
+  5. Sum20         flights 2 crashes 0  metric rank 4.20  jitter 0.0591  tilt_rms 17.8  tilt_max 42.5  err 20.8  wobble 7.27
+  6. OS-NMF16b     flights 3 crashes 0  metric rank 4.40  jitter 0.0518  tilt_rms 18.9  tilt_max 48.1  err 19.1  wobble 7.49
+== eight3d  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.60  jitter 0.0731  tilt_rms 11.7  tilt_max 29  err 15.4  wobble 3.87
+  2. Sum9          flights 3 crashes 0  metric rank 2.80  jitter 0.123  tilt_rms 12.5  tilt_max 30.3  err 15.2  wobble 4.08
+  3. OS-NMF20      flights 3 crashes 0  metric rank 3.20  jitter 0.0751  tilt_rms 13.1  tilt_max 29.1  err 18.1  wobble 4.64
+  4. OS-NMF16b     flights 3 crashes 0  metric rank 3.40  jitter 0.0492  tilt_rms 15.6  tilt_max 37.2  err 15  wobble 5.68
+  5. Sum16b        flights 2 crashes 0  metric rank 4.60  jitter 0.227  tilt_rms 14.2  tilt_max 30.9  err 18.1  wobble 4.83
+  6. Sum20         flights 2 crashes 0  metric rank 5.40  jitter 0.0733  tilt_rms 18.6  tilt_max 40.1  err 19.2  wobble 8.22
+== helix 3x  (metrics: jitter, tilt_rms, tilt_max, err, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 2.60  jitter 0.053  tilt_rms 13.2  tilt_max 32.2  err 22.2  wobble 4.58
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.80  jitter 0.0691  tilt_rms 13.1  tilt_max 29.8  err 27.7  wobble 4.48
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 3.00  jitter 0.0505  tilt_rms 15.5  tilt_max 32.1  err 21.8  wobble 5.65
+  4. Sum16b        flights 2 crashes 0  metric rank 3.60  jitter 0.227  tilt_rms 13.7  tilt_max 29.5  err 27.2  wobble 4.83
+  5. Sum9          flights 3 crashes 0  metric rank 4.00  jitter 0.131  tilt_rms 14.7  tilt_max 37.3  err 21.7  wobble 6.03
+  6. Sum20         flights 2 crashes 0  metric rank 5.00  jitter 0.0545  tilt_rms 17.2  tilt_max 44.7  err 22.4  wobble 7.08
+== waypoints  (metrics: jitter, tilt_rms, tilt_max, legs, overshoot, end_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 2.50  jitter 0.0509  tilt_rms 9.07  tilt_max 23.5  legs 100  overshoot 22.1  end_err 16.3
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.83  jitter 0.0495  tilt_rms 12.5  tilt_max 38.1  legs 100  overshoot 15.5  end_err 9.87
+  3. OS-NMF20      flights 3 crashes 0  metric rank 2.83  jitter 0.0759  tilt_rms 7.57  tilt_max 24.4  legs 86.7  overshoot 18  end_err 14.1
+  4. Sum16b        flights 2 crashes 0  metric rank 3.83  jitter 0.241  tilt_rms 10.1  tilt_max 30.2  legs 100  overshoot 23.2  end_err 14.6
+  5. Sum20         flights 2 crashes 0  metric rank 4.50  jitter 0.0733  tilt_rms 13.8  tilt_max 36.8  legs 100  overshoot 25.8  end_err 20.1
+  6. Sum9          flights 3 crashes 0  metric rank 4.50  jitter 0.14  tilt_rms 10.2  tilt_max 27.1  legs 100  overshoot 27.3  end_err 21
+== overall (mean task place, lower = better)
+  OS-NMF9       rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.75  wins 4  vcircle:1/6 dhelix:3/6 vsine:2/6 fast circle:3/6 lissa32:2/6 eight3d:1/6 helix 3x:1/6 waypoints:1/6
+  OS-NMF20      rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 2.12  wins 3  vcircle:4/6 dhelix:1/6 vsine:1/6 fast circle:2/6 lissa32:1/6 eight3d:3/6 helix 3x:2/6 waypoints:3/6
+  Sum9          rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 3.00  wins 1  vcircle:2/6 dhelix:2/6 vsine:3/6 fast circle:1/6 lissa32:3/6 eight3d:2/6 helix 3x:5/6 waypoints:6/6
+  OS-NMF16b     rounds R1,R2,R3  tasks 8  flights 24  crashes 1  mean place 4.00  wins 0  vcircle:3/6 dhelix:4/6 vsine:4/6 fast circle:6/6 lissa32:6/6 eight3d:4/6 helix 3x:3/6 waypoints:2/6
+  Sum16b        rounds R1,R2  tasks 8  flights 16  crashes 0  mean place 4.88  wins 0  vcircle:5/6 dhelix:6/6 vsine:6/6 fast circle:5/6 lissa32:4/6 eight3d:5/6 helix 3x:4/6 waypoints:4/6
+  Sum20         rounds R1,R2  tasks 8  flights 16  crashes 0  mean place 5.25  wins 0  vcircle:6/6 dhelix:5/6 vsine:5/6 fast circle:4/6 lissa32:5/6 eight3d:6/6 helix 3x:6/6 waypoints:5/6
+
+######## fin6_pathlag
+== vcircle  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.33  jitter 0.0479  tilt_rms 4.2  tilt_max 10.4  path 4.2  lag 0.12  wobble 1.63
+  2. Sum9          flights 3 crashes 0  metric rank 2.67  jitter 0.14  tilt_rms 4.77  tilt_max 12  path 4.17  lag 0.133  wobble 2.24
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 3.83  jitter 0.0527  tilt_rms 7.1  tilt_max 16.8  path 5.64  lag 0.12  wobble 3.01
+  4. OS-NMF20      flights 3 crashes 0  metric rank 4.17  jitter 0.0851  tilt_rms 5.37  tilt_max 12.8  path 5.84  lag 0.173  wobble 2.24
+  5. Sum16b        flights 2 crashes 0  metric rank 4.33  jitter 0.218  tilt_rms 5.1  tilt_max 13.5  path 5.64  lag 0.16  wobble 2.44
+  6. Sum20         flights 2 crashes 0  metric rank 4.67  jitter 0.0638  tilt_rms 15.2  tilt_max 39.8  path 6.32  lag 0.1  wobble 7.47
+== dhelix  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 2.33  jitter 0.0603  tilt_rms 5.43  tilt_max 16.4  path 7.42  lag 0.133  wobble 2.14
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.83  jitter 0.0539  tilt_rms 7.97  tilt_max 22.7  path 5.66  lag 0.12  wobble 3.43
+  3. Sum9          flights 3 crashes 0  metric rank 2.83  jitter 0.137  tilt_rms 5.73  tilt_max 19.5  path 5.31  lag 0.133  wobble 2.85
+  4. OS-NMF9       flights 3 crashes 0  metric rank 3.00  jitter 0.0681  tilt_rms 6  tilt_max 20.7  path 7.22  lag 0.12  wobble 2.62
+  5. Sum20         flights 2 crashes 0  metric rank 4.50  jitter 0.0542  tilt_rms 13.2  tilt_max 37.2  path 5.37  lag 0.16  wobble 6.38
+  6. Sum16b        flights 2 crashes 0  metric rank 5.50  jitter 0.224  tilt_rms 9.1  tilt_max 31.9  path 8.03  lag 0.16  wobble 4.13
+== vsine  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.83  jitter 0.0681  tilt_rms 10.7  tilt_max 33.8  path 5.68  lag 0.0667  wobble 4.43
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.00  jitter 0.0715  tilt_rms 8.37  tilt_max 23  path 7.08  lag 0.0933  wobble 3.23
+  3. Sum9          flights 3 crashes 0  metric rank 3.00  jitter 0.142  tilt_rms 14.1  tilt_max 32.3  path 7.35  lag 0.08  wobble 6.26
+  4. Sum20         flights 2 crashes 0  metric rank 4.00  jitter 0.0912  tilt_rms 16.4  tilt_max 45  path 9.15  lag 0.0828  wobble 7.12
+  5. OS-NMF16b     flights 3 crashes 0  metric rank 4.33  jitter 0.056  tilt_rms 23  tilt_max 46.2  path 8.34  lag 0.12  wobble 10.6
+  6. Sum16b        flights 2 crashes 0  metric rank 5.83  jitter 0.199  tilt_rms 24.2  tilt_max 45.9  path 10.7  lag 0.124  wobble 11.2
+== fast circle  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. Sum9          flights 3 crashes 0  metric rank 2.33  jitter 0.138  tilt_rms 10  tilt_max 27.6  path 4.61  lag 0.173  wobble 3.95
+  2. OS-NMF20      flights 3 crashes 0  metric rank 3.33  jitter 0.067  tilt_rms 10.2  tilt_max 24.6  path 10.3  lag 0.28  wobble 3.01
+  3. OS-NMF9       flights 3 crashes 0  metric rank 3.67  jitter 0.0598  tilt_rms 10.5  tilt_max 28.9  path 8.17  lag 0.227  wobble 4.02
+  4. Sum20         flights 2 crashes 0  metric rank 4.00  jitter 0.0805  tilt_rms 15.4  tilt_max 31.9  path 5.21  lag 0.22  wobble 6.87
+  5. Sum16b        flights 2 crashes 0  metric rank 5.67  jitter 0.213  tilt_rms 18.7  tilt_max 51.4  path 8.26  lag 0.26  wobble 8.12
+  6. OS-NMF16b     flights 3 crashes 1  metric rank 2.00  jitter 0.0566  tilt_rms 10.2  tilt_max 23.4  path 5.51  lag 0.183  wobble 3.24
+== lissa32  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 2.50  jitter 0.0667  tilt_rms 14.2  tilt_max 39.3  path 5.26  lag 0.187  wobble 4.82
+  2. Sum9          flights 3 crashes 0  metric rank 2.67  jitter 0.135  tilt_rms 13.6  tilt_max 40.4  path 5.55  lag 0.16  wobble 4.73
+  3. OS-NMF20      flights 3 crashes 0  metric rank 2.83  jitter 0.0857  tilt_rms 13.6  tilt_max 30.8  path 6.14  lag 0.227  wobble 4.3
+  4. OS-NMF16b     flights 3 crashes 0  metric rank 4.17  jitter 0.0518  tilt_rms 18.9  tilt_max 48.1  path 5.7  lag 0.187  wobble 7.49
+  5. Sum16b        flights 2 crashes 0  metric rank 4.25  jitter 0.191  tilt_rms 15.8  tilt_max 39  path 6.23  lag 0.2  wobble 5.7
+  6. Sum20         flights 2 crashes 0  metric rank 4.58  jitter 0.0591  tilt_rms 17.8  tilt_max 42.5  path 6.44  lag 0.2  wobble 7.27
+== eight3d  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.83  jitter 0.0731  tilt_rms 11.7  tilt_max 29  path 7.59  lag 0.16  wobble 3.87
+  2. Sum9          flights 3 crashes 0  metric rank 2.83  jitter 0.123  tilt_rms 12.5  tilt_max 30.3  path 3.99  lag 0.2  wobble 4.08
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 3.33  jitter 0.0492  tilt_rms 15.6  tilt_max 37.2  path 5.87  lag 0.173  wobble 5.68
+  4. OS-NMF20      flights 3 crashes 0  metric rank 3.50  jitter 0.0751  tilt_rms 13.1  tilt_max 29.1  path 8.73  lag 0.187  wobble 4.64
+  5. Sum16b        flights 2 crashes 0  metric rank 4.50  jitter 0.227  tilt_rms 14.2  tilt_max 30.9  path 6.17  lag 0.2  wobble 4.83
+  6. Sum20         flights 2 crashes 0  metric rank 5.00  jitter 0.0733  tilt_rms 18.6  tilt_max 40.1  path 7.16  lag 0.2  wobble 8.22
+== helix 3x  (metrics: jitter, tilt_rms, tilt_max, path, lag, wobble)
+  1. OS-NMF16b     flights 3 crashes 0  metric rank 2.67  jitter 0.0505  tilt_rms 15.5  tilt_max 32.1  path 7.34  lag 0.213  wobble 5.65
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.83  jitter 0.0691  tilt_rms 13.1  tilt_max 29.8  path 7.64  lag 0.293  wobble 4.48
+  3. OS-NMF9       flights 3 crashes 0  metric rank 2.83  jitter 0.053  tilt_rms 13.2  tilt_max 32.2  path 8.86  lag 0.213  wobble 4.58
+  4. Sum16b        flights 2 crashes 0  metric rank 3.83  jitter 0.227  tilt_rms 13.7  tilt_max 29.5  path 8.63  lag 0.286  wobble 4.83
+  5. Sum9          flights 3 crashes 0  metric rank 4.00  jitter 0.131  tilt_rms 14.7  tilt_max 37.3  path 7.48  lag 0.213  wobble 6.03
+  6. Sum20         flights 2 crashes 0  metric rank 4.83  jitter 0.0545  tilt_rms 17.2  tilt_max 44.7  path 7.83  lag 0.22  wobble 7.08
+== waypoints  (metrics: jitter, tilt_rms, tilt_max, legs, overshoot, end_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 2.50  jitter 0.0509  tilt_rms 9.07  tilt_max 23.5  legs 100  overshoot 22.1  end_err 16.3
+  2. OS-NMF16b     flights 3 crashes 0  metric rank 2.83  jitter 0.0495  tilt_rms 12.5  tilt_max 38.1  legs 100  overshoot 15.5  end_err 9.87
+  3. OS-NMF20      flights 3 crashes 0  metric rank 2.83  jitter 0.0759  tilt_rms 7.57  tilt_max 24.4  legs 86.7  overshoot 18  end_err 14.1
+  4. Sum16b        flights 2 crashes 0  metric rank 3.83  jitter 0.241  tilt_rms 10.1  tilt_max 30.2  legs 100  overshoot 23.2  end_err 14.6
+  5. Sum20         flights 2 crashes 0  metric rank 4.50  jitter 0.0733  tilt_rms 13.8  tilt_max 36.8  legs 100  overshoot 25.8  end_err 20.1
+  6. Sum9          flights 3 crashes 0  metric rank 4.50  jitter 0.14  tilt_rms 10.2  tilt_max 27.1  legs 100  overshoot 27.3  end_err 21
+== overall (mean task place, lower = better)
+  OS-NMF9       rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.88  wins 5  vcircle:1/6 dhelix:4/6 vsine:1/6 fast circle:3/6 lissa32:1/6 eight3d:1/6 helix 3x:3/6 waypoints:1/6
+  OS-NMF20      rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 2.62  wins 1  vcircle:4/6 dhelix:1/6 vsine:2/6 fast circle:2/6 lissa32:3/6 eight3d:4/6 helix 3x:2/6 waypoints:3/6
+  Sum9          rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 3.00  wins 1  vcircle:2/6 dhelix:3/6 vsine:3/6 fast circle:1/6 lissa32:2/6 eight3d:2/6 helix 3x:5/6 waypoints:6/6
+  OS-NMF16b     rounds R1,R2,R3  tasks 8  flights 24  crashes 1  mean place 3.25  wins 1  vcircle:3/6 dhelix:2/6 vsine:5/6 fast circle:6/6 lissa32:4/6 eight3d:3/6 helix 3x:1/6 waypoints:2/6
+  Sum16b        rounds R1,R2  tasks 8  flights 16  crashes 0  mean place 5.00  wins 0  vcircle:5/6 dhelix:6/6 vsine:6/6 fast circle:5/6 lissa32:5/6 eight3d:5/6 helix 3x:4/6 waypoints:4/6
+  Sum20         rounds R1,R2  tasks 8  flights 16  crashes 0  mean place 5.25  wins 0  vcircle:6/6 dhelix:5/6 vsine:4/6 fast circle:4/6 lissa32:6/6 eight3d:6/6 helix 3x:6/6 waypoints:5/6
+
+######## fin6_mission
+== vcircle  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.58  err 7.97  m_wobble 1.62  m_tilt_rms 3.65  m_tilt_max 13.1  m_chatter 0.0492  landing_err 3.33
+  2. Sum9          flights 3 crashes 0  metric rank 2.75  err 7.97  m_wobble 2.2  m_tilt_rms 4.17  m_tilt_max 12.8  m_chatter 0.152  landing_err 3.78
+  3. OS-NMF20      flights 3 crashes 0  metric rank 3.33  err 11.1  m_wobble 1.79  m_tilt_rms 4.1  m_tilt_max 12.8  m_chatter 0.0721  landing_err 4.83
+  4. Sum16b        flights 2 crashes 0  metric rank 3.83  err 10.1  m_wobble 2.44  m_tilt_rms 5.02  m_tilt_max 16.5  m_chatter 0.288  landing_err 2.39
+  5. OS-NMF16b     flights 3 crashes 0  metric rank 4.33  err 8.53  m_wobble 3.76  m_tilt_rms 7.96  m_tilt_max 27.3  m_chatter 0.063  landing_err 6.15
+  6. Sum20         flights 2 crashes 0  metric rank 5.17  err 10.2  m_wobble 6.12  m_tilt_rms 12.3  m_tilt_max 39.8  m_chatter 0.0946  landing_err 4.76
+== dhelix  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.83  err 9.5  m_wobble 2.33  m_tilt_rms 5.01  m_tilt_max 20.7  m_chatter 0.0548  landing_err 1.29
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.33  err 10.4  m_wobble 1.83  m_tilt_rms 4.39  m_tilt_max 16.4  m_chatter 0.056  landing_err 6.35
+  3. Sum9          flights 3 crashes 0  metric rank 3.00  err 8.77  m_wobble 2.74  m_tilt_rms 5.17  m_tilt_max 19.5  m_chatter 0.162  landing_err 4.36
+  4. OS-NMF16b     flights 3 crashes 0  metric rank 3.50  err 9.87  m_wobble 2.85  m_tilt_rms 6.52  m_tilt_max 23.3  m_chatter 0.0627  landing_err 3.37
+  5. Sum16b        flights 2 crashes 0  metric rank 4.83  err 12.9  m_wobble 3.9  m_tilt_rms 8.44  m_tilt_max 31.9  m_chatter 0.289  landing_err 2.25
+  6. Sum20         flights 2 crashes 0  metric rank 5.50  err 11.2  m_wobble 5.23  m_tilt_rms 10.7  m_tilt_max 42.3  m_chatter 0.088  landing_err 7.07
+== vsine  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 1.83  err 10.6  m_wobble 3.63  m_tilt_rms 7.75  m_tilt_max 33.8  m_chatter 0.0737  landing_err 2.14
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.00  err 13.8  m_wobble 2.31  m_tilt_rms 5.47  m_tilt_max 23  m_chatter 0.074  landing_err 5.01
+  3. Sum9          flights 3 crashes 0  metric rank 3.00  err 12.1  m_wobble 4.32  m_tilt_rms 8.85  m_tilt_max 32.3  m_chatter 0.175  landing_err 3.35
+  4. Sum16b        flights 2 crashes 0  metric rank 4.33  err 18.4  m_wobble 5.67  m_tilt_rms 12.4  m_tilt_max 45.9  m_chatter 0.286  landing_err 1.4
+  5. Sum20         flights 2 crashes 0  metric rank 4.67  err 17.1  m_wobble 6.44  m_tilt_rms 13.2  m_tilt_max 45  m_chatter 0.0987  landing_err 5.42
+  6. OS-NMF16b     flights 3 crashes 0  metric rank 5.17  err 15.1  m_wobble 6.31  m_tilt_rms 14.1  m_tilt_max 46.4  m_chatter 0.101  landing_err 13.5
+== fast circle  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. Sum9          flights 3 crashes 0  metric rank 2.50  err 15.6  m_wobble 3.28  m_tilt_rms 7.32  m_tilt_max 28  m_chatter 0.167  landing_err 3.15
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.83  err 24.8  m_wobble 2.33  m_tilt_rms 7.05  m_tilt_max 24.5  m_chatter 0.0779  landing_err 6.01
+  3. OS-NMF9       flights 3 crashes 0  metric rank 3.00  err 20  m_wobble 3.32  m_tilt_rms 7.9  m_tilt_max 28.9  m_chatter 0.0881  landing_err 1.7
+  4. Sum20         flights 2 crashes 0  metric rank 4.17  err 19.1  m_wobble 5.79  m_tilt_rms 12.4  m_tilt_max 31.9  m_chatter 0.102  landing_err 3.94
+  5. Sum16b        flights 2 crashes 0  metric rank 5.50  err 24.4  m_wobble 6.03  m_tilt_rms 13.6  m_tilt_max 51.4  m_chatter 0.277  landing_err 4.86
+  6. OS-NMF16b     flights 3 crashes 1  metric rank 3.00  err 16.2  m_wobble 3.1  m_tilt_rms 8.52  m_tilt_max 30.9  m_chatter 0.0689  landing_err 5.21
+== lissa32  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 2.17  err 17.3  m_wobble 4.52  m_tilt_rms 12  m_tilt_max 45.1  m_chatter 0.0919  landing_err 2.93
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.67  err 21.2  m_wobble 3.52  m_tilt_rms 10.6  m_tilt_max 30.9  m_chatter 0.0973  landing_err 5.87
+  3. Sum9          flights 3 crashes 0  metric rank 3.67  err 16.4  m_wobble 5.01  m_tilt_rms 12.4  m_tilt_max 53.9  m_chatter 0.177  landing_err 3.38
+  4. OS-NMF16b     flights 3 crashes 0  metric rank 3.83  err 19.1  m_wobble 5.94  m_tilt_rms 14.8  m_tilt_max 48.1  m_chatter 0.111  landing_err 1.48
+  5. Sum16b        flights 2 crashes 0  metric rank 4.33  err 20.9  m_wobble 4.91  m_tilt_rms 12.7  m_tilt_max 39  m_chatter 0.279  landing_err 6.57
+  6. Sum20         flights 2 crashes 0  metric rank 4.33  err 20.8  m_wobble 5.95  m_tilt_rms 14.3  m_tilt_max 42.5  m_chatter 0.112  landing_err 4.93
+== eight3d  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF20      flights 3 crashes 0  metric rank 2.67  err 18.1  m_wobble 3.35  m_tilt_rms 8.92  m_tilt_max 29.1  m_chatter 0.0887  landing_err 5.37
+  2. Sum9          flights 3 crashes 0  metric rank 2.83  err 15.2  m_wobble 3.85  m_tilt_rms 9.58  m_tilt_max 35.7  m_chatter 0.164  landing_err 3.75
+  3. OS-NMF9       flights 3 crashes 0  metric rank 3.00  err 15.4  m_wobble 4.22  m_tilt_rms 10.1  m_tilt_max 40  m_chatter 0.0787  landing_err 1.61
+  4. OS-NMF16b     flights 3 crashes 0  metric rank 3.50  err 15  m_wobble 4.09  m_tilt_rms 10.7  m_tilt_max 37.2  m_chatter 0.0832  landing_err 4.89
+  5. Sum16b        flights 2 crashes 0  metric rank 4.00  err 18.1  m_wobble 4.02  m_tilt_rms 10.5  m_tilt_max 31  m_chatter 0.281  landing_err 3.86
+  6. Sum20         flights 2 crashes 0  metric rank 5.00  err 19.2  m_wobble 6.24  m_tilt_rms 13.8  m_tilt_max 40.1  m_chatter 0.104  landing_err 1.94
+== helix 3x  (metrics: err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 2.17  err 22.2  m_wobble 3.56  m_tilt_rms 9.05  m_tilt_max 33.6  m_chatter 0.0727  landing_err 1.4
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.50  err 27.7  m_wobble 3  m_tilt_rms 8.43  m_tilt_max 29.8  m_chatter 0.0821  landing_err 3.52
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 3.33  err 21.8  m_wobble 4.12  m_tilt_rms 10.6  m_tilt_max 32.1  m_chatter 0.0845  landing_err 3.87
+  4. Sum9          flights 3 crashes 0  metric rank 3.83  err 21.7  m_wobble 4.47  m_tilt_rms 10.1  m_tilt_max 37.3  m_chatter 0.177  landing_err 3.58
+  5. Sum16b        flights 2 crashes 0  metric rank 4.50  err 27.2  m_wobble 4.16  m_tilt_rms 10.6  m_tilt_max 29.5  m_chatter 0.289  landing_err 7.42
+  6. Sum20         flights 2 crashes 0  metric rank 4.67  err 22.4  m_wobble 4.91  m_tilt_rms 11.4  m_tilt_max 44.7  m_chatter 0.086  landing_err 2.35
+== waypoints  (metrics: legs, overshoot, end_err, m_wobble, m_tilt_rms, m_tilt_max, m_chatter, landing_err)
+  1. OS-NMF9       flights 3 crashes 0  metric rank 2.12  legs 100  overshoot 22.1  end_err 16.3  m_wobble 3.17  m_tilt_rms 7.02  m_tilt_max 23.5  m_chatter 0.0746  landing_err 1.63
+  2. OS-NMF20      flights 3 crashes 0  metric rank 2.38  legs 86.7  overshoot 18  end_err 14.1  m_wobble 2.48  m_tilt_rms 5.95  m_tilt_max 24.4  m_chatter 0.078  landing_err 3.67
+  3. OS-NMF16b     flights 3 crashes 0  metric rank 3.62  legs 100  overshoot 15.5  end_err 9.87  m_wobble 4.2  m_tilt_rms 9.83  m_tilt_max 38.1  m_chatter 0.0897  landing_err 5.02
+  4. Sum9          flights 3 crashes 0  metric rank 4.00  legs 100  overshoot 27.3  end_err 21  m_wobble 3.9  m_tilt_rms 8.04  m_tilt_max 27  m_chatter 0.163  landing_err 2.44
+  5. Sum16b        flights 2 crashes 0  metric rank 4.12  legs 100  overshoot 23.2  end_err 14.6  m_wobble 3.7  m_tilt_rms 8.3  m_tilt_max 30.2  m_chatter 0.298  landing_err 5.59
+  6. Sum20         flights 2 crashes 0  metric rank 4.75  legs 100  overshoot 25.8  end_err 20.1  m_wobble 5.34  m_tilt_rms 11.3  m_tilt_max 36.7  m_chatter 0.098  landing_err 3.94
+== overall (mean task place, lower = better)
+  OS-NMF9       rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 1.50  wins 6  vcircle:1/6 dhelix:1/6 vsine:1/6 fast circle:3/6 lissa32:1/6 eight3d:3/6 helix 3x:1/6 waypoints:1/6
+  OS-NMF20      rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 2.00  wins 1  vcircle:3/6 dhelix:2/6 vsine:2/6 fast circle:2/6 lissa32:2/6 eight3d:1/6 helix 3x:2/6 waypoints:2/6
+  Sum9          rounds R1,R2,R3  tasks 8  flights 24  crashes 0  mean place 2.75  wins 1  vcircle:2/6 dhelix:3/6 vsine:3/6 fast circle:1/6 lissa32:3/6 eight3d:2/6 helix 3x:4/6 waypoints:4/6
+  OS-NMF16b     rounds R1,R2,R3  tasks 8  flights 24  crashes 1  mean place 4.38  wins 0  vcircle:5/6 dhelix:4/6 vsine:6/6 fast circle:6/6 lissa32:4/6 eight3d:4/6 helix 3x:3/6 waypoints:3/6
+  Sum16b        rounds R1,R2  tasks 8  flights 16  crashes 0  mean place 4.75  wins 0  vcircle:4/6 dhelix:5/6 vsine:4/6 fast circle:5/6 lissa32:5/6 eight3d:5/6 helix 3x:5/6 waypoints:5/6
+  Sum20         rounds R1,R2  tasks 8  flights 16  crashes 0  mean place 5.62  wins 0  vcircle:6/6 dhelix:6/6 vsine:5/6 fast circle:4/6 lissa32:6/6 eight3d:6/6 helix 3x:6/6 waypoints:6/6
