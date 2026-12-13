@@ -671,17 +671,19 @@ int run_waypoint(DEVICE& dev, ACTOR& actor, BUFFER& buffer, TI episodes, RNG& rn
 struct TrackPattern{
     int id = 0;  // 0 circle, 1 eight, 2 sine, 3 isine, 4 swave, 5 square, 6 triangle, 7 diamond;
                  // generalisation set (track_patterns.py): 8 spiral, 9 lissa32, 10 trefoil, 11 clover,
-                 // 12 cardioid, 13 spiro, 14 ellipse, 15 helix, 16 vcircle, 17 dhelix, 18 vsine
+                 // 12 cardioid, 13 spiro, 14 ellipse, 15 helix, 16 vcircle, 17 dhelix, 18 vsine;
+                 // harder-task additions (2026-12-06, not in "gen"): 19 eight3d, 20 rand3d
     T size = 1, speed = 1;
     T c = 1, s = 0, mirror = 1;  // heading and mirror
     T a0 = 0;                    // phase (circle, eight, sine)
     T ph[3] = {0, 0, 0}, kf[3] = {1, 1, 1};  // isine phases and wavelength factors
+    double rph[3][3] = {{0, 0, 0}, {1, 1, 1}, {2, 2, 2}}, rkf[3][3] = {{1, 1, 1}, {1, 1, 1}, {1, 1, 1}};  // rand3d (nominal)
     T vx[4] = {}, vy[4] = {};    // polygon vertices (local frame)
     int nv = 0;
-    static constexpr int N = 19, N_HELD_OUT = 8;  // "all" = the first 8, "gen" = the generalisation set
+    static constexpr int N = 21, N_HELD_OUT = 8, N_GEN_END = 19;  // "all" = the first 8, "gen" = ids 8-18
     static constexpr const char* NAMES[N] = {"circle", "eight", "sine", "isine", "swave", "square", "triangle", "diamond",
                                              "spiral", "lissa32", "trefoil", "clover", "cardioid", "spiro", "ellipse",
-                                             "helix", "vcircle", "dhelix", "vsine"};
+                                             "helix", "vcircle", "dhelix", "vsine", "eight3d", "rand3d"};
     // generalisation set: angular rate (rad/s), spiral constants, lap time, base position (local frame)
     T gen_w() const {
         const double sp = speed, sz = size, v0 = 0.3 * sp;
@@ -695,6 +697,8 @@ struct TrackPattern{
             case 15: return (T)(v0 / (0.4 * sz));
             case 16: return (T)(v0 / (0.25 * sz));
             case 17: return (T)(v0 / (0.4 * sz));
+            case 19: return (T)(v0 / (0.40 * sz));  // mean path speed v0 (track_patterns.py)
+            case 20: return (T)(v0 / (0.41 * sz));
             default: return 0;
         }
     }
@@ -732,6 +736,12 @@ struct TrackPattern{
         if(id == 15){ const double R = 0.4 * sz; b[0] = R * std::cos(a); b[1] = R * std::sin(a); b[2] = 0.15 * sz * std::sin(a); return; }
         if(id == 16){ const double R = 0.25 * sz; b[0] = R * std::cos(a); b[2] = R * std::sin(a); return; }
         if(id == 17){ const double R = 0.4 * sz, bb = w * t; b[0] = R * std::cos(bb); b[1] = R * std::sin(bb); b[2] = 0.25 * sz * std::cos(2 * M_PI * t / lap_time()); return; }
+        if(id == 19){ b[0] = 0.4 * sz * std::sin(a); b[1] = 0.2 * sz * std::sin(2 * a); b[2] = 0.15 * sz * std::sin(a); return; }
+        if(id == 20){
+            const double amps[3][3] = {{0.30, 0.12, 0.05}, {0.30, 0.12, 0.05}, {0.10, 0.05, 0.02}}, mul[3] = {1.0, 2.1, 3.3};
+            for(int k = 0; k < 3; k++) for(int j = 0; j < 3; j++) b[k] += amps[k][j] * sz * std::sin(mul[j] * rkf[k][j] * a + rph[k][j]);
+            return;
+        }
         if(id == 18){ const double v = 0.3 * speed, k_ = 2 * M_PI / (0.8 * sz); b[0] = v * t; b[2] = 0.15 * sz * std::sin(k_ * v * t + a0); return; }
     }
     void setup(){
@@ -831,7 +841,7 @@ int run_pattern(DEVICE& dev, ACTOR& actor, BUFFER& buffer, TI episodes, RNG& rng
     for(int id = 0; id < TrackPattern::N; id++){
         const std::string name = TrackPattern::NAMES[id];
         if(want == "all"){ if(id >= TrackPattern::N_HELD_OUT) continue; }
-        else if(want == "gen"){ if(id < TrackPattern::N_HELD_OUT) continue; }
+        else if(want == "gen"){ if(id < TrackPattern::N_HELD_OUT || id >= TrackPattern::N_GEN_END) continue; }
         else if(("," + want + ",").find("," + name + ",") == std::string::npos) continue;
         // a random stream per pattern: its results do not depend on which other patterns ran
         rng = rlt::random::default_engine(DEVICE::SPEC::RANDOM(), 12345 + id);
@@ -861,9 +871,13 @@ int run_pattern(DEVICE& dev, ACTOR& actor, BUFFER& buffer, TI episodes, RNG& rng
             pat.mirror = U(0, 1) < 0.5 ? -1 : 1;
             pat.a0 = U(0, 2 * (T)M_PI);
             for(int j = 0; j < 3; j++){ pat.ph[j] = U(0, 2 * (T)M_PI); pat.kf[j] = U(0.85, 1.15); }
+            if(id == 20){  // a new random curve per episode (drawn only for rand3d: other patterns' streams unchanged)
+                for(int k = 0; k < 3; k++) for(int j = 0; j < 3; j++){ pat.rph[k][j] = U(0, 2 * (T)M_PI); pat.rkf[k][j] = U(0.8, 1.2); }
+            }
             if(fixed){  // heading 0, no mirror, phases 0, wavelength factors 1 (track_patterns.py, seed None)
                 pat.c = 1; pat.s = 0; pat.mirror = 1; pat.a0 = 0;
                 for(int j = 0; j < 3; j++){ pat.ph[j] = 0; pat.kf[j] = 1; }
+                for(int k = 0; k < 3; k++) for(int j = 0; j < 3; j++){ pat.rph[k][j] = k; pat.rkf[k][j] = 1; }
             }
             pat.setup();
             pat.events(duration, ev);

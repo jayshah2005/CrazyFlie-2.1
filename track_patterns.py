@@ -28,6 +28,12 @@ leaving the horizontal plane. Each moves at about 0.3 m/s along the path at spee
   vcircle   vertical circle r 0.25 m in the x-z plane
   dhelix    descending helix: circle r 0.4 m, one turn down 0.5 m, one turn back up (starts high)
   vsine     forward 0.3 m/s, height 0.15 sin(2 pi x / 0.8 m)
+
+Harder-task additions (2026-12-06; not in the generalisation set, so earlier "gen" runs stay comparable):
+  eight3d   3D figure-eight: x 0.4 sin a, y 0.2 sin 2a, z 0.15 sin a (one loop high, one low)
+  rand3d    random smooth 3D curve: per axis 3 sines (x, y amplitudes 0.30 / 0.12 / 0.05 m, z 0.10 /
+            0.05 / 0.02 m; frequencies x 1, 2.1, 3.3, each x 0.8-1.2, random phases from the seed);
+            not periodic, a new path for every seed (seed None: the nominal curve)
 Their velocities are central differences of the positions (h = 1 ms), as in the C++ port.
 
 Speeds scale with `speed`, lengths with `size`. One lap: the closed shapes once round, sine and
@@ -41,8 +47,8 @@ import random
 
 NAMES = ['circle', 'eight', 'sine', 'isine', 'swave', 'square', 'triangle', 'diamond',
          'spiral', 'lissa32', 'trefoil', 'clover', 'cardioid', 'spiro', 'ellipse',
-         'helix', 'vcircle', 'dhelix', 'vsine']
-GENERALISE = NAMES[8:]   # the generalisation set
+         'helix', 'vcircle', 'dhelix', 'vsine', 'eight3d', 'rand3d']
+GENERALISE = NAMES[8:19]   # the generalisation set (eight3d, rand3d are later additions)
 H_DIFF = 1e-3            # central-difference step for the generalisation set's velocities
 
 
@@ -60,6 +66,10 @@ class TrackPattern:
         rng = random.Random(seed) if seed is not None else None
         self.ph = [rng.uniform(0, 2 * math.pi) if rng else 0.0 for _ in range(3)]
         self.kf = [rng.uniform(0.85, 1.15) if rng else 1.0 for _ in range(3)]
+        # rand3d: phases and frequency factors per axis and term (drawn after the isine values, so
+        # the isine paths of a seed are unchanged; seed None: phases 0 / 1 / 2 per axis, factors 1)
+        self.rph = [[rng.uniform(0, 2 * math.pi) if rng else float(k) for _ in range(3)] for k in range(3)]
+        self.rkf = [[rng.uniform(0.8, 1.2) if rng else 1.0 for _ in range(3)] for _ in range(3)]
         L = 0.6 * size
         self.verts = {5: [(0, 0), (L, 0), (L, L), (0, L)],
                       6: [(0, 0), (L, 0), (L / 2, L * math.sqrt(3) / 2)],
@@ -99,7 +109,10 @@ class TrackPattern:
         v0 = 0.3 * sp
         return {9: 0.5 * sp / (sz * math.hypot(3 * 0.4, 2 * 0.3)), 10: v0 / (2.2 * 0.4 * sz), 11: v0 / (1.54 * 0.4 * sz),
                 12: v0 / (1.27 * 0.3 * sz), 13: 0.6 * sp / sz, 14: 0.8 * sp / sz, 15: v0 / (0.4 * sz),
-                16: v0 / (0.25 * sz), 17: v0 / (0.4 * sz)}.get(self.id, 0.0)
+                16: v0 / (0.25 * sz), 17: v0 / (0.4 * sz),
+                # mean path speed v0: |d base / da| averaged over a lap is 0.40 (eight3d) and about 0.41
+                # (rand3d, nominal) times the size
+                19: v0 / (0.40 * sz), 20: v0 / (0.41 * sz)}.get(self.id, 0.0)
 
     def _gen_lap(self) -> float:
         w = self._gen_w()
@@ -146,6 +159,12 @@ class TrackPattern:
         if i == 16:
             R = 0.25 * sz
             return R * math.cos(a), 0.0, R * math.sin(a)
+        if i == 19:
+            return 0.4 * sz * math.sin(a), 0.2 * sz * math.sin(2 * a), 0.15 * sz * math.sin(a)
+        if i == 20:
+            amps = ((0.30, 0.12, 0.05), (0.30, 0.12, 0.05), (0.10, 0.05, 0.02))
+            return tuple(sum(A * sz * math.sin(m * f * a + ph) for A, m, f, ph in
+                             zip(amps[k], (1.0, 2.1, 3.3), self.rkf[k], self.rph[k])) for k in range(3))
         if i == 17:
             R, lap = 0.4 * sz, self._gen_lap()
             b = w * t   # always starts at the top: no phase

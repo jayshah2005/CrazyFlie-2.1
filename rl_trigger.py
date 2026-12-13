@@ -485,9 +485,18 @@ class MissionProfile:
             # pattern centred on the take-off point, and vertically on --height
             self.start = (-(x0 + x1) / 2, -(y0 + y1) / 2, -(z0 + z1) / 2)
             self.z_low = args.height + self.start[2] + z0
-            (ex, ey, ez), _ = self.pattern.at(self.t_pattern)
+            (ex, ey, ez), v_end = self.pattern.at(self.t_pattern)
             self.end = (self.start[0] + ex, self.start[1] + ey, self.start[2] + ez)
             self.t_back_p = max(2.0, math.hypot(self.end[0], self.end[1], self.end[2]) / 0.25)
+            # Return to the centre (2026-12-07): smooth by default, a cubic (Hermite) from the pattern's
+            # end point and velocity to the centre at rest, so the target velocity does not jump when the
+            # pattern ends (the jump flipped the drone twice after fast lissa32 flights); its first
+            # braking is about 4 v / T, so T >= 1.6 v keeps it near 2.5 m/s^2. --hard-return: the old
+            # straight line at constant speed (every flight before 2026-12-07 16:30).
+            self.smooth_return = not args.hard_return
+            self.v_end = tuple(v_end)
+            if self.smooth_return:
+                self.t_back_p = max(self.t_back_p, 1.6 * math.hypot(*self.v_end))
 
     def middle(self):
         """Duration of the part between the first hover and the second."""
@@ -541,9 +550,17 @@ class MissionProfile:
                     return 'pattern', (sx + px, sy + py, H + sz + pz), (vx, vy, vz)
                 t -= self.t_pattern
                 ex, ey, ez = self.end
-                f = t / self.t_back_p
+                T = self.t_back_p
+                f = t / T
+                if self.smooth_return:
+                    # Hermite from (end, v_end) to (centre, 0) over T
+                    h00, h10 = 2 * f ** 3 - 3 * f ** 2 + 1, f ** 3 - 2 * f ** 2 + f
+                    d00, d10 = (6 * f ** 2 - 6 * f) / T, 3 * f ** 2 - 4 * f + 1
+                    vx, vy, vz = self.v_end
+                    return ('back', (h00 * ex + h10 * T * vx, h00 * ey + h10 * T * vy, H + h00 * ez + h10 * T * vz),
+                            (d00 * ex + d10 * vx, d00 * ey + d10 * vy, d00 * ez + d10 * vz))
                 return ('back', (ex * (1 - f), ey * (1 - f), H + ez * (1 - f)),
-                        (-ex / self.t_back_p, -ey / self.t_back_p, -ez / self.t_back_p))
+                        (-ex / T, -ey / T, -ez / T))
             t -= self.middle()
             if t < self.t_hover2:
                 return 'hover2', (0.0, 0.0, H), (0.0, 0.0, 0.0)
@@ -1052,7 +1069,7 @@ def flight_meta(args):
             meta.update(pattern=args.pattern, pattern_speed=args.pattern_speed, pattern_size=args.pattern_size,
                         pattern_laps=args.pattern_laps or default_pattern_laps(args.pattern),
                         pattern_heading=args.pattern_heading, pattern_mirror=args.pattern_mirror,
-                        pattern_seed=args.pattern_seed)
+                        pattern_seed=args.pattern_seed, pattern_return='hard' if args.hard_return else 'smooth')
         elif args.waypoints:
             meta.update(waypoints=args.waypoints, dwell=args.dwell)
         else:
@@ -1191,6 +1208,10 @@ if __name__ == '__main__':
                         help='mission --pattern: speed scale (default 1; the simulation test uses 0.5, 1, 1.5)')
     parser.add_argument('--pattern-size', type=float, default=1.0,
                         help='mission --pattern: size scale (default 1)')
+    parser.add_argument('--hard-return', action='store_true',
+                        help='mission --pattern: return to the centre on a straight line at constant speed, the '
+                             'target velocity jumping when the pattern ends (default before 2026-12-07 16:30); '
+                             'default: a smooth return from the end velocity to rest')
     parser.add_argument('--pattern-laps', type=float, default=0.0,
                         help='mission --pattern: laps (default 1; sine, isine, vsine and vcircle 2)')
     parser.add_argument('--pattern-heading', type=float, default=0.0,
