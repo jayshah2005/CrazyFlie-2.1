@@ -1,0 +1,27 @@
+# 20 objectives (2026-12-07; l2f/docs/objectives16_redesign_plan.md): the second 16-objective set
+# (ablation_obj16b.txt) + motor chatter (zig-zag), power above hover, height bias (1 s low-pass height error), yaw bias
+# (1 s low-pass sin yaw). Weights 2 % of the per-step cost each (measure_terms with the flown OS-NMF9 actor). Same
+# methods and build as ablation_obj16b.txt.
+# Run: python l2f/sim/ablation.py --study l2f/sim/ablation_obj20.txt --build l2f/out/builds/py/E_nb200_obj20/src \
+#        --seeds 70 71 72 73 74 75 76 77 --jobs 8 --out l2f/out/runs/ablation_obj20_20261207
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+# the 3 penalties kept from the first 16-objective set (no splits: L2F_SPLIT_PARTS off)
+common L2F_W_ANG_VEL=0.03 L2F_W_LIN_ACC=0.01 L2F_W_HEADROOM=20
+common L2F_W_LAG=18 L2F_W_ACC_MATCH=0.02 L2F_W_OVERSHOOT=23 L2F_W_ROCKING=3
+common L2F_W_ZIGZAG=0.11 L2F_W_POWER=0.48 L2F_W_HEIGHT_BIAS=27 L2F_W_YAW_BIAS=0.6
+
+arm  osnmfpga_r4_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 4 --split-critic --critic-hidden 16
+arm  sum_split16           --moo parts --parts 0 --total 1 --agg sum --split-critic --critic-hidden 16
+arm  alignedmtl_split16    --moo parts --parts 0 --total 1 --agg aligned_mtl --split-critic --critic-hidden 16
+arm  upgrad_split16        --moo parts --parts 0 --total 1 --agg upgrad --split-critic --critic-hidden 16
+arm  td3_spl_ctanh         --critic-act tanh
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5

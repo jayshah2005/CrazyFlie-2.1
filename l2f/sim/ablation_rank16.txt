@@ -1,0 +1,39 @@
+# OS-NMF-PGA rank sweep, 16 objectives (2026-12-11, user: reviewers will ask for the best rank). Sensitivity
+# analysis, not tuning: the main comparison and the flown policies stay at rank 4, fixed before flying.
+# Ranks 1..16 (rank 16 = rank None: TorchJD-PGA uses min(available, rank), so None and K pick the same directions).
+# Recipe, build, critic (16-wide split, total term on), seeds 70-77 and tests as l2f/sim/ablation_obj16b.txt.
+# OS-NMF step length is 1/sqrt(rank); the actor uses Adam, which largely cancels a constant gradient scale.
+# Run on the Dell (all three sets at once, {9: 16, 16: 28, 20: 36} jobs = 80 of 96 threads):
+#   python l2f/sim/ablation.py --study l2f/sim/ablation_rank16.txt --build l2f/out/builds/py/E_nb200_obj20/src \
+#        --seeds 70 71 72 73 74 75 76 77 --jobs 28 --out l2f/out/runs/ablation_rank16_20261211
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+# the 3 penalties kept from the first 16-objective set (no splits: L2F_SPLIT_PARTS off)
+common L2F_W_ANG_VEL=0.03 L2F_W_LIN_ACC=0.01 L2F_W_HEADROOM=20
+common L2F_W_LAG=18 L2F_W_ACC_MATCH=0.02 L2F_W_OVERSHOOT=23 L2F_W_ROCKING=3
+
+arm  osnmfpga_r1_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 1 --split-critic --critic-hidden 16
+arm  osnmfpga_r2_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 2 --split-critic --critic-hidden 16
+arm  osnmfpga_r3_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 3 --split-critic --critic-hidden 16
+arm  osnmfpga_r4_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 4 --split-critic --critic-hidden 16
+arm  osnmfpga_r5_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 5 --split-critic --critic-hidden 16
+arm  osnmfpga_r6_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 6 --split-critic --critic-hidden 16
+arm  osnmfpga_r7_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 7 --split-critic --critic-hidden 16
+arm  osnmfpga_r8_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 8 --split-critic --critic-hidden 16
+arm  osnmfpga_r9_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 9 --split-critic --critic-hidden 16
+arm  osnmfpga_r10_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 10 --split-critic --critic-hidden 16
+arm  osnmfpga_r11_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 11 --split-critic --critic-hidden 16
+arm  osnmfpga_r12_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 12 --split-critic --critic-hidden 16
+arm  osnmfpga_r13_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 13 --split-critic --critic-hidden 16
+arm  osnmfpga_r14_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 14 --split-critic --critic-hidden 16
+arm  osnmfpga_r15_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 15 --split-critic --critic-hidden 16
+arm  osnmfpga_r16_split16   --moo parts --parts 0 --total 1 --agg osnmf_pga --rank 16 --split-critic --critic-hidden 16
+
+test plain    L2F_DRAG_MAX=0 L2F_MOTOR_TAU_MAX=0 L2F_GAIN_WALK=0
+test simopts
+wtest wp05L   L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
