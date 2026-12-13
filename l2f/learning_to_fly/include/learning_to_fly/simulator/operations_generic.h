@@ -246,6 +246,9 @@ namespace rl_tools{
                 state.pos_integral[i] = 0;
                 state.pos_noise_sigma[i] = 0;
             }
+            state.tilt_lp[0] = state.tilt_lp[1] = 0;
+            state.z_lp = 0;
+            state.yaw_lp = 0;
             state.cut_height = 0;
             state.landed = 0;
             state.touchdown_speed = 0;
@@ -1297,6 +1300,19 @@ namespace rl_tools{
             observe(device, env, state, typename OBSERVATION::NEXT_COMPONENT{}, next_observation, rng);
         }
         template<typename DEVICE, typename SPEC, typename OBSERVATION_SPEC, typename OBS_SPEC, typename RNG>
+        RL_TOOLS_FUNCTION_PLACEMENT static void observe(DEVICE& device, const rl::environments::Multirotor<SPEC>& env, const typename rl::environments::Multirotor<SPEC>::State& state, rl::environments::multirotor::observation::RewardFilters<OBSERVATION_SPEC>, Matrix<OBS_SPEC>& observation, RNG& rng){
+            using TI = typename DEVICE::index_t;
+            using OBSERVATION = rl::environments::multirotor::observation::RewardFilters<OBSERVATION_SPEC>;
+            static_assert(OBS_SPEC::COLS >= OBSERVATION::CURRENT_DIM);
+            static_assert(OBS_SPEC::ROWS == 1);
+            set(observation, 0, 0, state.tilt_lp[0]);
+            set(observation, 0, 1, state.tilt_lp[1]);
+            set(observation, 0, 2, state.z_lp);
+            set(observation, 0, 3, state.yaw_lp);
+            auto next_observation = view(device, observation, matrix::ViewSpec<1, OBS_SPEC::COLS - OBSERVATION::CURRENT_DIM>{}, 0, OBSERVATION::CURRENT_DIM);
+            observe(device, env, state, typename OBSERVATION::NEXT_COMPONENT{}, next_observation, rng);
+        }
+        template<typename DEVICE, typename SPEC, typename OBSERVATION_SPEC, typename OBS_SPEC, typename RNG>
         RL_TOOLS_FUNCTION_PLACEMENT static void observe(DEVICE& device, const rl::environments::Multirotor<SPEC>& env, const typename rl::environments::Multirotor<SPEC>::State& state, rl::environments::multirotor::observation::ActionHistory<OBSERVATION_SPEC>, Matrix<OBS_SPEC>& observation, RNG& rng){
             using T = typename SPEC::T;
             using TI = typename DEVICE::index_t;
@@ -1563,6 +1579,20 @@ namespace rl_tools{
 #endif
                 next_state.pos_integral[i] = v > (T)L2F_POS_INTEGRAL_MAX ? (T)L2F_POS_INTEGRAL_MAX : (v < -(T)L2F_POS_INTEGRAL_MAX ? -(T)L2F_POS_INTEGRAL_MAX : v);
             }
+        }
+        // low-pass reward filters (2026-12-07, StateBase::tilt_lp): first-order, from the true state
+        {
+            const T dt = env.parameters.integration.dt;
+            const T a_tilt = dt / (T)0.25, a_slow = dt / (T)1.0;
+            const T w = state.orientation[0], x = state.orientation[1], y = state.orientation[2], z = state.orientation[3];
+            const T bx = 2 * (x * z + w * y), by = 2 * (y * z - w * x);  // body z axis, world x / y
+            const T hy = 2 * (x * y + w * z);                            // body x axis, world y (sin yaw)
+            T ez = state.position[2];
+            ez = ez > (T)0.2 ? (T)0.2 : (ez < -(T)0.2 ? -(T)0.2 : ez);
+            next_state.tilt_lp[0] = state.tilt_lp[0] + a_tilt * (bx - state.tilt_lp[0]);
+            next_state.tilt_lp[1] = state.tilt_lp[1] + a_tilt * (by - state.tilt_lp[1]);
+            next_state.z_lp = state.z_lp + a_slow * (ez - state.z_lp);
+            next_state.yaw_lp = state.yaw_lp + a_slow * (hy - state.yaw_lp);
         }
         if(env.mission.enabled && env.mission.glitch_p > 0 && next_state.glitch_steps == 0){
             typename DEVICE::SPEC::RANDOM rd;

@@ -140,6 +140,13 @@ namespace parameters{
 #else
                 using OBS_TAIL = observation::LastComponent<TI>;
 #endif
+                // L2F_REWARD_FILTERS (2026-12-07): the critic also sees the low-pass values the
+                // 16/20-objective reward terms use (StateBase::tilt_lp, z_lp, yaw_lp); the actor does not
+#ifdef L2F_REWARD_FILTERS
+                using CRITIC_TAIL = observation::RewardFilters<observation::RewardFiltersSpecification<T, TI, OBS_TAIL>>;
+#else
+                using CRITIC_TAIL = OBS_TAIL;
+#endif
 #if defined(L2F_HISTORY) && L2F_HISTORY == 0
                 using ACTOR_HISTORY = OBS_TAIL;
 #else
@@ -171,13 +178,13 @@ namespace parameters{
                                     rlt::utils::typing::conditional_t<ABLATION_SPEC::DISTURBANCE,
                                         observation::RandomForce<observation::RandomForceSpecification<T, TI,
                                             rlt::utils::typing::conditional_t<ABLATION_SPEC::ROTOR_DELAY,
-                                                observation::RotorSpeeds<observation::RotorSpeedsSpecification<T, TI, OBS_TAIL>>,
-                                                OBS_TAIL
+                                                observation::RotorSpeeds<observation::RotorSpeedsSpecification<T, TI, CRITIC_TAIL>>,
+                                                CRITIC_TAIL
                                             >
                                         >>,
                                         rlt::utils::typing::conditional_t<ABLATION_SPEC::ROTOR_DELAY,
-                                                observation::RotorSpeeds<observation::RotorSpeedsSpecification<T, TI, OBS_TAIL>>,
-                                                OBS_TAIL
+                                                observation::RotorSpeeds<observation::RotorSpeedsSpecification<T, TI, CRITIC_TAIL>>,
+                                                CRITIC_TAIL
                                         >
                                     >
                                 >>

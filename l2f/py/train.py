@@ -153,7 +153,8 @@ def train(args, extra_env):
     # The progress reward's part (L2F_PROGRESS_K) stays out of the buffer while it is off: an
     # extra all-zero column changes the float32 summation order of parts @ weights, and older
     # recipes would no longer reproduce bit for bit.
-    optional = ('progress', 'position_z', 'linear_velocity_z', 'angular_acceleration_yaw', 'orientation_yaw', 'thrust_headroom')
+    optional = ('progress', 'position_z', 'linear_velocity_z', 'angular_acceleration_yaw', 'orientation_yaw', 'thrust_headroom',
+                'lag', 'acc_match', 'overshoot', 'rocking', 'height_bias', 'yaw_bias')
     keep = [i for i, (n, w) in enumerate(zip(info['part_names'], sim.weights())) if n not in optional or w != 0]
     info = {**info, 'part_names': [info['part_names'][i] for i in keep]}
     # --group-scale: per-part factors on the weights the agent learns from (the weight curriculum

@@ -31,6 +31,13 @@ namespace rl_tools::rl::environments::multirotor::parameters::reward_functions{
         T energy = 0;      // weight on sum (rpm / rpm_max)^3 (hover included) while a static target is not reached
         T progress = 0;    // K, reward per metre closed (Mission::progress_cap; set by the Python binding, L2F_PROGRESS_K)
         T headroom = 0;    // weight on sum_i max(0, |a_i| - 0.8)^2: motors near idle or full leave no control authority (L2F_W_HEADROOM)
+        // 16/20-objective terms (2026-12-07, objective_terms below; all 0 = off, set by the Python binding):
+        T lag = 0;         // weight on (e . t)^2, e = position error, t = unit target velocity (moving targets)
+        T acc_match = 0;   // weight on |a - a_target|^2 (moving targets; a from the velocity change per step)
+        T overshoot = 0;   // weight on max(0, e . v) for a static target: moving away from it
+        T rocking = 0;     // weight on |b - b_lp|^2, b = world x/y of the body z axis, b_lp its 0.25 s low-pass
+        T height_bias = 0; // weight on z_lp^2, the 1 s low-pass of the height error (clipped to +-0.2 m)
+        T yaw_bias = 0;    // weight on yaw_lp^2, the 1 s low-pass of sin(yaw)
         struct Components{
             T orientation_cost;
             T position_cost;
@@ -53,6 +60,7 @@ namespace rl_tools::rl::environments::multirotor::parameters::reward_functions{
             // L2F_SPLIT_PARTS): vertical position, vertical velocity (relative), yaw angular acceleration,
             // yaw part of the orientation cost (1 - w^2 = qx^2 + qy^2 + qz^2 for a unit quaternion)
             T pos_z_share = 0, vel_z_share = 0, angacc_yaw_share = 0, ori_yaw_share = 0;
+            T lag_cost = 0, acc_match_cost = 0, overshoot_cost = 0, rocking_cost = 0, height_bias_cost = 0, yaw_bias_cost = 0;
             bool terminated;
             bool landed;    // terminated by a landing (motor cut), not a crash
             T weighted_cost;
@@ -194,6 +202,49 @@ namespace rl_tools::rl::environments::multirotor::parameters::reward_functions{
         components.headroom_cost = h;
         if(headroom_weight != 0) components.weighted_cost += headroom_weight * h;
     }
+    // 16/20-objective terms (2026-12-07): computed every step (reward parts for the critics), added to
+    // the cost only when weighted. Out of line like the terms above, so older recipes compile and
+    // reproduce exactly. Moving target = non-zero target velocity.
+    template<typename DEVICE, typename SPEC, typename STATE, typename PARAMS, typename COMPONENTS>
+    __attribute__((noinline)) void objective_terms(DEVICE& device, const rl::environments::Multirotor<SPEC>& env, const PARAMS& params, const STATE& state, const STATE& next_state, COMPONENTS& components){
+        using T = typename SPEC::T;
+        using TI = typename DEVICE::index_t;
+        const T dt = env.parameters.integration.dt;
+        T tv2 = 0, tv2_next = 0, ev = 0;
+        for(TI i = 0; i < 3; i++){
+            tv2 += state.target_velocity[i] * state.target_velocity[i];
+            tv2_next += next_state.target_velocity[i] * next_state.target_velocity[i];
+            ev += state.position[i] * state.linear_velocity[i];
+        }
+        if(tv2 > 0){
+            const T n = math::sqrt(device.math, tv2);
+            T along = 0;
+            for(TI i = 0; i < 3; i++){ along += state.position[i] * state.target_velocity[i] / n; }
+            components.lag_cost = along * along;
+            if(tv2_next > 0){
+                T c = 0;
+                for(TI i = 0; i < 3; i++){
+                    const T d = ((next_state.linear_velocity[i] - state.linear_velocity[i]) - (next_state.target_velocity[i] - state.target_velocity[i])) / dt;
+                    c += d * d;
+                }
+                components.acc_match_cost = c;
+            }
+        }
+        else{
+            components.overshoot_cost = ev > 0 ? ev : (T)0;
+        }
+        const T w = state.orientation[0], x = state.orientation[1], y = state.orientation[2], z = state.orientation[3];
+        const T rx = 2 * (x * z + w * y) - state.tilt_lp[0], ry = 2 * (y * z - w * x) - state.tilt_lp[1];
+        components.rocking_cost = rx * rx + ry * ry;
+        components.height_bias_cost = state.z_lp * state.z_lp;
+        components.yaw_bias_cost = state.yaw_lp * state.yaw_lp;
+        if(params.lag != 0) components.weighted_cost += params.lag * components.lag_cost;
+        if(params.acc_match != 0) components.weighted_cost += params.acc_match * components.acc_match_cost;
+        if(params.overshoot != 0) components.weighted_cost += params.overshoot * components.overshoot_cost;
+        if(params.rocking != 0) components.weighted_cost += params.rocking * components.rocking_cost;
+        if(params.height_bias != 0) components.weighted_cost += params.height_bias * components.height_bias_cost;
+        if(params.yaw_bias != 0) components.weighted_cost += params.yaw_bias * components.yaw_bias_cost;
+    }
     template<typename DEVICE, typename SPEC, typename ACTION_SPEC, typename T, typename RNG>
     RL_TOOLS_FUNCTION_PLACEMENT typename rl::environments::multirotor::parameters::reward_functions::Squared<T>::Components reward_components(DEVICE& device, const rl::environments::Multirotor<SPEC>& env, const rl::environments::multirotor::parameters::reward_functions::Squared<T>& params, const typename rl::environments::Multirotor<SPEC>::State& state, const Matrix<ACTION_SPEC>& action,  const typename rl::environments::Multirotor<SPEC>::State& next_state, RNG& rng){
         using TI = typename DEVICE::index_t;
@@ -250,6 +301,7 @@ namespace rl_tools::rl::environments::multirotor::parameters::reward_functions{
         if(params.zigzag != 0){
             components.weighted_cost += params.zigzag * components.zigzag_cost;
         }
+        objective_terms(device, env, params, state, next_state, components);
         bool terminated_flag = terminated(device, env, next_state, rng);
         components.landing_cost = landing_cost;
         components.terminated = terminated_flag;

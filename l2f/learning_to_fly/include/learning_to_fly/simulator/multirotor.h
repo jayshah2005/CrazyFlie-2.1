@@ -287,6 +287,21 @@ namespace rl_tools::rl::environments::multirotor{
             static constexpr TI CURRENT_DIM = 3;
             static constexpr TI DIM = NEXT_COMPONENT::DIM + CURRENT_DIM;
         };
+        // Low-pass reward filters (StateBase::tilt_lp, z_lp, yaw_lp): critic input only (2026-12-07).
+        template <typename T_T, typename T_TI, typename T_NEXT_COMPONENT = LastComponent<T_TI>>
+        struct RewardFiltersSpecification {
+            using T = T_T;
+            using TI = T_TI;
+            using NEXT_COMPONENT = T_NEXT_COMPONENT;
+        };
+        template <typename SPEC>
+        struct RewardFilters{
+            using T = typename SPEC::T;
+            using TI = typename SPEC::TI;
+            using NEXT_COMPONENT = typename SPEC::NEXT_COMPONENT;
+            static constexpr TI CURRENT_DIM = 4;
+            static constexpr TI DIM = NEXT_COMPONENT::DIM + CURRENT_DIM;
+        };
         template <typename T_T, typename T_TI, typename T_NEXT_COMPONENT = LastComponent<T_TI>>
         struct RandomForceSpecification {
             using T = T_T;
@@ -341,7 +356,14 @@ namespace rl_tools::rl::environments::multirotor{
         // can remove steady offsets itself: I <- clip((1 - dt/tau) I + e dt, +-max).
         // The firmware computes the same (rl_tools_controller.c, L2F_POS_INTEGRAL).
         T pos_integral[3];
-        T prev[2][13];         // true base state 1 and 2 steps ago (position in the current frame)
+        // Low-pass values for the 16/20-objective reward terms (2026-12-07; squared.h
+        // objective_terms): tilt vector (world x/y of the body z axis, tau 0.25 s), height error
+        // (clipped to +-0.2 m, tau 1 s) and yaw (world y of the body x axis, tau 1 s). Reward
+        // and critic only (L2F_REWARD_FILTERS adds them to the critic's input), never the actor's.
+        T tilt_lp[2];
+        T z_lp;
+        T yaw_lp;
+        T prev[2][13];        // true base state 1 and 2 steps ago (position in the current frame)
         // Per-motor command -> speed mismatch for this episode: the motor settles at
         // motor_gain * commanded rpm + motor_offset (see Mission::motor_gain_dr).
         T motor_gain[4];

@@ -40,14 +40,16 @@ using RNG = decltype(rlt::random::default_engine(typename DEVICE::SPEC::RANDOM()
 constexpr TI OBS_DIM = ENVIRONMENT::OBSERVATION_DIM;
 constexpr TI OBS_DIM_PRIVILEGED = ENVIRONMENT::OBSERVATION_DIM_PRIVILEGED;
 constexpr TI ACTION_DIM = ENVIRONMENT::ACTION_DIM;
-constexpr TI N_PARTS = 21;
+constexpr TI N_PARTS = 27;
 const std::vector<std::string> PART_NAMES = {
     "survival", "position", "orientation", "linear_velocity", "angular_velocity", "linear_acceleration",
     "angular_acceleration", "action", "action_rate", "zigzag", "landing_speed",
     "time", "power", "speed_limit", "energy", "progress",
     // 2026-12-05, more objectives: four exact splits (L2F_SPLIT_PARTS=1: the vertical / yaw share of a
     // cost moves to its own part with the same weight, so the reward is unchanged) and motor headroom
-    "position_z", "linear_velocity_z", "angular_acceleration_yaw", "orientation_yaw", "thrust_headroom"};
+    "position_z", "linear_velocity_z", "angular_acceleration_yaw", "orientation_yaw", "thrust_headroom",
+    // 2026-12-07, 16/20-objective terms (squared.h objective_terms; weights L2F_W_LAG ... L2F_W_YAW_BIAS)
+    "lag", "acc_match", "overshoot", "rocking", "height_bias", "yaw_bias"};
 // L2F_SPLIT_PARTS (set_parameters): split position, linear velocity, angular acceleration and
 // orientation into horizontal / vertical (yaw) parts; off: the split parts are 0 with weight 0
 bool split_parts = false;
@@ -84,6 +86,12 @@ void parts_of(const P& p, const C& c, T* u){
         u[19] = u[2] * c.ori_yaw_share;    u[2] -= u[19];
     }
     u[20] = -p.scale * c.headroom_cost;
+    u[21] = -p.scale * c.lag_cost;
+    u[22] = -p.scale * c.acc_match_cost;
+    u[23] = -p.scale * c.overshoot_cost;
+    u[24] = -p.scale * c.rocking_cost;
+    u[25] = -p.scale * c.height_bias_cost;
+    u[26] = -p.scale * c.yaw_bias_cost;
 }
 template <typename P>
 void weights_of(const P& p, T* w){
@@ -91,7 +99,8 @@ void weights_of(const P& p, T* w){
                     p.angular_acceleration, p.action, p.action_rate, p.zigzag, p.landing_speed,
                     p.time, p.power, p.speed_limit, p.energy, p.progress,
                     split_parts ? p.position : (T)0, split_parts ? p.linear_velocity : (T)0,
-                    split_parts ? p.angular_acceleration : (T)0, split_parts ? p.orientation : (T)0, p.headroom};
+                    split_parts ? p.angular_acceleration : (T)0, split_parts ? p.orientation : (T)0, p.headroom,
+                    p.lag, p.acc_match, p.overshoot, p.rocking, p.height_bias, p.yaw_bias};
     for(TI k = 0; k < N_PARTS; k++) w[k] = v[k];
 }
 
@@ -114,6 +123,15 @@ void set_parameters(ENVIRONMENT& env){
     if(std::getenv("L2F_W_ANG_VEL")) env.parameters.mdp.reward.angular_velocity = env_or("L2F_W_ANG_VEL");
     if(std::getenv("L2F_W_LIN_ACC")) env.parameters.mdp.reward.linear_acceleration = env_or("L2F_W_LIN_ACC");
     split_parts = env_or("L2F_SPLIT_PARTS") != 0;
+    // 2026-12-07: 16/20-objective terms (0 = off); zig-zag overrides the build's only when set (needs
+    // a build with -DL2F_ZIGZAG_WEIGHT so the state keeps 2 past actions)
+    env.parameters.mdp.reward.lag = env_or("L2F_W_LAG");
+    env.parameters.mdp.reward.acc_match = env_or("L2F_W_ACC_MATCH");
+    env.parameters.mdp.reward.overshoot = env_or("L2F_W_OVERSHOOT");
+    env.parameters.mdp.reward.rocking = env_or("L2F_W_ROCKING");
+    env.parameters.mdp.reward.height_bias = env_or("L2F_W_HEIGHT_BIAS");
+    env.parameters.mdp.reward.yaw_bias = env_or("L2F_W_YAW_BIAS");
+    if(std::getenv("L2F_W_ZIGZAG")) env.parameters.mdp.reward.zigzag = env_or("L2F_W_ZIGZAG");
     // L2F_CRASH_PENALTY_OVERRIDE=P: crash penalty P instead of the build's -DL2F_CRASH_PENALTY
     // (unset = the build's), so penalty studies can share one build
     if(const char* v = std::getenv("L2F_CRASH_PENALTY_OVERRIDE")){
