@@ -16,6 +16,9 @@ A word KEY=VALUE is a runtime option (train.py --env); any other word goes to tr
 
 Every run is tested at each --delays estimate delay (ms), 100 episodes per checkpoint and test
 (train.py --evaluate-run: the last 11 checkpoints, clean / uneven motors / 1% jumps).
+--best-only (LR sweep, 2026-12-18; arms trained with train.py --early-stop): no fixed-checkpoint tests, and the
+waypoint tests run on each run's early-stopping best checkpoint only (best_checkpoint.txt; pass --wp-episodes 450 to
+match the 9 checkpoints x 50 episodes of the 2M studies). The flight-task test is pattern_test.py --best.
 Waypoint tests run on every checkpoint from 1.2M on (--wp-episodes each) and report medians over
 seeds x checkpoints: crashes, legs arrived within 5 cm and within 10 cm (both below 0.2 m/s) and
 the time to each, overshoot, final error, peak speed. L2F_EVAL_LEG_S=<s> in a wtest line makes both
@@ -111,6 +114,8 @@ def main() -> None:
     ap.add_argument('--episodes', type=int, default=100, help='test episodes per checkpoint and test')
     ap.add_argument('--wp-episodes', type=int, default=50, help='waypoint test episodes per checkpoint')
     ap.add_argument('--out', type=Path, help='output folder (default l2f/out/runs/ablation_<study>_<time>)')
+    ap.add_argument('--best-only', action='store_true',
+                    help='early-stopping arms: skip the fixed-checkpoint tests; waypoint tests on the best checkpoint')
     a = ap.parse_args()
 
     common, arms, tests, wtests = read_study(a.study)
@@ -155,13 +160,16 @@ def main() -> None:
         if code:
             log.error('test %s s%d %s %d ms: exit %d (see %s)', arm, seed, cond, delay, code, dest)
 
-    jobs = [(arm, s, c, d) for arm in arms for s in a.seeds for c in tests for d in a.delays]
-    log.info('testing: %d runs x %d conditions x %d delays', len(arms) * len(a.seeds), len(tests), len(a.delays))
+    jobs = [] if a.best_only else [(arm, s, c, d) for arm in arms for s in a.seeds for c in tests for d in a.delays]
+    if a.best_only:
+        log.info('fixed-checkpoint tests skipped (--best-only)')
+    else:
+        log.info('testing: %d runs x %d conditions x %d delays', len(arms) * len(a.seeds), len(tests), len(a.delays))
     with ThreadPoolExecutor(a.jobs) as pool:
         list(pool.map(lambda job: test(*job), jobs))
 
     # 3. summary per arm x condition x delay (medians over seeds x late checkpoints)
-    for cond in tests:
+    for cond in ([] if a.best_only else tests):
         for delay in a.delays:
             for arm in arms:
                 files = [str(out / 'eval' / f'{arm}_s{s}_{cond}_d{delay}.txt') for s in a.seeds]
@@ -185,7 +193,7 @@ def main() -> None:
                 'L2F_MOTOR_GAIN': '0.05', 'L2F_MOTOR_OFFSET': '500', 'L2F_EVAL_NOISE': '1'}
 
         def wtest(arm: str, seed: int, cond: str) -> None:
-            dest = out / 'eval' / f'{arm}_s{seed}_{cond}_wp.txt'
+            dest = out / 'eval' / f'{arm}_s{seed}_{cond}_wp{"_best" if a.best_only else ""}.txt'
             if finished(dest, 'END'):
                 return
             folder = run_folder(out / f'{arm}_s{seed}.txt')
@@ -195,9 +203,15 @@ def main() -> None:
             env, _ = split_words(common + wtests[cond])
             run_env = {**base, **dict(o.split('=', 1) for o in env)}
             text = []
-            for ck in sorted(folder.glob('actor_*.h5')):
-                if int(ck.stem.split('_')[1]) < 1_200_000:
-                    continue
+            if a.best_only:
+                best = folder / 'best_checkpoint.txt'
+                if not best.exists():
+                    log.error('waypoint test %s s%d: no best_checkpoint.txt (not trained with --early-stop?)', arm, seed)
+                    return
+                cks = [folder / Path(best.read_text().splitlines()[0].strip()).name]
+            else:
+                cks = [ck for ck in sorted(folder.glob('actor_*.h5')) if int(ck.stem.split('_')[1]) >= 1_200_000]
+            for ck in cks:
                 res = subprocess.run([str(evaluator), str(ck), str(a.wp_episodes), 'waypoint'], env=run_env,
                                      capture_output=True, text=True, cwd=ROOT)
                 text.append(f'== {ck.stem}\n{res.stdout}')
@@ -210,7 +224,7 @@ def main() -> None:
             for arm in arms:
                 pooled, per_seed = [], []
                 for s in a.seeds:
-                    rows = wp_rows(out / 'eval' / f'{arm}_s{s}_{cond}_wp.txt')
+                    rows = wp_rows(out / 'eval' / f'{arm}_s{s}_{cond}_wp{"_best" if a.best_only else ""}.txt')
                     pooled += rows
                     if rows:
                         per_seed.append(f's{s} {st.median(r["crash"] for r in rows):.0f}%')

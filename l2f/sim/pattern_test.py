@@ -15,6 +15,9 @@ after corners and jumps, and the mean motor command change per step. This script
 pattern, speed and condition. All rows go to a CSV (logs/pattern_test_patterns_*.csv) for
 study_stats-style per-seed tests.
 
+--best (LR sweep, 2026-12-18): test only the checkpoint early stopping chose (<run>/best_checkpoint.txt, written by
+train.py --early-stop) instead of the last --checkpoints; result files end in _best.
+
 Usage:
   python l2f/sim/pattern_test.py --study-out l2f/out/runs/ablation_critic_arch_20261126 \
       --arms td3 moo4osnmfpga_split moo4osnmfpga_split_ch16 --seeds 70 71 72 73 74 75 76 77
@@ -65,6 +68,15 @@ def run_folder(train_out: Path) -> Path | None:
     return CHECKPOINTS / m.group(1) if m else None
 
 
+def best_checkpoint(folder: Path) -> Path | None:
+    """The checkpoint train.py --early-stop chose (first line of best_checkpoint.txt), or None."""
+    f = folder / 'best_checkpoint.txt'
+    if not f.exists():
+        return None
+    name = Path(f.read_text().splitlines()[0].strip()).name
+    return folder / name if name else None
+
+
 def parse(text: str) -> list[dict]:
     """One dict per pattern line of an evaluator output."""
     rows = []
@@ -90,19 +102,22 @@ def main() -> None:
     ap.add_argument('--size', type=float, default=1.0, help='pattern size scale (L2F_PATTERN_SIZE; default 1)')
     ap.add_argument('--conditions', nargs='+', default=list(CONDITIONS), choices=list(CONDITIONS))
     ap.add_argument('--jobs', type=int, default=6)
+    ap.add_argument('--best', action='store_true',
+                    help='only the early-stopping best checkpoint of each run (best_checkpoint.txt)')
     a = ap.parse_args()
 
     evaluator = a.build / 'evaluate_robustness'
     common = common_options(a.study_out / 'study.txt')
     out = a.study_out / 'eval_pattern'
     out.mkdir(exist_ok=True)
-    log.info('pattern test: arms %s, seeds %s, last %d checkpoints, %d episodes, speeds %s, size %g, patterns %s, conditions %s, '
-             'output %s', ', '.join(a.arms), a.seeds, a.checkpoints, a.episodes, a.speeds, a.size, a.patterns, a.conditions, out)
+    log.info('pattern test: arms %s, seeds %s, last %s checkpoints, %d episodes, speeds %s, size %g, patterns %s, conditions %s, '
+             'output %s', ', '.join(a.arms), a.seeds, 'best' if a.best else a.checkpoints, a.episodes, a.speeds, a.size, a.patterns, a.conditions, out)
 
     def run(arm: str, seed: int, speed: float, cond: str) -> list[dict]:
         """Evaluate one run's last checkpoints; cached in eval_pattern/."""
         dest = out / (f'{arm}_s{seed}_{cond}_x{speed:g}' + (f'_size{a.size:g}' if a.size != 1 else '')
-                      + (f'_{a.patterns.replace(",", "-")}' if a.patterns != 'all' else '') + '.txt')
+                      + (f'_{a.patterns.replace(",", "-")}' if a.patterns != 'all' else '') + ('_best' if a.best else '')
+                      + '.txt')
         if not (dest.exists() and dest.read_text().endswith('END\n')):
             folder = run_folder(a.study_out / f'{arm}_s{seed}.txt')
             if folder is None or not folder.exists():
@@ -111,7 +126,11 @@ def main() -> None:
             env = {**os.environ, **BASE, **common, **CONDITIONS[cond], 'L2F_PATTERN_SPEED': f'{speed:g}',
                    'L2F_PATTERN_SIZE': f'{a.size:g}', 'L2F_PATTERN': a.patterns}
             text = []
-            for ck in sorted(folder.glob('actor_*.h5'))[-a.checkpoints:]:
+            cks = [best_checkpoint(folder)] if a.best else sorted(folder.glob('actor_*.h5'))[-a.checkpoints:]
+            if cks == [None]:
+                log.error('%s s%d: no best_checkpoint.txt in %s (not trained with --early-stop?)', arm, seed, folder)
+                return []
+            for ck in cks:
                 res = subprocess.run([str(evaluator), str(ck), str(a.episodes), 'pattern'], env=env,
                                      capture_output=True, text=True, cwd=ROOT)
                 if res.returncode:
