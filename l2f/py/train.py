@@ -10,6 +10,13 @@ train_mission.sh scores them, in the same table format (l2f/sim/summarize_checkp
 --moo parts|tasks trains the multi-objective version (moo.py, TorchJD aggregator --agg); its
 per-objective gradient log goes to logs/train_moo_<tag>_<pid>_<time>.csv.
 
+Learning-rate sweep options (2026-12-18): --schedule-end S freezes every step-based schedule (mission ramp,
+reward-weight curriculum, noise decay) at its value at step S, so training can continue past the recipe's 2M
+without the problem changing; up to S the run is identical to one without the option. --early-stop validates
+each checkpoint from --val-start on with the standard mission test (simopts conditions, --val-delay ms: clean,
+uneven motors and 1% jumps, --val-episodes each) and stops by early_stop.py's patience rule; --steps is the cap.
+The validations go to <run>/validation.csv, the chosen checkpoint to <run>/best_checkpoint.txt.
+
 Usage: python l2f/py/train.py --build l2f/out/builds/py/E/src --variant E --seed 0 --evaluate
        python l2f/py/train.py ... --moo parts --agg upgrad [--parts 1] [--total 1] [--norm]
        python l2f/py/train.py ... --moo tasks --tasks 9 --agg task_share
@@ -37,6 +44,7 @@ from export import save_actor_h5  # noqa: E402
 from networks import CRITIC_ACTIVATIONS, set_critic_activation  # noqa: E402
 from moo import AGGREGATORS, MooTD3, part_factors  # noqa: E402
 from td3 import TD3, ReplayBuffer, TD3Config  # noqa: E402
+from early_stop import EarlyStopper  # noqa: E402
 
 log = run_log.setup(__file__)
 STARTED_AT = datetime.now().astimezone()
@@ -127,6 +135,10 @@ def run_tag(args):
         tag += '_hard'
     if args.group_scale:
         tag += '_gs'
+    if args.schedule_end is not None:
+        tag += f'_end{args.schedule_end // 1000}k'
+    if args.early_stop:
+        tag += f'_es{args.patience}'
     return tag + lr_tag(args) + f'_s{args.seed}'
 
 
@@ -192,19 +204,58 @@ def train(args, extra_env):
              ' '.join(f'{k}={v}' for k, v in sorted(env.items())))
     if args.osnmf_max_iters is not None:
         log.info('actor aggregator configuration: %r', agent.aggregator)
+    end = args.schedule_end
+    stopper, validate = None, None
+    if args.early_stop:
+        stopper = EarlyStopper(patience=args.patience, min_steps=args.min_steps, smooth=args.val_smooth,
+                               min_crash=args.min_crash, min_err=args.min_err)
+        evaluator = Path(args.build).resolve() / 'evaluate_robustness'
+        val_env = {**extra_env, 'L2F_EVAL_DELAY_MS': str(args.val_delay)}
+        val_rows, val_path = [], run / 'validation.csv'
+        log.info('early stopping: validate from %d every %d steps, %d episodes x 3 conditions at %d ms, patience %d, '
+                 'min steps %d, cap %d, smoothing %d, min improvement %.2f pp crashes or %.0f%% error, schedules end %s',
+                 args.val_start, cfg.checkpoint_interval, args.val_episodes, args.val_delay, args.patience,
+                 args.min_steps, cfg.steps, args.val_smooth, args.min_crash, 100 * args.min_err, end)
+
+        def validate(t):
+            """Validate checkpoint t; True if training should stop here."""
+            ck, v0 = run / f'actor_{t:015d}.h5', time.time()
+            crashes, errs = 0, []
+            for dr, glitch in ((0, 0), (1, 0), (0, 0.01)):   # clean, uneven motors, 1% jumps
+                c, circle, _ = evaluate_mission(ck, evaluator, args.val_episodes, val_env, dr, glitch)
+                if c == '':   # never read a missing count as 0 crashes
+                    raise RuntimeError(f'validation of {ck}: no crash count in the evaluator output')
+                crashes += int(c)
+                if circle:
+                    errs.append(float(circle))
+            crash_pct = 100 * crashes / (3 * args.val_episodes)
+            err = sum(errs) / len(errs) if errs else float('nan')
+            row = stopper.update(t, crash_pct, err)
+            val_rows.append({**row, 'seconds': round(time.time() - v0, 1)})
+            meta = {'best_step': stopper.best[0] if stopper.best else ''}
+            fields = list(val_rows[0])
+            run_log.write_csv(val_path, fields, [[r[k] for k in fields] for r in val_rows], script=__file__,
+                              generated_at=datetime.now().astimezone(), meta=meta)
+            log.info('validation %d: crashes %.2f%%, error %.2f cm (smoothed %s / %s), %s, wait %d/%d (%.0f s)', t,
+                     crash_pct, err, fmt(row['crash_ma']), fmt(row['err_ma']),
+                     'improved' if row['improved'] else 'no improvement', row['wait'], args.patience, time.time() - v0)
+            return row['stop']
     episode_step, episode_return, returns = 0, 0.0, []
     done = np.array([True])
     t0 = time.time()
     for t in range(cfg.steps):
         # curriculum and checkpoint before the step, as in training.h
+        ts = t if end is None else min(t, end)  # --schedule-end: the schedules see at most step `end`
         if t % 10_000 == 0:
-            sim.set_progress(min(1.0, t / cfg.mission_ramp) if cfg.mission_ramp > 0 else 1.0)
+            sim.set_progress(min(1.0, ts / cfg.mission_ramp) if cfg.mission_ramp > 0 else 1.0)
             if waypoint_ramp > 0:  # B: the waypoint jumps grow on their own (slower) schedule
-                sim.set_waypoint_progress(min(1.0, t / waypoint_ramp))
-        if weight_curriculum and t != 0 and t % 100_000 == 0 and t != cfg.steps - 1:
+                sim.set_waypoint_progress(min(1.0, ts / waypoint_ramp))
+        # the 2M recipe applies the weight curriculum at 100k .. 1.9M (not at its last step) and the noise
+        # decay at 500k .. 2M; --schedule-end 2000000 keeps exactly those and none later
+        if weight_curriculum and t != 0 and t % 100_000 == 0 and t != cfg.steps - 1 and (end is None or t < end):
             w = raw_weights()  # indexed like names (weight_index); the curriculum works on the raw weights
             sim.set_weights({k: min(cap, float(w[weight_index[k]]) * f) for k, (f, cap) in cfg.weight_caps.items()})
-        if t % 100_000 == 0 and t >= 500_000:
+        if t % 100_000 == 0 and t >= 500_000 and (end is None or t <= end):
             agent.decay_noise()
         if t % cfg.checkpoint_interval == 0:
             save_actor_h5(agent.actor, run / f'actor_{t:015d}.h5')
@@ -214,6 +265,8 @@ def train(args, extra_env):
             if critic_log and agent.critic_rows:
                 run_log.write_csv(critic_log, agent.critic_log_fields(), agent.critic_rows, script=__file__,
                                   generated_at=datetime.now().astimezone())
+            if stopper and t >= args.val_start and validate(t):
+                break
         if t % 100_000 == 0 and t:
             log.info('step %d: mean training return %.1f over %d episodes (%.0f s)', t,
                      np.mean(returns[-200:]) if returns else float('nan'), len(returns), time.time() - t0)
@@ -234,6 +287,15 @@ def train(args, extra_env):
         episode_return += float(out['reward'][0])
         done = out['terminated'] | (episode_step == cfg.step_limit)
         agent.update(t, buf, rng, names, weights_now())
+    if stopper:
+        best = stopper.best[0] if stopper.best else None
+        stopped = bool(val_rows and val_rows[-1]['stop'])
+        log.info('early stopping: %s at step %d; best checkpoint %s', 'stopped' if stopped else 'reached the cap',
+                 val_rows[-1]['step'] if val_rows else t, best)
+        (run / 'best_checkpoint.txt').write_text(
+            f'{run / f"actor_{best:015d}.h5" if best is not None else ""}\n'
+            f'best_step {best}\nlast_step {val_rows[-1]["step"] if val_rows else t}\n'
+            f'reason {"patience" if stopped else "cap"}\n')
     log.info('Training took: %.1f s', time.time() - t0)
     if moo_log and agent.rows:
         run_log.write_csv(moo_log, agent.log_fields(), agent.rows, script=__file__,
@@ -244,6 +306,10 @@ def train(args, extra_env):
                           generated_at=datetime.now().astimezone())
         log.info('MOO critic gradient log: %s', critic_log)
     return run, env
+
+
+def fmt(x):
+    return 'n/a' if x is None else f'{x:.2f}'
 
 
 def first_number(text, prefix):
@@ -298,6 +364,23 @@ def main():
     parser.add_argument('--scaled-decay', action='store_true',
                         help='weight decay per update scales with the learning rate (standard AdamW; same as default at 1e-3)')
     parser.add_argument('--env', action='append', default=[], help='extra runtime option KEY=VALUE')
+    parser.add_argument('--schedule-end', type=int,
+                        help='freeze the mission ramp, weight curriculum and noise decay at their values at this step '
+                        '(LR sweep: 2000000, the recipe\'s end; identical to the recipe up to that step)')
+    parser.add_argument('--early-stop', action='store_true',
+                        help='validate checkpoints and stop by patience (early_stop.py); --steps is the cap')
+    parser.add_argument('--patience', type=int, default=5, help='--early-stop: validations without improvement')
+    parser.add_argument('--min-steps', type=int, default=2_000_000, help='--early-stop: never stop before this step')
+    parser.add_argument('--val-start', type=int, default=1_000_000, help='--early-stop: first validated checkpoint')
+    parser.add_argument('--val-episodes', type=int, default=1000,
+                        help='--early-stop: episodes per condition (1000: smoothed crash-rate noise ~0.2 pp, below '
+                        '--min-crash; 100 is too noisy; ~45 s per validation on the Dell)')
+    parser.add_argument('--val-delay', type=int, default=6, help='--early-stop: estimate delay of the validation (ms)')
+    parser.add_argument('--val-smooth', type=int, default=3, help='--early-stop: validations in the moving average')
+    parser.add_argument('--min-crash', type=float, default=0.5,
+                        help='--early-stop: crash-rate improvement that counts (percentage points)')
+    parser.add_argument('--min-err', type=float, default=0.02,
+                        help='--early-stop: tracking-error improvement that counts, at equal crash rate (fraction)')
     parser.add_argument('--evaluate', action='store_true', help='score the late checkpoints afterwards')
     parser.add_argument('--evaluate-run', type=Path, help='only score the checkpoints of this run folder')
     parser.add_argument('--moo', choices=['parts', 'tasks'], help='multi-objective TD3 (moo.py): framing A or B')
@@ -372,6 +455,8 @@ def main():
     if (args.critic_agg or args.critic_norm or args.critic_hidden or args.critic_towers or args.critic_layer_norm
             or args.crash_split or args.rank or args.critic_rank or args.critic_length or args.critic_norm_total or args.safety_critic or args.critic_total_plain) and args.moo != 'parts':
         parser.error('the --critic-* options, --crash-split and --rank need --moo parts')
+    if args.early_stop and args.val_start % 100_000:
+        parser.error('--val-start must be a multiple of the checkpoint interval (100000)')
     extra = dict(kv.split('=', 1) for kv in args.env)
     if args.evaluate_run:
         evaluate(args.evaluate_run, Path(args.build) / 'evaluate_robustness', args.episodes, extra)
