@@ -1,0 +1,19 @@
+835a836,838
+>     const char* s_scr = std::getenv("L2F_SCREEN_CSV");
+>     std::FILE* scr = s_scr ? std::fopen(s_scr, "w") : nullptr;
+>     if(scr) std::fprintf(scr, "pattern,episode,t,err,roll,pitch,yaw,wx,wy,wz,u1,u2,u3,u4\n");
+928a932,943
+>                 if(scr){
+>                     const T qw = s.orientation[0], qx = s.orientation[1], qy = s.orientation[2], qz = s.orientation[3];
+>                     const T rd = 180 / M_PI;
+>                     const T roll = std::atan2(2 * (qw * qx + qy * qz), 1 - 2 * (qx * qx + qy * qy)) * rd;
+>                     const T pitch = std::asin(std::max((T)-1, std::min((T)1, 2 * (qw * qy - qz * qx)))) * rd;
+>                     const T yaw = std::atan2(2 * (qw * qz + qx * qy), 1 - 2 * (qy * qy + qz * qz)) * rd;
+>                     std::fprintf(scr, "%s,%d,%.2f,%.4f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.3f,%.3f,%.3f,%.3f\n", name.c_str(), (int)e, (double)t, (double)err,
+>                                  (double)roll, (double)pitch, (double)yaw, (double)(s.angular_velocity[0] * rd), (double)(s.angular_velocity[1] * rd),
+>                                  (double)(s.angular_velocity[2] * rd),
+>                                  (double)action_to_command(rlt::get(action, 0, 0)), (double)action_to_command(rlt::get(action, 0, 1)),
+>                                  (double)action_to_command(rlt::get(action, 0, 2)), (double)action_to_command(rlt::get(action, 0, 3)));
+>                 }
+951a967
+>     if(scr) std::fclose(scr);

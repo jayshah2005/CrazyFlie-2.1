@@ -8,17 +8,19 @@ import csv, subprocess, re, sys, collections, statistics as st
 PY = sys.executable; S = __import__('os').path.dirname(__import__('os').path.abspath(__file__))
 D = 'l2f/docs/results/flights_2026-12-06/'
 D7 = 'l2f/docs/results/flights_2026-12-07/'
+D14 = 'l2f/docs/results/flights_2026-12-14/'   # OS-NMF-PGA rank 5, 16 objectives (official, user 2026-12-14)
 VARIANT = sys.argv[1] if len(sys.argv) > 1 else 'err'   # 'err' (12-06 metric set) or 'pathlag' (distance to path + lag instead of err)
 ONLY = sys.argv[2].split(',') if len(sys.argv) > 2 else None
 rows = [r + [D] for r in csv.reader(l for l in open(D + 'flights.csv') if not l.startswith('#'))][1:] + \
-       [r + [D7] for r in csv.reader(l for l in open(D7 + 'flights.csv') if not l.startswith('#'))][1:]
+       [r + [D7] for r in csv.reader(l for l in open(D7 + 'flights.csv') if not l.startswith('#'))][1:] + \
+       [r + [D14] for r in csv.reader(l for l in open(D14 + 'flights.csv') if not l.startswith('#'))][1:]
 SKIPLAB = {'control (after drone check)', 'condition-check', 'control', 'anchor', 'hard-vertical', 'diagnostic (Mac-trained s73)', 'setup-error', 'not-flown', 'excluded', 'hardOSNMF9rep'}
 SKIPF = {'161911', '162232', '162700', '162903'}  # AMTL helix flights without Lighthouse (invalid)
 FAIL = {'151652', '172705', '172004', '172225', '173843', '174359', '174615', '180333', '182559'}  # round-1 crashes / Ctrl-C before crash
 NAME = {'obj9_osnmfpga_r4_s75': 'OS-NMF9', 'E_spl_td3_ctanh_s77': 'Variant E', 'obj9_sum_s76': 'Sum9',
         'obj9_svdpga_r4_s75': 'SVD-PGA9', 'obj9_alignedmtl_s77': 'Aligned-MTL9', 'obj9_upgrad_s77': 'UPGrad9', 'obj9_dualproj_s71': 'DualProj9',
         'obj9_pcgrad_s73': 'PCGrad9', 'obj9_cagrad_s73': 'CAGrad9',
-        'obj16b_osnmfpga_r4_s77': 'OS-NMF16b', 'obj20_osnmfpga_r4_s77': 'OS-NMF20', 'obj16b_sum_s77': 'Sum16b', 'obj20_sum_s73': 'Sum20', 'obj16b_pcgrad_s74': 'PCGrad16b', 'obj16b_cagrad_s71': 'CAGrad16b', 'obj16b_dualproj_s76': 'DualProj16b', 'obj16b_svdpga_r4_s72': 'SVD16b', 'obj20_pcgrad_s74': 'PCGrad20', 'obj20_cagrad_s74': 'CAGrad20', 'obj20_dualproj_s77': 'DualProj20', 'obj20_svdpga_r4_s74': 'SVD20', 'obj16b_alignedmtl_s74': 'AMTL16b', 'obj20_alignedmtl_s74': 'AMTL20', 'obj16b_upgrad_s74': 'UPG16b', 'obj20_upgrad_s77': 'UPG20', 'obj16b_E_td3_ctanh_s71': 'E16b', 'obj20_E_td3_ctanh_s74': 'E20'}
+        'obj16b_osnmfpga_r4_s77': 'OS-NMF16b', 'obj20_osnmfpga_r4_s77': 'OS-NMF20', 'obj16b_sum_s77': 'Sum16b', 'obj20_sum_s73': 'Sum20', 'obj16b_pcgrad_s74': 'PCGrad16b', 'obj16b_cagrad_s71': 'CAGrad16b', 'obj16b_dualproj_s76': 'DualProj16b', 'obj16b_svdpga_r4_s72': 'SVD16b', 'obj20_pcgrad_s74': 'PCGrad20', 'obj20_cagrad_s74': 'CAGrad20', 'obj20_dualproj_s77': 'DualProj20', 'obj20_svdpga_r4_s74': 'SVD20', 'obj16b_alignedmtl_s74': 'AMTL16b', 'obj20_alignedmtl_s74': 'AMTL20', 'obj16b_upgrad_s74': 'UPG16b', 'obj20_upgrad_s77': 'UPG20', 'obj16b_E_td3_ctanh_s71': 'E16b', 'obj20_E_td3_ctanh_s74': 'E20', 'obj16b_osnmfpga_r5_s72': 'OS-NMF16-r5', 'obj9_osnmfpga_r5_s74': 'OS-NMF9-r5'}
 ORDER = ['vcircle', 'dhelix', 'vsine', 'fast circle', 'lissa32', 'eight3d', 'helix 3x', 'waypoints']
 
 
@@ -80,7 +82,13 @@ for r in rows:
             Q_ = [(p[0] + float(x['err_x']), p[1] + float(x['err_y']), p[2] + float(x['err_z'])) for p, x in zip(P_, R_)]
             t_ = [float(x['drone_ms']) / 1000 for x in R_]; hz = (len(t_) - 1) / (t_[-1] - t_[0])
             kk = min(range(0, 61, 2), key=lambda j: st.mean(_m.dist(P_[i], Q_[i - j]) for i in range(j, len(P_))))
-            d.update(err=g('pattern_cm'), lag=kk / hz, wobble=float(w[1]))
+            # path distance with a time window (2026-12-14, user): per drone sample (every 3rd), the distance to the
+            # nearest TARGET point from 1.2 s before to 0.2 s after (the lag search range), so delay is not counted
+            # here (it is the time group's lag) and crossing parts of the path from other moments do not match.
+            wb, wa = int(round(1.2 * hz)), int(round(0.2 * hz))
+            path = 100 * st.mean(min(_m.dist(P_[i], Q_[j]) for j in range(max(0, i - wb), min(len(Q_), i + wa + 1)))
+                                 for i in range(0, len(P_), 3))
+            d.update(err=g('pattern_cm'), path=path, lag=kk / hz, wobble=float(w[1]))
         elif VARIANT != 'obj':
             import math as _m
             R_ = [x for x in csv.DictReader(l for l in open(LD + f) if not l.startswith('#')) if x['phase'] == 'pattern']
@@ -137,11 +145,16 @@ for r in rows:
     acc[k].append(d)
 
 HIGHER = {'legs'}
+# 2026-12-14 (user): height bias is reported but no longer ranked. It is already inside the 3D tracking error
+# (err = |target - estimate| in 3D, as L2F's e), so ranking it as well counted height twice. Applies to every set.
+NOT_RANKED = {'height_bias', 'err'}
+# 2026-12-14 (user): precision on pattern tasks ranks the windowed path distance ('path'), not the time-indexed error
+# ('err', still reported): err also contains the delay, which the time group's lag already counts.
 # metric -> reward group (l2f/py/moo.py GROUP4_OF): time = 'time' part; precision = position, position_z, progress;
 # efficiency = action_rate, angular_acceleration, zigzag; safety = orientation, orientation_yaw, angular_velocity, thrust_headroom
 GROUPS = ['time', 'precision', 'efficiency', 'safety']
 GRP = {'lag': 'time', 'arrive_s': 'time', 'legs': 'time',
-       'err': 'precision', 'height_bias': 'precision', 'end_err': 'precision', 'overshoot': 'precision',
+       'err': 'precision', 'path': 'precision', 'height_bias': 'precision', 'end_err': 'precision', 'overshoot': 'precision',
        'jitter': 'efficiency', 'chatter': 'efficiency', 'wobble': 'efficiency',
        'tilt_rms': 'safety', 'tilt_max': 'safety', 'rot_rms': 'safety', 'rot_max': 'safety', 'saturation': 'safety', 'yaw_off': 'safety'}
 gscore = {}
@@ -150,15 +163,16 @@ for t in ORDER:
     pols = sorted({p for (tt, p) in att if tt == t})
     ok = {p: {m: st.mean(x[m] for x in acc[(t, p)]) for m in acc[(t, p)][0]} for p in pols if acc[(t, p)]}
     mets = list(next(iter(ok.values())).keys())
+    rmets = [m for m in mets if m not in NOT_RANKED]   # metrics that count for the places (others are reported only)
     avg = {}
     for p in ok:
         rk = []
-        for m in mets:
+        for m in rmets:
             vals = [ok[q][m] for q in ok]
             better = sum(1 for v in vals if (v > ok[p][m] if m in HIGHER else v < ok[p][m]))
             rk.append(1 + better + (sum(1 for v in vals if v == ok[p][m]) - 1) / 2)
         if VARIANT == 'obj':
-            gs = {gname: st.mean(r_ for r_, m in zip(rk, mets) if GRP[m] == gname) for gname in GROUPS if any(GRP[m] == gname for m in mets)}
+            gs = {gname: st.mean(r_ for r_, m in zip(rk, rmets) if GRP[m] == gname) for gname in GROUPS if any(GRP[m] == gname for m in rmets)}
             gscore[(t, p)] = gs; avg[p] = st.mean(gs.values())
         else:
             avg[p] = st.mean(rk)
@@ -181,3 +195,11 @@ for p, v in sorted(overall.items(), key=lambda x: st.mean(a[1] for a in x[1])):
     tot = sum(att[(t, p)] for t in ORDER); c = sum(crs[(t, p)] for t in ORDER)
     print(f'  {p:13s} rounds {",".join(sorted(rounds[p]))}  tasks {len(v)}  flights {tot}  crashes {c}  mean place {st.mean(a[1] for a in v):.2f}  wins {sum(1 for a in v if a[1]==1)}  '
           + ' '.join(f'{a[0]}:{a[1]}/{a[2]}' for a in v))
+
+# 2026-12-15: export the per-flight metrics (for the paper tables, l2f/docs/results/paper/make_tables.py)
+if __import__('os').environ.get('L2F_DUMP_JSON'):
+    import json
+    key = lambda k: f'{k[0]}|{k[1]}'
+    json.dump({'acc': {key(k): v for k, v in acc.items()}, 'att': {key(k): v for k, v in att.items()},
+               'crs': {key(k): v for k, v in crs.items()}, 'rounds': {p: sorted(r) for p, r in rounds.items()}},
+              open(__import__('os').environ['L2F_DUMP_JSON'], 'w'), indent=1)

@@ -1,0 +1,9 @@
+osnmfpga_r5_split16 PICK s74 (passes) median c6 1.2%
+   s70: e1 8.3 c1x 0 c1.5x 0 c12 1.6 c6 1.6
+   s71: e1 8.9 c1x 0 c1.5x 1 c12 0.7 c6 0.6  kept  passes
+   s72: e1 9.3 c1x 1 c1.5x 1 c12 1.2 c6 1.1  kept  passes
+   s73: e1 8.0 c1x 0 c1.5x 1 c12 2.2 c6 2.2
+  *s74: e1 8.3 c1x 0 c1.5x 0 c12 1.1 c6 1.1  kept  passes
+   s75: e1 7.5 c1x 0 c1.5x 2 c12 1.1 c6 1.0  kept
+   s76: e1 10.2 c1x 1 c1.5x 1 c12 1.2 c6 1.2
+   s77: e1 8.2 c1x 0 c1.5x 1 c12 3.4 c6 3.3
