@@ -1,0 +1,85 @@
+# Learning-rate sweep, 20 objectives, trained to convergence (2026-12-18; design: user + Claude, see train.py
+# --early-stop / early_stop.py). Recipe, methods and tests as ablation_obj20.txt; only the learning rate changes,
+# the same for actor and critics (AdamW, --scaled-decay: decay coefficient fixed, so the shrink per update
+# scales with the rate; identical to the flown runs at 1e-3). Every arm: schedules (mission ramp, weight
+# curriculum, noise decay) frozen at their 2M values; validation every 100k from 1M on the standard mission
+# test (simopts, 6 ms, clean / uneven motors / 1% jumps, 1000 episodes each); stop after 5 validations
+# without improvement (3-validation moving average; 0.5 pp crashes, or 2% error at no more crashes), never
+# before 2M; cap 10M (--steps). Result per run: its best checkpoint (best_checkpoint.txt).
+# Seeds 70-77 (the main study's) in two batches; batch 2 is always run. Rates: 1e-2 .. 1e-6 (decades).
+# Test (once, best checkpoint): waypoints wp08L here (--best-only --wp-episodes 450); the 7 pattern tasks at
+# flight size and speed with pattern_test.py --best --episodes 150 (3 groups, as the rank sweep).
+# Run on the Dell, batch 1 then batch 2 (same --out; finished runs are skipped):
+#   python l2f/sim/ablation.py --study l2f/sim/ablation_lrsweep20.txt --build l2f/out/builds/py/E_nb200_obj20/src \
+#       --seeds 70 71 72 73 --steps 10000001 --jobs 36 --best-only --wp-episodes 450 \
+#       --out l2f/out/runs/ablation_lrsweep20_<date>
+#   then --seeds 74 75 76 77 with the same --out.
+
+common L2F_OMEGA_CRASH=34.9 L2F_GYRO_CLIP=34.9 L2F_DELAY_MAX_MS=20 L2F_DR_MOTOR_TAU=0.25
+common L2F_MOTOR_GAIN_ALL=0.1 L2F_MOTOR_IDLE_RPM=2500
+common L2F_DRAG_MAX=0.03 L2F_MOTOR_TAU_MIN=0.045 L2F_MOTOR_TAU_MAX=0.09 L2F_GAIN_WALK=0.03
+common L2F_CRASH_PENALTY_OVERRIDE=400 L2F_POS_CAP=0.2 L2F_P_WAYPOINT=0.2 L2F_WAYPOINT_MAX=0.5 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_W_TIME=0.5
+common L2F_P_CIRCLE=0.1 L2F_P_LINE=0.05 L2F_P_SPLINE=0.15
+# the 3 penalties kept from the first 16-objective set (no splits: L2F_SPLIT_PARTS off)
+common L2F_W_ANG_VEL=0.03 L2F_W_LIN_ACC=0.01 L2F_W_HEADROOM=20
+common L2F_W_LAG=18 L2F_W_ACC_MATCH=0.02 L2F_W_OVERSHOOT=23 L2F_W_ROCKING=3
+common L2F_W_ZIGZAG=0.11 L2F_W_POWER=0.48 L2F_W_HEIGHT_BIAS=27 L2F_W_YAW_BIAS=0.6
+
+# learning rate 1e-2
+arm  osnmfpga_r4_lr1e-2   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg osnmf_pga --rank 4 --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+arm  svdpga_r4_lr1e-2   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg svd_pga --rank 4 --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+arm  sum_lr1e-2   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg sum --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+arm  alignedmtl_lr1e-2   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg aligned_mtl --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+arm  upgrad_lr1e-2   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg upgrad --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+arm  dualproj_lr1e-2   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg dualproj --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+arm  pcgrad_lr1e-2   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg pcgrad --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+arm  cagrad_lr1e-2   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg cagrad --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+arm  td3_ctanh_lr1e-2   --critic-act tanh --lr 1e-2 --scaled-decay --schedule-end 2000000 --early-stop
+
+# learning rate 1e-3
+arm  osnmfpga_r4_lr1e-3   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg osnmf_pga --rank 4 --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+arm  svdpga_r4_lr1e-3   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg svd_pga --rank 4 --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+arm  sum_lr1e-3   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg sum --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+arm  alignedmtl_lr1e-3   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg aligned_mtl --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+arm  upgrad_lr1e-3   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg upgrad --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+arm  dualproj_lr1e-3   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg dualproj --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+arm  pcgrad_lr1e-3   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg pcgrad --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+arm  cagrad_lr1e-3   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg cagrad --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+arm  td3_ctanh_lr1e-3   --critic-act tanh --lr 1e-3 --scaled-decay --schedule-end 2000000 --early-stop
+
+# learning rate 1e-4
+arm  osnmfpga_r4_lr1e-4   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg osnmf_pga --rank 4 --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+arm  svdpga_r4_lr1e-4   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg svd_pga --rank 4 --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+arm  sum_lr1e-4   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg sum --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+arm  alignedmtl_lr1e-4   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg aligned_mtl --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+arm  upgrad_lr1e-4   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg upgrad --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+arm  dualproj_lr1e-4   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg dualproj --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+arm  pcgrad_lr1e-4   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg pcgrad --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+arm  cagrad_lr1e-4   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg cagrad --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+arm  td3_ctanh_lr1e-4   --critic-act tanh --lr 1e-4 --scaled-decay --schedule-end 2000000 --early-stop
+
+# learning rate 1e-5
+arm  osnmfpga_r4_lr1e-5   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg osnmf_pga --rank 4 --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+arm  svdpga_r4_lr1e-5   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg svd_pga --rank 4 --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+arm  sum_lr1e-5   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg sum --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+arm  alignedmtl_lr1e-5   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg aligned_mtl --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+arm  upgrad_lr1e-5   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg upgrad --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+arm  dualproj_lr1e-5   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg dualproj --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+arm  pcgrad_lr1e-5   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg pcgrad --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+arm  cagrad_lr1e-5   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg cagrad --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+arm  td3_ctanh_lr1e-5   --critic-act tanh --lr 1e-5 --scaled-decay --schedule-end 2000000 --early-stop
+
+# learning rate 1e-6
+arm  osnmfpga_r4_lr1e-6   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg osnmf_pga --rank 4 --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+arm  svdpga_r4_lr1e-6   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg svd_pga --rank 4 --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+arm  sum_lr1e-6   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg sum --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+arm  alignedmtl_lr1e-6   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg aligned_mtl --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+arm  upgrad_lr1e-6   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg upgrad --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+arm  dualproj_lr1e-6   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg dualproj --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+arm  pcgrad_lr1e-6   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg pcgrad --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+arm  cagrad_lr1e-6   --moo parts --parts 0 --total 1 --split-critic --critic-hidden 16 --agg cagrad --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+arm  td3_ctanh_lr1e-6   --critic-act tanh --lr 1e-6 --scaled-decay --schedule-end 2000000 --early-stop
+
+# the fixed-checkpoint test is skipped with --best-only (ablation.py needs one test line)
+test simopts
+wtest wp08L   L2F_WAYPOINT_MAX=0.8 L2F_WAYPOINT_S_MIN=0 L2F_WAYPOINT_S_MAX=0.5 L2F_EVAL_LEG_S=3.5
